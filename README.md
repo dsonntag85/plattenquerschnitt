@@ -20,3 +20,12 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
 - **Vorschau:** [M-χ P1, Richtung x](docs/m-chi-p1-x.svg) · [M-χ P2, Richtung x](docs/m-chi-p2-x.svg)
 - **C#-Engine:** Branch `vibe/engine-grundgeruest-8dd1b1` (PR #2), Spec in `docs/m-k-beziehung.md`
+
+## Live-Berechnung und JSON (Punkt 2)
+
+- `assets/calc.js`: Berechnungskern für alle Nachweise (Mindestbewehrung, Biegung GZT/GZG, Querkraft, Mengen) plus JSON-Serialisierung. Betonkennwerte: f_cd = f_ck/1.5 (gerundet auf 0.5), f_ctm = 0.3·f_ck^(2/3) (gerundet auf 0.1) — reproduziert C25/30 → 16.5/2.6 und C30/37 → 20.0/2.9.
+- `assets/render.js`: reine HTML-Builder für Editor, Ergebnisse und Statikbericht (1 + 2·N Seiten).
+- `assets/app.js`: State, Events und JSON-Import/Export lokal im Browser (Speichern/Laden als Datei).
+- Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
+- Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
+- Tests: `node tests/calc.test.js` (75 Prüfungen), `node tests/render.test.js` (31), `node tests/prototype.test.js` (28 Integration mit DOM-Stub).

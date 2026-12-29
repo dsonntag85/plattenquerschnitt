@@ -1,0 +1,198 @@
+/*
+ * Berechnungskern für den Plattenbemesser (SIA 262:2025) — reine Funktionen ohne DOM.
+ * Abhängigkeit: assets/m-chi.js (M-χ-Modul für m_Rd,GZG).
+ * Referenzwerte: Demo-Positionen P1/P2 aus dem UX-Prototyp; Tests: tests/calc.test.js.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./m-chi.js'));
+  else root.Calc = factory(root.MChi);
+})(typeof self !== 'undefined' ? self : this, function (MChi) {
+  'use strict';
+
+  var ES = 205000;
+
+  var BETON = {
+    'C20/25': 20, 'C25/30': 25, 'C30/37': 30, 'C35/45': 35,
+    'C40/50': 40, 'C45/55': 45, 'C50/60': 50
+  };
+
+  var STAHL = {
+    B500A: { fyk: 500, fsd: 435 },
+    B500B: { fyk: 500, fsd: 435 },
+    B500C: { fyk: 500, fsd: 435 }
+  };
+
+  var GLOBAL_DEFAULT = {
+    cvO: 30, cvU: 30, wNom: 0.5, stahl: 'B500B', alpha: 45, dMax: 32
+  };
+
+  function round(v, digits) {
+    var f = Math.pow(10, digits);
+    return Math.round(v * f) / f;
+  }
+
+  // Betonkennwerte: f_cd = f_ck/1.5 (gerundet auf 0.5), f_ctm = 0.3·f_ck^(2/3) (gerundet auf 0.1)
+  // Reproduziert die Prototyp-Werte C25/30 → 16.5/2.6 und C30/37 → 20.0/2.9.
+  function betonWerte(beton) {
+    var fck = BETON[beton];
+    if (!fck) throw new Error('Unbekannter Beton: ' + beton);
+    return {
+      fck: fck,
+      fcd: Math.round(fck / 1.5 * 2) / 2,
+      fctm: Math.round(0.3 * Math.pow(fck, 2 / 3) * 10) / 10
+    };
+  }
+
+  function stahlWerte(name) {
+    return STAHL[name] || STAHL.B500B;
+  }
+
+  // --- Mindestbewehrung (GZG) ---
+  function mindestbewehrung(p, g, bw, st) {
+    var ks = p.ksAktiv ? p.ks : 1.0;
+    var asVorh = MChi.asVorh(p.ds, p.s);
+    var fctEff = bw.fctm * ks;
+    var sigmaSAds = MChi.sigmaSAdm(st.fyk, ES, bw.fctm, g.wNom, p.ds);
+    var ktRand = 1 / (1 + 0.5 * Math.min(p.h, 500) / 1000);
+    var heff = Math.min(p.h / 2, 250);
+    var asRiss = (ktRand * fctEff / sigmaSAds) * heff * 10;
+    var ktVoll = 1 / (1 + 0.5 * p.h / 1000);
+    var asFliess = (ktVoll * fctEff / st.fyk) * (p.h / 2) * 10;
+    var asErf = Math.max(asRiss, asFliess);
+    return {
+      ks: ks, asVorh: asVorh, fctEff: fctEff, sigmaSAds: sigmaSAds,
+      ktRand: ktRand, heff: heff, asRiss: asRiss,
+      ktVoll: ktVoll, asFliess: asFliess, asErf: asErf,
+      ausnutzung: asVorh > 0 ? asErf / asVorh : NaN
+    };
+  }
+
+  // --- Biegung GZT ---
+  function biegungGzt(p, g, bw, st, mb) {
+    var dx = p.h - g.cvU - 0.5 * p.ds;
+    var dy = p.h - g.cvU - 1.5 * p.ds;
+    var as100 = mb.asVorh * 100;
+    var zx = dx - 0.5 * (as100 * st.fsd / (1000 * bw.fcd));
+    var zy = dy - 0.5 * (as100 * st.fsd / (1000 * bw.fcd));
+    return {
+      dx: dx, dy: dy, zx: zx, zy: zy,
+      mRdX: as100 * st.fsd * zx / 1e6,
+      mRdY: as100 * st.fsd * zy / 1e6
+    };
+  }
+
+  // --- Biegung GZG aus der M-χ-Beziehung ---
+  function biegungGzg(p, g, bw, st) {
+    var x = MChi.mrdGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, false, ES);
+    var y = MChi.mrdGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, true, ES);
+    return { sigmaSAds: x.SigmaS, x: x, y: y };
+  }
+
+  // --- Querkraftwiderstand GZT ---
+  function querkraft(p, g, bw, st) {
+    var d = p.h - g.cvU - 1.5 * p.ds;
+    var z = 0.9 * d;
+    var kg = Math.max(1.2, 48 / (16 + g.dMax * Math.pow(60 / bw.fck, 2)));
+    var kd = 1 / (1 + (st.fsd / ES) * d * kg);
+    var vRdPlatte = kd * 1.0 * d;
+    var epsX = 0.5 * st.fsd / ES;
+    var cot = 1 / Math.tan(g.alpha * Math.PI / 180);
+    var eps1 = epsX + (epsX + 0.002) * cot * cot;
+    var kc = 1 / (1.2 + 55 * eps1);
+    var alphaRad = g.alpha * Math.PI / 180;
+    var vRdc = kc * bw.fcd * z * Math.sin(alphaRad) * Math.cos(alphaRad);
+    var asw = Math.PI * Math.pow(p.phiW / 2, 2) / 100 * (1000 / p.sw) * (1000 / p.sw);
+    var vRds = asw * 100 * z * st.fsd * cot / 1e6;
+    return {
+      d: d, z: z, kg: kg, kd: kd, vRdPlatte: vRdPlatte,
+      eps1: eps1, kc: kc, vRdc: vRdc, thirdVRdc: vRdc / 3,
+      asw: asw, vRds: vRds
+    };
+  }
+
+  // --- Mengen: Kubatur und Stahltonnage ---
+  // Bewehrungsgehalt aus 4 Lagen (x/y × 1./2. Lage): gehalt = 4·a_s,vorh·785/h [kg/m³].
+  // a_s,vorh wird auf 2 Dezimalen gerundet (wie im Prototype dargestellt).
+  function mengen(p, mb) {
+    var kubatur = p.flaeche * p.h / 1000;
+    var gehalt = round(4 * round(mb.asVorh, 2) * 785 / p.h, 1);
+    var gehalt13 = round(gehalt * 1.3, 1);
+    return {
+      kubatur: kubatur, gehalt: gehalt, gehalt13: gehalt13,
+      tonnage1: gehalt * kubatur, tonnage13: gehalt13 * kubatur
+    };
+  }
+
+  // --- Gesamtberechnung einer Position ---
+  function berechnePosition(p, g) {
+    var bw = betonWerte(p.beton);
+    var st = stahlWerte(g.stahl);
+    var mb = mindestbewehrung(p, g, bw, st);
+    return {
+      position: p, global: g, beton: bw, stahl: st,
+      mindest: mb, gzt: biegungGzt(p, g, bw, st, mb),
+      gzg: biegungGzg(p, g, bw, st), querkraft: querkraft(p, g, bw, st),
+      mengen: mengen(p, mb)
+    };
+  }
+
+  function berechneProjekt(positionen, g) {
+    var globale = Object.assign({}, GLOBAL_DEFAULT, g || {});
+    var ergebnisse = positionen.map(function (p) { return berechnePosition(p, globale); });
+    var total = { kubatur: 0, tonnage1: 0, tonnage13: 0 };
+    ergebnisse.forEach(function (r) {
+      total.kubatur += r.mengen.kubatur;
+      total.tonnage1 += r.mengen.tonnage1;
+      total.tonnage13 += r.mengen.tonnage13;
+    });
+    return { ergebnisse: ergebnisse, total: total, global: globale };
+  }
+
+  // --- Projekt-Datenmodell für JSON-Speicherung (nur Eingaben) ---
+  function defaultPositionen() {
+    return [
+      { name: 'Decke EG', h: 200, beton: 'C25/30', ds: 10, s: 150, ksAktiv: false, ks: 1.0, flaeche: 50, phiW: 10, sw: 200 },
+      { name: 'Fundamente', h: 300, beton: 'C30/37', ds: 12, s: 150, ksAktiv: true, ks: 0.8, flaeche: 20, phiW: 10, sw: 200 }
+    ];
+  }
+
+  function projektToJson(projektName, positionen, global) {
+    return JSON.stringify({
+      schema: 'plattenquerschnitt/projekt@1',
+      name: projektName || '',
+      global: Object.assign({}, GLOBAL_DEFAULT, global || {}),
+      positionen: positionen
+    }, null, 2);
+  }
+
+  function projektAusJson(json) {
+    var data = JSON.parse(json);
+    if (!data || data.schema !== 'plattenquerschnitt/projekt@1' || !Array.isArray(data.positionen)) {
+      throw new Error('Ungültige Projektdatei (Schema erwartet: plattenquerschnitt/projekt@1)');
+    }
+    var positionen = data.positionen.map(function (p) {
+      if (typeof p.h !== 'number' || typeof p.ds !== 'number' || typeof p.s !== 'number' || !BETON[p.beton]) {
+        throw new Error('Ungültige Position in Projektdatei: ' + JSON.stringify(p));
+      }
+      return {
+        name: String(p.name || ''), h: p.h, beton: p.beton, ds: p.ds, s: p.s,
+        ksAktiv: !!p.ksAktiv, ks: typeof p.ks === 'number' ? p.ks : 1.0,
+        flaeche: typeof p.flaeche === 'number' ? p.flaeche : 0,
+        phiW: typeof p.phiW === 'number' ? p.phiW : 10,
+        sw: typeof p.sw === 'number' ? p.sw : 200
+      };
+    });
+    return { name: String(data.name || ''), global: Object.assign({}, GLOBAL_DEFAULT, data.global || {}), positionen: positionen };
+  }
+
+  return {
+    ES: ES, BETON: BETON, STAHL: STAHL, GLOBAL_DEFAULT: GLOBAL_DEFAULT,
+    betonWerte: betonWerte, stahlWerte: stahlWerte,
+    mindestbewehrung: mindestbewehrung, biegungGzt: biegungGzt,
+    biegungGzg: biegungGzg, querkraft: querkraft, mengen: mengen,
+    berechnePosition: berechnePosition, berechneProjekt: berechneProjekt,
+    defaultPositionen: defaultPositionen,
+    projektToJson: projektToJson, projektAusJson: projektAusJson,
+    round: round
+  };
+});
