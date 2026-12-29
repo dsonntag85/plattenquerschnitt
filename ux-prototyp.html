@@ -84,6 +84,8 @@
   .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
   .mode-badge { background: var(--primary-soft); color: var(--primary); }
   .highlight { font-weight: 700; }
+  #hoverTooltip { display: none; position: fixed; z-index: 1000; max-width: 420px; background: #fff; border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: 0 6px 20px rgba(15,23,42,.2); padding: 8px 10px; font-size: 12px; line-height: 1.5; }
+  [data-hover] { cursor: help; }
 
   .erf-open { cursor: pointer; color: var(--primary); border-bottom: 1px dotted var(--primary); font-weight: 600; }
   .herleitung-block { border: 1px solid var(--border); border-radius: 5px; padding: 10px 14px; background: #fff; margin-bottom: 10px; }
@@ -220,8 +222,8 @@
             <td><select><option selected>C25/30</option><option>C20/25</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
             <td><input type="number" class="inp-ds" value="10" oninput="recalcRow(this.closest('tr'))" /></td>
             <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
-            <td class="cell-vorh">5,24</td><td class="cell-erf"><span class="erf-value erf-open" data-idx="0" onclick="showHerleitung(0)">4,83</span></td>
-            <td class="center cell-badge"><span class="badge badge-ok">92 %</span></td>
+            <td class="cell-vorh" data-hover="a_s,vorh = (π·Φ²/4)·(1000/s) = (π·10²/4)·(1000/150) = 5.24 cm²/m">5,24</td><td class="cell-erf"><span class="erf-value erf-open" data-idx="0" onclick="showHerleitung(0)" data-hover="a_s,erf = max(a_s,Riss ; a_s,Fliess) = max(4.83 ; 4.73) = 4.83 cm²/m · Klick für vollständige Herleitung">4,83</span></td>
+            <td class="center cell-badge" data-hover="Ausnutzung = a_s,erf / a_s,vorh = 4.83 / 5.24 = 92 %"><span class="badge badge-ok">92 %</span></td>
             <td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="k_s" step="0.05" disabled style="width:70px;" /></td>
             <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
           </tr>
@@ -230,8 +232,8 @@
             <td><select><option>C20/25</option><option>C25/30</option><option selected>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
             <td><input type="number" class="inp-ds" value="12" oninput="recalcRow(this.closest('tr'))" /></td>
             <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
-            <td class="cell-vorh">7,54</td><td class="cell-erf"><span class="erf-value erf-open" data-idx="1" onclick="showHerleitung(1)">6,41</span></td>
-            <td class="center cell-badge"><span class="badge badge-ok">85 %</span></td>
+            <td class="cell-vorh" data-hover="a_s,vorh = (π·Φ²/4)·(1000/s) = (π·12²/4)·(1000/150) = 7.54 cm²/m">7,54</td><td class="cell-erf"><span class="erf-value erf-open" data-idx="1" onclick="showHerleitung(1)" data-hover="a_s,erf = max(a_s,Riss ; a_s,Fliess) = max(6.41 ; 6.05) = 6.41 cm²/m · Klick für vollständige Herleitung">6,41</span></td>
+            <td class="center cell-badge" data-hover="Ausnutzung = a_s,erf / a_s,vorh = 6.41 / 7.54 = 85 %"><span class="badge badge-ok">85 %</span></td>
             <td class="center"><input type="checkbox" checked onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" value="0.8" step="0.05" style="width:70px;" /></td>
             <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
           </tr>
@@ -348,19 +350,19 @@
         <h4>P1 · Decke EG</h4>
         <div class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 200 - 30 - 5 = 165\ \text{mm}\)</div>
         <div class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 165 - 0.5\cdot\dfrac{523.6\cdot 435}{1000\cdot 16.5} = 158.1\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{523.6\cdot 435\cdot 158.1}{10^6} = 36.0\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,x: d_x = 165 mm, z_x = 158.1 mm, m_Rd,x = a_s,vorh·100·f_yd·z_x/10⁶ = 523.6·435·158.1/10⁶ = 36.0 kNm/m">\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{523.6\cdot 435\cdot 158.1}{10^6} = 36.0\ \text{kNm/m}\)</div>
         <div class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 200 - 30 - 15 = 155\ \text{mm}\)</div>
         <div class="formel-line">\(z_y = d_y - 6.90 = 148.1\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,y} = \dfrac{523.6\cdot 435\cdot 148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,y: d_y = 155 mm, z_y = 148.1 mm, m_Rd,y = 523.6·435·148.1/10⁶ = 33.7 kNm/m">\(m_{Rd,y} = \dfrac{523.6\cdot 435\cdot 148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
       </div>
       <div class="herleitung-block">
         <h4>P2 · Fundamente</h4>
         <div class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 300 - 30 - 6 = 264\ \text{mm}\)</div>
         <div class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 264 - 0.5\cdot\dfrac{754.0\cdot 435}{1000\cdot 20.0} = 255.8\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,x} = \dfrac{754.0\cdot 435\cdot 255.8}{10^6} = 83.9\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,x: d_x = 264 mm, z_x = 255.8 mm, m_Rd,x = 754.0·435·255.8/10⁶ = 83.9 kNm/m">\(m_{Rd,x} = \dfrac{754.0\cdot 435\cdot 255.8}{10^6} = 83.9\ \text{kNm/m}\)</div>
         <div class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 300 - 30 - 18 = 252\ \text{mm}\)</div>
         <div class="formel-line">\(z_y = d_y - 8.20 = 243.8\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,y} = \dfrac{754.0\cdot 435\cdot 243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,y: d_y = 252 mm, z_y = 243.8 mm, m_Rd,y = 754.0·435·243.8/10⁶ = 80.0 kNm/m">\(m_{Rd,y} = \dfrac{754.0\cdot 435\cdot 243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
       </div>
     </div>
   </div>
@@ -372,17 +374,17 @@
         <h4>P1 · Decke EG</h4>
         <div class="formel-line">\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.6\cdot 0.5/10}\right) = 489.7\ \text{MPa}\)</div>
         <div class="formel-line">\(d_x = 165\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 148.5\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z_x}{10^6} = \dfrac{489.7\cdot 523.6\cdot 148.5}{10^6} = 38.1\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,x: σ_s,adm = 489.7 MPa, z_x = 148.5 mm, m_Rd,GZG,x = 489.7·523.6·148.5/10⁶ = 38.1 kNm/m">\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z_x}{10^6} = \dfrac{489.7\cdot 523.6\cdot 148.5}{10^6} = 38.1\ \text{kNm/m}\)</div>
         <div class="formel-line">\(d_y = 155\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 139.5\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,GZG,y} = \dfrac{489.7\cdot 523.6\cdot 139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,y: σ_s,adm = 489.7 MPa, z_y = 139.5 mm, m_Rd,GZG,y = 489.7·523.6·139.5/10⁶ = 35.8 kNm/m">\(m_{Rd,GZG,y} = \dfrac{489.7\cdot 523.6\cdot 139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
       </div>
       <div class="herleitung-block">
         <h4>P2 · Fundamente</h4>
         <div class="formel-line">\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.9\cdot 0.5/12}\right) = 472.2\ \text{MPa}\)</div>
         <div class="formel-line">\(d_x = 264\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 237.6\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,GZG,x} = \dfrac{472.2\cdot 754.0\cdot 237.6}{10^6} = 84.6\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,x: σ_s,adm = 472.2 MPa, z_x = 237.6 mm, m_Rd,GZG,x = 472.2·754.0·237.6/10⁶ = 84.6 kNm/m">\(m_{Rd,GZG,x} = \dfrac{472.2\cdot 754.0\cdot 237.6}{10^6} = 84.6\ \text{kNm/m}\)</div>
         <div class="formel-line">\(d_y = 252\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 226.8\ \text{mm}\)</div>
-        <div class="formel-line">\(m_{Rd,GZG,y} = \dfrac{472.2\cdot 754.0\cdot 226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,y: σ_s,adm = 472.2 MPa, z_y = 226.8 mm, m_Rd,GZG,y = 472.2·754.0·226.8/10⁶ = 80.7 kNm/m">\(m_{Rd,GZG,y} = \dfrac{472.2\cdot 754.0\cdot 226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
       </div>
     </div>
   </div>
@@ -399,12 +401,12 @@
         <div class="formel-line">\(d = d_y = 155\ \text{mm}\,;\ z = 0.9\cdot d = 139.5\ \text{mm}\)</div>
         <div class="formel-line">\(k_g = \max\left(1.2\,;\,\dfrac{48}{16 + D_{max}\cdot(60/f_{ck})^2}\right) = \max\left(1.2\,;\,\dfrac{48}{16 + 32\cdot(60/25)^2}\right) = 1.2\)</div>
         <div class="formel-line">\(k_d = \dfrac{1}{1 + (f_{yd}/E_s)\cdot d\cdot k_g} = \dfrac{1}{1 + (435/205'000)\cdot 155\cdot 1.2} = 0.717\)</div>
-        <div class="formel-line">\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = 0.717\cdot 1.0\cdot 155 = 111.1\ \text{kN/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung v_Rd,Platte: d = 155 mm, k_d = 0.717, v_Rd,Platte = k_d·τ_cd·d = 0.717·1.0·155 = 111.1 kN/m">\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = 0.717\cdot 1.0\cdot 155 = 111.1\ \text{kN/m}\)</div>
         <div class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = \dfrac{1}{1.2 + 55\cdot\varepsilon_1} = 0.701\)</div>
-        <div class="formel-line">\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = 0.701\cdot 16.5\cdot 139.5\cdot 0.5 = 806.7\ \text{kN/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung v_Rd,c: ε1 = 0.004122, k_c = 0.701, v_Rd,c = 0.701·16.5·139.5·0.5 = 806.7 kN/m">\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = 0.701\cdot 16.5\cdot 139.5\cdot 0.5 = 806.7\ \text{kN/m}\)</div>
         <div class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)</div>
         <div class="formel-line">\(a_{sw} = 19.63\ \text{cm}^2/\text{m}^2\)</div>
-        <div class="formel-line">\(v_{Rd,s} = \dfrac{a_{sw}\cdot 100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = \dfrac{1963.5\cdot 139.5\cdot 435}{10^6} = 119.1\ \text{kN/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung v_Rd,s: a_sw = 19.63 cm²/m², v_Rd,s = a_sw·100·z·f_yd·cotα/10⁶ = 1963.5·139.5·435/10⁶ = 119.1 kN/m">\(v_{Rd,s} = \dfrac{a_{sw}\cdot 100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = \dfrac{1963.5\cdot 139.5\cdot 435}{10^6} = 119.1\ \text{kN/m}\)</div>
       </div>
       <div class="herleitung-block">
         <h4>P2 · Fundamente</h4>
@@ -414,11 +416,11 @@
         </div>
         <div class="formel-line">\(d = d_y = 252\ \text{mm}\,;\ z = 0.9\cdot d = 226.8\ \text{mm}\)</div>
         <div class="formel-line">\(k_g = 1.2\,;\ k_d = \dfrac{1}{1 + (435/205'000)\cdot 252\cdot 1.2} = 0.609\)</div>
-        <div class="formel-line">\(v_{Rd,Platte} = 0.609\cdot 1.0\cdot 252 = 153.5\ \text{kN/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung v_Rd,Platte: d = 252 mm, k_d = 0.609, v_Rd,Platte = 0.609·1.0·252 = 153.5 kN/m">\(v_{Rd,Platte} = 0.609\cdot 1.0\cdot 252 = 153.5\ \text{kN/m}\)</div>
         <div class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\) (wie P1, gleiche α)</div>
-        <div class="formel-line">\(v_{Rd,c} = 0.701\cdot 16.5\cdot 226.8\cdot 0.5 = 1'311.5\ \text{kN/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung v_Rd,c: k_c = 0.701, v_Rd,c = 0.701·16.5·226.8·0.5 = 1'311.5 kN/m">\(v_{Rd,c} = 0.701\cdot 16.5\cdot 226.8\cdot 0.5 = 1'311.5\ \text{kN/m}\)</div>
         <div class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)</div>
-        <div class="formel-line">\(v_{Rd,s} = \dfrac{1963.5\cdot 226.8\cdot 435}{10^6} = 193.7\ \text{kN/m}\)</div>
+        <div class="formel-line" data-hover="Herleitung v_Rd,s: v_Rd,s = 1963.5·226.8·435/10⁶ = 193.7 kN/m">\(v_{Rd,s} = \dfrac{1963.5\cdot 226.8\cdot 435}{10^6} = 193.7\ \text{kN/m}\)</div>
       </div>
     </div>
   </div>
@@ -641,9 +643,11 @@
     if (!isFinite(ds) || !isFinite(s) || s <= 0 || !isFinite(erf)) { vorhCell.textContent = '–'; badgeCell.innerHTML = ''; return; }
     var vorh = (Math.PI * Math.pow(ds / 2, 2) / 100) * (1000 / s);
     vorhCell.textContent = fmt2(vorh);
+    vorhCell.setAttribute('data-hover', 'a_s,vorh = (π·Φ²/4)·(1000/s) = ' + fmt2(vorh) + ' cm²/m');
     var ratio = (erf / vorh) * 100;
     var level = ratio < 100 ? 'badge-ok' : (ratio <= 110 ? 'badge-warn' : 'badge-err');
     badgeCell.innerHTML = '<span class="badge ' + level + '">' + Math.round(ratio) + ' %</span>';
+    badgeCell.setAttribute('data-hover', 'Ausnutzung = a_s,erf / a_s,vorh = ' + fmt2(erf) + ' / ' + fmt2(vorh) + ' = ' + Math.round(ratio) + ' %');
   }
 
   function recalcMenge(tr) {
@@ -707,6 +711,22 @@
   function protoAlert() {
     alert('PROTOTYP: Diese Funktion ist nicht implementiert.\nGeplant: JSON-Export/Import lokal beim Benutzer.');
   }
+
+  var hoverTip = document.createElement('div');
+  hoverTip.id = 'hoverTooltip';
+  document.body.appendChild(hoverTip);
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target.closest('[data-hover]');
+    if (!t) return;
+    hoverTip.innerHTML = t.getAttribute('data-hover');
+    hoverTip.style.display = 'block';
+    var r = t.getBoundingClientRect();
+    hoverTip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 440)) + 'px';
+    hoverTip.style.top = (r.bottom + 6) + 'px';
+  });
+  document.addEventListener('mouseout', function (e) {
+    if (e.target.closest('[data-hover]')) hoverTip.style.display = 'none';
+  });
 
   document.getElementById('btnHome').addEventListener('click', function () { showScreen('landing'); });
 
