@@ -97,9 +97,9 @@
   .formel-line:last-child { border-bottom: none; }
   .formel-line .result { font-weight: 700; }
   #derivationPanel { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); width: min(1100px, 94vw); max-height: 85vh; overflow-y: auto; z-index: 100; box-shadow: 0 12px 40px rgba(15,23,42,.25); }
-  details.herleitung-details { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; background: var(--surface-alt); }
-  details.herleitung-details summary { cursor: pointer; padding: 8px 12px; font-weight: 600; color: var(--primary); font-size: 12.5px; }
-  details.herleitung-details .details-body { padding: 4px 12px 10px; }
+  .hover-wrap { position: relative; cursor: help; border-bottom: 1px dotted var(--primary); }
+  .hover-tooltip { display: none; position: absolute; left: 0; top: 135%; z-index: 80; max-width: 380px; white-space: normal; background: #fff; border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,.18); padding: 8px 10px; font-size: 12px; line-height: 1.5; text-align: left; color: var(--text); }
+  .hover-wrap:hover .hover-tooltip { display: block; }
 
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .actions.right { justify-content: flex-end; }
@@ -366,8 +366,8 @@
       <table class="calc">
         <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m_Rd,x [kNm/m]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
         <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzt-0')">36.0</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzt-0')">33.7</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzt-1')">83.9</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzt-1')">80.0</span></td></tr>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td class="highlight"><span class="hover-wrap">36.0<span class="hover-tooltip">m<sub>Rd,x</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>x</sub>/10⁶ = 523.6·435·158.1/10⁶ = <b>36.0 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">33.7<span class="hover-tooltip">m<sub>Rd,y</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>y</sub>/10⁶ = 523.6·435·148.1/10⁶ = <b>33.7 kNm/m</b></span></span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td class="highlight"><span class="hover-wrap">83.9<span class="hover-tooltip">m<sub>Rd,x</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>x</sub>/10⁶ = 754.0·435·255.8/10⁶ = <b>83.9 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">80.0<span class="hover-tooltip">m<sub>Rd,y</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>y</sub>/10⁶ = 754.0·435·243.8/10⁶ = <b>80.0 kNm/m</b></span></span></td></tr>
         </tbody>
       </table>
     </div>
@@ -379,8 +379,8 @@
       <table class="calc">
         <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
         <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-0')">489.7</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">38.1</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">35.8</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-1')">472.2</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">84.6</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">80.7</span></td></tr>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span class="hover-wrap">489.7<span class="hover-tooltip">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9·E<sub>s</sub>·f<sub>ctm</sub>·w<sub>nom</sub>/Φ)) = <b>489.7 MPa</b></span></span></td><td class="highlight"><span class="hover-wrap">38.1<span class="hover-tooltip">m<sub>Rd,GZG,x</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>x</sub>/10⁶ = 489.7·523.6·148.5/10⁶ = <b>38.1 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">35.8<span class="hover-tooltip">m<sub>Rd,GZG,y</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>y</sub>/10⁶ = 489.7·523.6·139.5/10⁶ = <b>35.8 kNm/m</b></span></span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span class="hover-wrap">472.2<span class="hover-tooltip">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9·E<sub>s</sub>·f<sub>ctm</sub>·w<sub>nom</sub>/Φ)) = <b>472.2 MPa</b></span></span></td><td class="highlight"><span class="hover-wrap">84.6<span class="hover-tooltip">m<sub>Rd,GZG,x</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>x</sub>/10⁶ = 472.2·754.0·237.6/10⁶ = <b>84.6 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">80.7<span class="hover-tooltip">m<sub>Rd,GZG,y</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>y</sub>/10⁶ = 472.2·754.0·226.8/10⁶ = <b>80.7 kNm/m</b></span></span></td></tr>
         </tbody>
       </table>
     </div>
@@ -392,91 +392,10 @@
       <table class="calc">
         <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ_w [mm]</th><th>s_w [mm]</th><th>v_Rd,Platte [kN/m]</th><th>1/3 v_Rd,c [kN/m]</th><th>v_Rd,s [kN/m]</th><th>v_Rd,c [kN/m]</th></tr></thead>
         <tbody id="buegelRows">
-          <tr><td class="left">P1 - 200</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span class="erf-open" onclick="showDerivation('q-0')">111.1</span></td><td><span class="erf-open" onclick="showDerivation('q-0')">268.9</span></td><td><span class="erf-open" onclick="showDerivation('q-0')">119.1</span></td><td><span class="erf-open" onclick="showDerivation('q-0')">806.7</span></td></tr>
-          <tr><td class="left">P2 - 300</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span class="erf-open" onclick="showDerivation('q-1')">153.5</span></td><td><span class="erf-open" onclick="showDerivation('q-1')">437.2</span></td><td><span class="erf-open" onclick="showDerivation('q-1')">193.7</span></td><td><span class="erf-open" onclick="showDerivation('q-1')">1'311.5</span></td></tr>
+          <tr><td class="left">P1 - 200</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span class="hover-wrap">111.1<span class="hover-tooltip">v<sub>Rd,Platte</sub> = k<sub>d</sub>·τ<sub>cd</sub>·d = 0.717·1.0·155 = <b>111.1 kN/m</b></span></span></td><td><span class="hover-wrap">268.9<span class="hover-tooltip">1/3·v<sub>Rd,c</sub> = 806.7/3 = <b>268.9 kN/m</b></span></span></td><td><span class="hover-wrap">119.1<span class="hover-tooltip">v<sub>Rd,s</sub> = a<sub>sw</sub>·100·z·f<sub>yd</sub>·cotα/10⁶ = 1963.5·139.5·435/10⁶ = <b>119.1 kN/m</b></span></span></td><td><span class="hover-wrap">806.7<span class="hover-tooltip">v<sub>Rd,c</sub> = k<sub>c</sub>·f<sub>cd</sub>·z·sinα·cosα = 0.701·16.5·139.5·0.5 = <b>806.7 kN/m</b></span></span></td></tr>
+          <tr><td class="left">P2 - 300</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span class="hover-wrap">153.5<span class="hover-tooltip">v<sub>Rd,Platte</sub> = k<sub>d</sub>·τ<sub>cd</sub>·d = 0.609·1.0·252 = <b>153.5 kN/m</b></span></span></td><td><span class="hover-wrap">437.2<span class="hover-tooltip">1/3·v<sub>Rd,c</sub> = 1'311.5/3 = <b>437.2 kN/m</b></span></span></td><td><span class="hover-wrap">193.7<span class="hover-tooltip">v<sub>Rd,s</sub> = a<sub>sw</sub>·100·z·f<sub>yd</sub>·cotα/10⁶ = 1963.5·226.8·435/10⁶ = <b>193.7 kN/m</b></span></span></td><td><span class="hover-wrap">1'311.5<span class="hover-tooltip">v<sub>Rd,c</sub> = k<sub>c</sub>·f<sub>cd</sub>·z·sinα·cosα = 0.701·16.5·226.8·0.5 = <b>1'311.5 kN/m</b></span></span></td></tr>
         </tbody>
       </table>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-header"><div><h2>Herleitungen (detailliert)</h2><div class="meta">Alle Zwischenschritte mit Formeln · aufklappbar · mathematische Formeln mit MathJax dargestellt</div></div></div>
-    <div class="panel-body">
-
-      <details class="herleitung-details" open>
-        <summary>Biegung GZT – P1 · Decke EG</summary>
-        <div class="details-body">
-          <p class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 200 - 30 - 5 = 165\ \text{mm}\)</p>
-          <p class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 165 - 0.5\cdot\dfrac{523.6\cdot 435}{1000\cdot 16.5} = 158.1\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{523.6\cdot 435\cdot 158.1}{10^6} = 36.0\ \text{kNm/m}\)</p>
-          <p class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 200 - 30 - 15 = 155\ \text{mm}\)</p>
-          <p class="formel-line">\(z_y = d_y - 6.90 = 148.1\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,y} = \dfrac{523.6\cdot 435\cdot 148.1}{10^6} = 33.7\ \text{kNm/m}\)</p>
-        </div>
-      </details>
-
-      <details class="herleitung-details" open>
-        <summary>Biegung GZT – P2 · Fundamente</summary>
-        <div class="details-body">
-          <p class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 300 - 30 - 6 = 264\ \text{mm}\)</p>
-          <p class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 264 - 0.5\cdot\dfrac{754.0\cdot 435}{1000\cdot 20.0} = 255.8\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,x} = \dfrac{754.0\cdot 435\cdot 255.8}{10^6} = 83.9\ \text{kNm/m}\)</p>
-          <p class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 300 - 30 - 18 = 252\ \text{mm}\)</p>
-          <p class="formel-line">\(z_y = d_y - 8.20 = 243.8\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,y} = \dfrac{754.0\cdot 435\cdot 243.8}{10^6} = 80.0\ \text{kNm/m}\)</p>
-        </div>
-      </details>
-
-      <details class="herleitung-details" open>
-        <summary>Biegung GZG – P1 · Decke EG</summary>
-        <div class="details-body">
-          <p class="formel-line">\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.6\cdot 0.5/10}\right) = 489.7\ \text{MPa}\)</p>
-          <p class="formel-line">\(d_x = 165\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 148.5\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z_x}{10^6} = \dfrac{489.7\cdot 523.6\cdot 148.5}{10^6} = 38.1\ \text{kNm/m}\)</p>
-          <p class="formel-line">\(d_y = 155\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 139.5\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,GZG,y} = \dfrac{489.7\cdot 523.6\cdot 139.5}{10^6} = 35.8\ \text{kNm/m}\)</p>
-        </div>
-      </details>
-
-      <details class="herleitung-details" open>
-        <summary>Biegung GZG – P2 · Fundamente</summary>
-        <div class="details-body">
-          <p class="formel-line">\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.9\cdot 0.5/12}\right) = 472.2\ \text{MPa}\)</p>
-          <p class="formel-line">\(d_x = 264\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 237.6\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,GZG,x} = \dfrac{472.2\cdot 754.0\cdot 237.6}{10^6} = 84.6\ \text{kNm/m}\)</p>
-          <p class="formel-line">\(d_y = 252\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 226.8\ \text{mm}\)</p>
-          <p class="formel-line">\(m_{Rd,GZG,y} = \dfrac{472.2\cdot 754.0\cdot 226.8}{10^6} = 80.7\ \text{kNm/m}\)</p>
-        </div>
-      </details>
-
-      <details class="herleitung-details" open>
-        <summary>Querkraft – P1 (h = 200 mm, C25/30, φ_w = 10 mm, s_w = 200 mm)</summary>
-        <div class="details-body">
-          <p class="formel-line">\(d = d_y = 155\ \text{mm}\,;\ z = 0.9\cdot d = 139.5\ \text{mm}\)</p>
-          <p class="formel-line">\(k_g = \max\left(1.2\,;\,\dfrac{48}{16 + D_{max}\cdot(60/f_{ck})^2}\right) = \max\left(1.2\,;\,\dfrac{48}{16 + 32\cdot(60/25)^2}\right) = 1.2\)</p>
-          <p class="formel-line">\(k_d = \dfrac{1}{1 + (f_{yd}/E_s)\cdot d\cdot k_g} = \dfrac{1}{1 + (435/205'000)\cdot 155\cdot 1.2} = 0.717\)</p>
-          <p class="formel-line">\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = 0.717\cdot 1.0\cdot 155 = 111.1\ \text{kN/m}\)</p>
-          <p class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = \dfrac{1}{1.2 + 55\cdot\varepsilon_1} = 0.701\)</p>
-          <p class="formel-line">\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = 0.701\cdot 16.5\cdot 139.5\cdot 0.5 = 806.7\ \text{kN/m}\)</p>
-          <p class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)</p>
-          <p class="formel-line">\(a_{sw} = 19.63\ \text{cm}^2/\text{m}^2\)</p>
-          <p class="formel-line">\(v_{Rd,s} = \dfrac{a_{sw}\cdot 100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = \dfrac{1963.5\cdot 139.5\cdot 435}{10^6} = 119.1\ \text{kN/m}\)</p>
-        </div>
-      </details>
-
-      <details class="herleitung-details" open>
-        <summary>Querkraft – P2 (h = 300 mm, C25/30, φ_w = 10 mm, s_w = 200 mm)</summary>
-        <div class="details-body">
-          <p class="formel-line">\(d = d_y = 252\ \text{mm}\,;\ z = 0.9\cdot d = 226.8\ \text{mm}\)</p>
-          <p class="formel-line">\(k_g = 1.2\,;\ k_d = \dfrac{1}{1 + (435/205'000)\cdot 252\cdot 1.2} = 0.609\)</p>
-          <p class="formel-line">\(v_{Rd,Platte} = 0.609\cdot 1.0\cdot 252 = 153.5\ \text{kN/m}\)</p>
-          <p class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\) (wie P1, gleiche α)</p>
-          <p class="formel-line">\(v_{Rd,c} = 0.701\cdot 16.5\cdot 226.8\cdot 0.5 = 1'311.5\ \text{kN/m}\)</p>
-          <p class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)</p>
-          <p class="formel-line">\(v_{Rd,s} = \dfrac{1963.5\cdot 226.8\cdot 435}{10^6} = 193.7\ \text{kN/m}\)</p>
-        </div>
-      </details>
-
     </div>
   </div>
 
@@ -577,7 +496,7 @@
           </table>
         </div>
       </div>
-      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 1 von 3 (Prototyp)</span></div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 1 von 5 (Prototyp)</span></div>
     </article>
 
     <article class="a4-page">
@@ -618,7 +537,7 @@
         <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> \(a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess}) = \max(4.83\,;\,4.73) = 4.83\ \text{cm}^2/\text{m}\) · \(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 5.24\ \text{cm}^2/\text{m}\) · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
         <div class="a4-sketch" style="margin-top:8px;">[ Massstäbliche Querschnittsskizze: 1000 mm × 200 mm, Bewehrungslagen, Betondeckung, d_x / d_y ]</div>
       </div>
-      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 2 von 3 (Prototyp)</span></div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 2 von 5 (Prototyp)</span></div>
     </article>
 
     <article class="a4-page">
@@ -659,111 +578,53 @@
         <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> \(a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess}) = \max(6.41\,;\,6.05) = 6.41\ \text{cm}^2/\text{m}\) · \(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 7.54\ \text{cm}^2/\text{m}\) · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
         <div class="a4-sketch" style="margin-top:8px;">[ Massstäbliche Querschnittsskizze: 1000 mm × 300 mm, Bewehrungslagen, Betondeckung, d_x / d_y ]</div>
       </div>
-      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 3 von 3 (Prototyp)</span></div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 3 von 5 (Prototyp)</span></div>
+    </article>
+
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Anhang A – Herleitung Biegung</h3><div class="sub">GZT &amp; GZG · Beispielwerte P1/P2 · SIA 262:2025</div></div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">P1 · Decke EG – Biegung GZT</div>
+          <div class="a4-formula">\(d_x = 165\ \text{mm}\,;\ z_x = 158.1\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{523.6\cdot435\cdot158.1}{10^6} = 36.0\ \text{kNm/m}\)<br>\(d_y = 155\ \text{mm}\,;\ z_y = 148.1\ \text{mm}\,;\ m_{Rd,y} = \dfrac{523.6\cdot435\cdot148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">P1 · Decke EG – Biegung GZG</div>
+          <div class="a4-formula">\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot205'000\cdot2.6\cdot0.5/10}\right) = 489.7\ \text{MPa}\)<br>\(z_x = 148.5\ \text{mm}\,;\ m_{Rd,GZG,x} = \dfrac{489.7\cdot523.6\cdot148.5}{10^6} = 38.1\ \text{kNm/m}\)<br>\(z_y = 139.5\ \text{mm}\,;\ m_{Rd,GZG,y} = \dfrac{489.7\cdot523.6\cdot139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">P2 · Fundamente – Biegung GZT</div>
+          <div class="a4-formula">\(d_x = 264\ \text{mm}\,;\ z_x = 255.8\ \text{mm}\,;\ m_{Rd,x} = \dfrac{754.0\cdot435\cdot255.8}{10^6} = 83.9\ \text{kNm/m}\)<br>\(d_y = 252\ \text{mm}\,;\ z_y = 243.8\ \text{mm}\,;\ m_{Rd,y} = \dfrac{754.0\cdot435\cdot243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">P2 · Fundamente – Biegung GZG</div>
+          <div class="a4-formula">\(\sigma_{s,adm} = 472.2\ \text{MPa}\)<br>\(z_x = 237.6\ \text{mm}\,;\ m_{Rd,GZG,x} = \dfrac{472.2\cdot754.0\cdot237.6}{10^6} = 84.6\ \text{kNm/m}\)<br>\(z_y = 226.8\ \text{mm}\,;\ m_{Rd,GZG,y} = \dfrac{472.2\cdot754.0\cdot226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
+        </div>
+      </div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 4 von 5 (Prototyp)</span></div>
+    </article>
+
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Anhang B – Herleitung Querkraft</h3><div class="sub">Beispielwerte P1/P2 · α = 45° · D_max = 32 mm · SIA 262:2025</div></div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">P1 · Querkraft (h = 200 mm, C25/30)</div>
+          <div class="a4-formula">\(d = 155\ \text{mm}\,;\ z = 139.5\ \text{mm}\,;\ k_g = 1.2\,;\ k_d = 0.717\)<br>\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = 0.717\cdot1.0\cdot155 = 111.1\ \text{kN/m}\)<br>\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\)<br>\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = 0.701\cdot16.5\cdot139.5\cdot0.5 = 806.7\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)<br>\(v_{Rd,s} = \dfrac{a_{sw}\cdot100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = \dfrac{1963.5\cdot139.5\cdot435}{10^6} = 119.1\ \text{kN/m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">P2 · Querkraft (h = 300 mm, C25/30)</div>
+          <div class="a4-formula">\(d = 252\ \text{mm}\,;\ z = 226.8\ \text{mm}\,;\ k_d = 0.609\,;\ k_c = 0.701\)<br>\(v_{Rd,Platte} = 0.609\cdot1.0\cdot252 = 153.5\ \text{kN/m}\)<br>\(v_{Rd,c} = 0.701\cdot16.5\cdot226.8\cdot0.5 = 1'311.5\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)<br>\(v_{Rd,s} = \dfrac{1963.5\cdot226.8\cdot435}{10^6} = 193.7\ \text{kN/m}\)</div>
+        </div>
+      </div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 5 von 5 (Prototyp)</span></div>
     </article>
 
   </div>
 </section>
-
-<div class="panel" id="derivationPanel" style="display:none;">
-  <div class="panel-header">
-    <div>
-      <h2>Herleitung der Widerstandswerte</h2>
-      <div class="meta">Formeln nach SIA 262:2025 · Schema: Resultat = Formel mit Zeichen = Formel mit Zahlenwerten = Resultat · exakte Norm-Fundstellen werden in der Implementierung ergänzt</div>
-    </div>
-    <button class="btn btn-sm" type="button" onclick="hideDerivation()">Schliessen</button>
-  </div>
-  <div class="panel-body">
-
-    <div id="derivation-gzt-0">
-      <div class="herleitung-block"><h4>P1 · Decke EG – Biegung GZT</h4><div class="formel-line">h = 200 mm · c<sub>v</sub> = 30 mm · Φ = 10 mm · a<sub>s,vorh</sub> = 5.24 cm²/m (= 523.6 mm²/m) · f<sub>cd</sub> = 16.5 MPa · f<sub>yd</sub> = 435 MPa</div></div>
-      <div class="herleitung-block"><h4>1. Lage x</h4>
-        <div class="formel-line">d<sub>x</sub> = h - c<sub>v</sub> - 0.5·Φ = 200 - 30 - 5 = <span class="result">165 mm</span></div>
-        <div class="formel-line">z<sub>x</sub> = d<sub>x</sub> - 0.5·(a<sub>s,vorh</sub>·100·f<sub>yd</sub>/(1000·f<sub>cd</sub>)) = 165 - 0.5·(523.6·435/(1000·16.5)) = 165 - 6.90 = <span class="result">158.1 mm</span></div>
-        <div class="formel-line">m<sub>Rd,x</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>x</sub>/1e6 = 523.6·435·158.1/1e6 = <span class="result">36.0 kNm/m</span></div>
-      </div>
-      <div class="herleitung-block"><h4>2. Lage y</h4>
-        <div class="formel-line">d<sub>y</sub> = h - c<sub>v</sub> - 1.5·Φ = 200 - 30 - 15 = <span class="result">155 mm</span></div>
-        <div class="formel-line">z<sub>y</sub> = d<sub>y</sub> - 6.90 = <span class="result">148.1 mm</span></div>
-        <div class="formel-line">m<sub>Rd,y</sub> = 523.6·435·148.1/1e6 = <span class="result">33.7 kNm/m</span></div>
-      </div>
-    </div>
-
-    <div id="derivation-gzt-1" style="display:none;">
-      <div class="herleitung-block"><h4>P2 · Fundamente – Biegung GZT</h4><div class="formel-line">h = 300 mm · c<sub>v</sub> = 30 mm · Φ = 12 mm · a<sub>s,vorh</sub> = 7.54 cm²/m (= 754.0 mm²/m) · f<sub>cd</sub> = 20.0 MPa · f<sub>yd</sub> = 435 MPa</div></div>
-      <div class="herleitung-block"><h4>1. Lage x</h4>
-        <div class="formel-line">d<sub>x</sub> = h - c<sub>v</sub> - 0.5·Φ = 300 - 30 - 6 = <span class="result">264 mm</span></div>
-        <div class="formel-line">z<sub>x</sub> = d<sub>x</sub> - 0.5·(a<sub>s,vorh</sub>·100·f<sub>yd</sub>/(1000·f<sub>cd</sub>)) = 264 - 0.5·(754.0·435/(1000·20.0)) = 264 - 8.20 = <span class="result">255.8 mm</span></div>
-        <div class="formel-line">m<sub>Rd,x</sub> = 754.0·435·255.8/1e6 = <span class="result">83.9 kNm/m</span></div>
-      </div>
-      <div class="herleitung-block"><h4>2. Lage y</h4>
-        <div class="formel-line">d<sub>y</sub> = h - c<sub>v</sub> - 1.5·Φ = 300 - 30 - 18 = <span class="result">252 mm</span></div>
-        <div class="formel-line">z<sub>y</sub> = d<sub>y</sub> - 8.20 = <span class="result">243.8 mm</span></div>
-        <div class="formel-line">m<sub>Rd,y</sub> = 754.0·435·243.8/1e6 = <span class="result">80.0 kNm/m</span></div>
-      </div>
-    </div>
-
-    <div id="derivation-gzg-0" style="display:none;">
-      <div class="herleitung-block"><h4>P1 · Decke EG – Biegung GZG</h4><div class="formel-line">σ<sub>s,adm</sub> = 489.7 MPa (Herleitung wie a<sub>s,erf</sub>) · a<sub>s,vorh</sub> = 523.6 mm²/m · h = 200 mm · c<sub>v</sub> = 30 mm · Φ = 10 mm</div></div>
-      <div class="herleitung-block"><h4>Richtung x (1. Lage)</h4>
-        <div class="formel-line">d<sub>x</sub> = h - c<sub>v</sub> - 0.5·Φ = 200 - 30 - 5 = <span class="result">165 mm</span></div>
-        <div class="formel-line">z<sub>x</sub> = 0.9·d<sub>x</sub> = <span class="result">148.5 mm</span> (Demo der M-K-Beziehung)</div>
-        <div class="formel-line">m<sub>Rd,GZG,x</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>x</sub>/1e6 = 489.7·523.6·148.5/1e6 = <span class="result">38.1 kNm/m</span></div>
-      </div>
-      <div class="herleitung-block"><h4>Richtung y (2. Lage)</h4>
-        <div class="formel-line">d<sub>y</sub> = h - c<sub>v</sub> - 1.5·Φ = 200 - 30 - 15 = <span class="result">155 mm</span></div>
-        <div class="formel-line">z<sub>y</sub> = 0.9·d<sub>y</sub> = <span class="result">139.5 mm</span></div>
-        <div class="formel-line">m<sub>Rd,GZG,y</sub> = 489.7·523.6·139.5/1e6 = <span class="result">35.8 kNm/m</span></div>
-      </div>
-    </div>
-
-    <div id="derivation-gzg-1" style="display:none;">
-      <div class="herleitung-block"><h4>P2 · Fundamente – Biegung GZG</h4><div class="formel-line">σ<sub>s,adm</sub> = 472.2 MPa · a<sub>s,vorh</sub> = 754.0 mm²/m · h = 300 mm · c<sub>v</sub> = 30 mm · Φ = 12 mm</div></div>
-      <div class="herleitung-block"><h4>Richtung x (1. Lage)</h4>
-        <div class="formel-line">d<sub>x</sub> = h - c<sub>v</sub> - 0.5·Φ = 300 - 30 - 6 = <span class="result">264 mm</span></div>
-        <div class="formel-line">z<sub>x</sub> = 0.9·d<sub>x</sub> = <span class="result">237.6 mm</span> (Demo der M-K-Beziehung)</div>
-        <div class="formel-line">m<sub>Rd,GZG,x</sub> = 472.2·754.0·237.6/1e6 = <span class="result">84.6 kNm/m</span></div>
-      </div>
-      <div class="herleitung-block"><h4>Richtung y (2. Lage)</h4>
-        <div class="formel-line">d<sub>y</sub> = h - c<sub>v</sub> - 1.5·Φ = 300 - 30 - 18 = <span class="result">252 mm</span></div>
-        <div class="formel-line">z<sub>y</sub> = 0.9·d<sub>y</sub> = <span class="result">226.8 mm</span></div>
-        <div class="formel-line">m<sub>Rd,GZG,y</sub> = 472.2·754.0·226.8/1e6 = <span class="result">80.7 kNm/m</span></div>
-      </div>
-    </div>
-
-    <div id="derivation-q-0" style="display:none;">
-      <div class="herleitung-block"><h4>P1 · Querkraft (h = 200 mm, C25/30, φ_w = 10 mm, s_w = 200 mm)</h4><div class="formel-line">Globale Werte: α = 45° · D_max = 32 mm · f_cd = 16.5 MPa · τ_cd = 1.0 MPa · f_yd = 435 MPa · E_s = 205'000 MPa</div></div>
-      <div class="herleitung-block">
-        <div class="formel-line">d = d_y = h - c_v - 1.5·Φ = 200 - 30 - 15 = <span class="result">155 mm</span> · z = 0.9·d = <span class="result">139.5 mm</span></div>
-        <div class="formel-line">k_g = max(1.2 ; 48/(16 + D_max·(60/f_ck)²)) = max(1.2 ; 48/(16 + 32·(60/25)²)) = <span class="result">1.2</span></div>
-        <div class="formel-line">k_d = 1/(1 + (f_yd/E_s)·d·k_g) = 1/(1 + (435/205'000)·155·1.2) = <span class="result">0.717</span></div>
-        <div class="formel-line">v_Rd,Platte = k_d·τ_cd·d = 0.717·1.0·155 = <span class="result">111.1 kN/m</span></div>
-      </div>
-      <div class="herleitung-block">
-        <div class="formel-line">ε1 = 0.5·(f_yd/E_s) + (0.5·(f_yd/E_s) + 0.002)·cot²α = 0.001061 + 0.003061·1 = <span class="result">0.004122</span></div>
-        <div class="formel-line">k_c = 1/(1.2 + 55·ε1) = 1/(1.2 + 55·0.004122) = <span class="result">0.701</span></div>
-        <div class="formel-line">v_Rd,c = k_c·f_cd·z·sinα·cosα = 0.701·16.5·139.5·0.5 = <span class="result">806.7 kN/m</span></div>
-        <div class="formel-line">1/3·v_Rd,c = 806.7/3 = <span class="result">268.9 kN/m</span></div>
-        <div class="formel-line">a_sw = (π·φ_w²/4)·(1000/s_w)·(1000/s_w)/100 = 19.63 cm²/m²</div>
-        <div class="formel-line">v_Rd,s = a_sw·100·z·f_yd·cotα/1e6 = 1963.5·139.5·435·1/1e6 = <span class="result">119.1 kN/m</span></div>
-      </div>
-    </div>
-
-    <div id="derivation-q-1" style="display:none;">
-      <div class="herleitung-block"><h4>P2 · Querkraft (h = 300 mm, C25/30, φ_w = 10 mm, s_w = 200 mm)</h4><div class="formel-line">Globale Werte: α = 45° · D_max = 32 mm · f_cd = 16.5 MPa · τ_cd = 1.0 MPa</div></div>
-      <div class="herleitung-block">
-        <div class="formel-line">d = d_y = 300 - 30 - 18 = <span class="result">252 mm</span> · z = 0.9·d = <span class="result">226.8 mm</span></div>
-        <div class="formel-line">k_g = <span class="result">1.2</span> · k_d = 1/(1 + (435/205'000)·252·1.2) = <span class="result">0.609</span></div>
-        <div class="formel-line">v_Rd,Platte = 0.609·1.0·252 = <span class="result">153.5 kN/m</span></div>
-        <div class="formel-line">ε1 = <span class="result">0.004122</span> · k_c = <span class="result">0.701</span> (wie P1, gleiche α)</div>
-        <div class="formel-line">v_Rd,c = 0.701·16.5·226.8·0.5 = <span class="result">1'311.5 kN/m</span></div>
-        <div class="formel-line">1/3·v_Rd,c = 1'311.5/3 = <span class="result">437.2 kN/m</span></div>
-        <div class="formel-line">v_Rd,s = 1963.5·226.8·435·1/1e6 = <span class="result">193.7 kN/m</span></div>
-      </div>
-    </div>
-
-  </div>
-</div>
 
 <script>
   var editorMode = 'projekt';
@@ -866,19 +727,6 @@
     var factor = cb.closest('td').querySelector('.zug-faktor');
     factor.disabled = !cb.checked;
     if (cb.checked && !factor.value) factor.value = '1.0';
-  }
-
-  function showDerivation(id) {
-    var p = document.getElementById('derivationPanel');
-    p.style.display = '';
-    ['gzt-0', 'gzt-1', 'gzg-0', 'gzg-1', 'q-0', 'q-1'].forEach(function (k) {
-      document.getElementById('derivation-' + k).style.display = (k === id) ? '' : 'none';
-    });
-    p.scrollTop = 0;
-  }
-
-  function hideDerivation() {
-    document.getElementById('derivationPanel').style.display = 'none';
   }
 
   function showHerleitung(idx) {
