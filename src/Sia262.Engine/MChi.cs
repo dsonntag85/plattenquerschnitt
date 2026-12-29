@@ -213,6 +213,47 @@ public static class MChi
         return new BruchzustandResultat(ergebnis.Mint, ergebnis.X, ergebnis.Chi, tLoesung, ergebnis.Nint, ergebnis.Mint);
     }
 
+    /// <summary>
+    /// Zustand bei gegebener Krümmung χ [1/mm]: ε_oben wird per Bisektion so bestimmt, dass N_int = 0 (N_Ed = 0).
+    /// Mit der Nulllinie x gilt ε_oben = −χ·x und ε_unten = χ·(h−x); die Dehnungsverteilung ist linear: ε(z) = χ·(z−x).
+    /// Rückgabe: ε_oben und die integrierten Schnittgrössen.
+    /// </summary>
+    private static (double EpsOben, Schnittgroessen Sg) ZustandBeiChi(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, double chi, int bisektionsIterationen)
+    {
+        Schnittgroessen Integrieren(double epsOben) =>
+            SchnittgroessenIntegration(b, h, lagen, material, epsOben, epsOben + chi * h);
+
+        double low = material.EpsC1eff;
+        double high = material.EpsUd;
+        var sgLow = Integrieren(low);
+        var sgHigh = Integrieren(high);
+
+        int guard = 0;
+        while (sgLow.Nint > 0.0 && guard++ < 200)
+        {
+            high = low; sgHigh = sgLow;
+            low -= 0.01;
+            sgLow = Integrieren(low);
+        }
+        guard = 0;
+        while (sgHigh.Nint < 0.0 && guard++ < 200)
+        {
+            low = high; sgLow = sgHigh;
+            high += 0.01;
+            sgHigh = Integrieren(high);
+        }
+
+        for (int j = 0; j < bisektionsIterationen; j++)
+        {
+            double mid = (low + high) / 2.0;
+            var sgMid = Integrieren(mid);
+            if (sgMid.Nint > 0.0) high = mid; else low = mid;
+        }
+
+        double epsObenLoesung = (low + high) / 2.0;
+        return (epsObenLoesung, Integrieren(epsObenLoesung));
+    }
+
     /// <summary>Punkt der M-χ-Kurve: χ [1/m], M [kNm].</summary>
     public record KurvenPunkt(double ChiProMeter, double M);
 
@@ -231,44 +272,13 @@ public static class MChi
         double chiU = bruch.ChiIIu; // [1/mm]
         double dZug = lagen.Where(l => !l.Oben).Select(l => l.D(h)).DefaultIfEmpty(double.NaN).Max();
 
-        Schnittgroessen Integrieren(double epsOben, double chi) =>
-            SchnittgroessenIntegration(b, h, lagen, material, epsOben, epsOben + chi * h);
-
         var punkte = new List<KurvenPunkt>(schritte + 1);
         KurvenPunkt? fliess = null;
 
         for (int i = 0; i <= schritte; i++)
         {
             double chi = chiU * i / schritte;
-            double low = material.EpsC1eff;
-            double high = material.EpsUd;
-            var sgLow = Integrieren(low, chi);
-            var sgHigh = Integrieren(high, chi);
-
-            int guard = 0;
-            while (sgLow.Nint > 0.0 && guard++ < 200)
-            {
-                high = low; sgHigh = sgLow;
-                low -= 0.01;
-                sgLow = Integrieren(low, chi);
-            }
-            guard = 0;
-            while (sgHigh.Nint < 0.0 && guard++ < 200)
-            {
-                low = high; sgLow = sgHigh;
-                high += 0.01;
-                sgHigh = Integrieren(high, chi);
-            }
-
-            for (int j = 0; j < bisektionsIterationen; j++)
-            {
-                double mid = (low + high) / 2.0;
-                var sgMid = Integrieren(mid, chi);
-                if (sgMid.Nint > 0.0) high = mid; else low = mid;
-            }
-
-            double epsObenLoesung = (low + high) / 2.0;
-            var sgLoesung = Integrieren(epsObenLoesung, chi);
+            var (epsObenLoesung, sgLoesung) = ZustandBeiChi(b, h, lagen, material, chi, bisektionsIterationen);
             punkte.Add(new KurvenPunkt(chi * 1000.0, sgLoesung.Mint));
 
             if (fliess is null && !double.IsNaN(dZug))
@@ -330,5 +340,65 @@ public static class MChi
             bruchPunkt.M, chiU,
             mu,
             kurve.Bruch.Xu, kurve.Bruch.Xu / dMax);
+    }
+
+    /// <summary>
+    /// Ergebnis des Moments bei Erreichen einer Ziel-Stahlspannung σ_s,ziel (GZG, z. B. σ_s,adm).
+    /// M [kNm] fuer die Querschnittsbreite b; bei b = 1000 mm entspricht M dem Moment pro Meter [kNm/m].
+    /// ChiProMeter [1/m], X Nulllinie [mm], SigmaS/EpsS Stahlspannung und -dehnung in der massgebenden Zuglage,
+    /// Z innerer Hebelarm z = M/T [mm], MRd Bruchmoment [kNm].
+    /// ZielErreicht = false, wenn σ_s,ziel vor dem Bruch nicht erreicht wird; dann ist M auf M_Rd begrenzt.
+    /// </summary>
+    public record MomentBeiSigmaSResultat(double M, double ChiProMeter, double X, double SigmaS, double EpsS, double Z, double MRd, bool ZielErreicht);
+
+    /// <summary>
+    /// m_Rd,GZG aus der M-χ-Beziehung: Gesucht ist der Zustand, in dem die massgebende Zugbewehrungslage
+    /// (groesste Lagedistanz d) die Zielspannung σ_s,ziel erreicht.
+    /// Lineare Dehnungsverteilung um die Nulllinie x: ε(z) = χ·(z − x), also ε_s = χ·(d − x) und σ_s = SigmaStahl(ε_s).
+    /// σ_s,ziel ist erreicht, wenn χ·(d − x) = ε_s,ziel; x folgt aus N_int = 0 (Bisektion über ε_oben = −χ·x).
+    /// Bisektion über χ ∈ [0, χ_II,u]; am Bruchpunkt ist σ_s maximal.
+    /// Beispiel (Einzelstab-Streifen, b = s = 150 mm, 1 Lage Φ10, d = 165 mm, B500B):
+    /// σ_s,ziel = 435 MPa → ε_s = 435/205000 = 0.002122; M und z = M/(σ_s·A_s) werden aus der Kurve interpoliert.
+    /// </summary>
+    public static MomentBeiSigmaSResultat MomentBeiStahlspannung(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, double sigmaSZiel, int bisektionsIterationen = 60)
+    {
+        if (sigmaSZiel <= 0.0) throw new ArgumentOutOfRangeException(nameof(sigmaSZiel), "Ziel-Stahlspannung muss positiv sein.");
+        double dZug = lagen.Where(l => !l.Oben).Select(l => l.D(h)).DefaultIfEmpty(double.NaN).Max();
+        if (double.IsNaN(dZug))
+            throw new InvalidOperationException("Keine Zugbewehrungslage (Oben = false) vorhanden.");
+        double asZug = lagen.Where(l => !l.Oben && Math.Abs(l.D(h) - dZug) < 1e-9).Sum(l => l.As);
+
+        var bruch = Bruchzustand(b, h, lagen, material);
+        double chiU = bruch.ChiIIu; // [1/mm]
+
+        (double SigmaS, double EpsS, double X, Schnittgroessen Sg) Zustand(double chi)
+        {
+            var (epsOben, sg) = ZustandBeiChi(b, h, lagen, material, chi, bisektionsIterationen);
+            double x = chi > 0.0 ? -epsOben / chi : 0.0; // Nulllinie [mm]: ε(z) = χ·(z − x)
+            double epsS = chi * (dZug - x);
+            return (SigmaStahl(epsS, material), epsS, x, sg);
+        }
+
+        double Hebelarm(double mKNm, double sigmaS) =>
+            sigmaS * asZug > 0.0 ? mKNm * 1e6 / (sigmaS * asZug) : 0.0;
+
+        var amBruch = Zustand(chiU);
+        if (sigmaSZiel >= amBruch.SigmaS)
+        {
+            // σ_s,ziel wird vor dem Bruchzustand nicht erreicht: Auf M_Rd begrenzen und Flag setzen.
+            return new MomentBeiSigmaSResultat(bruch.MRd, chiU * 1000.0, amBruch.X, amBruch.SigmaS, amBruch.EpsS,
+                Hebelarm(bruch.MRd, amBruch.SigmaS), bruch.MRd, false);
+        }
+
+        double low = 0.0, high = chiU;
+        for (int i = 0; i < bisektionsIterationen; i++)
+        {
+            double mid = (low + high) / 2.0;
+            if (Zustand(mid).SigmaS < sigmaSZiel) low = mid; else high = mid;
+        }
+        double chiLoesung = (low + high) / 2.0;
+        var loesung = Zustand(chiLoesung);
+        return new MomentBeiSigmaSResultat(loesung.Sg.Mint, chiLoesung * 1000.0, loesung.X, loesung.SigmaS, loesung.EpsS,
+            Hebelarm(loesung.Sg.Mint, loesung.SigmaS), bruch.MRd, true);
     }
 }

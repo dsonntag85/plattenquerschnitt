@@ -231,6 +231,48 @@ Test("MChi TS Langzeit letzter Punkt", () =>
     Near((1 - zeta) * chiI + zeta * last.ChiProMeter, ergebnisLang.Punkte[^1].ChiProMeter, 0.0001);
 });
 
+// --- M-chi / GZG: Moment bei Erreichen von sigma_s,ziel ueber chi und Nulllinie x ---
+// P1 als Einzelstab-Streifen: b = s = 150 mm, 1 Lage Phi10, d_x = h - c_v - 0.5·Phi = 165 mm.
+var lagenX = new List<Bewehrungslage> { new Bewehrungslage(1, 10, 35, false) };
+Test("MChi GZG Lage d_x = 165 mm", () => Near(165, lagenX[0].D(200)));
+var zX = MChi.ZustandI(150, 200, lagenX, matKurz);
+var bruchX = MChi.Bruchzustand(150, 200, lagenX, matKurz);
+var gzg435 = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 435);
+Test("MChi GZG sigma=435 erreicht", () => { if (!gzg435.ZielErreicht) throw new Exception("Ziel nicht erreicht"); });
+Test("MChi GZG SigmaS = 435 MPa", () => Near(435, gzg435.SigmaS, 0.5));
+Test("MChi GZG eps_s = chi·(d-x)", () => Near(gzg435.ChiProMeter / 1000.0 * (165.0 - gzg435.X), gzg435.EpsS, 0.0000001));
+Test("MChi GZG eps_s = eps_sd bei Fliessen", () => Near(matKurz.EpsSd, gzg435.EpsS, 0.000003));
+Test("MChi GZG M_y > M_cr", () => { if (!(gzg435.M > zX.Mcr)) throw new Exception("M_y <= M_cr"); });
+Test("MChi GZG M_y < M_Rd", () => { if (!(gzg435.M < bruchX.MRd)) throw new Exception("M_y >= M_Rd"); });
+Test("MChi GZG Hebelarm z in (0,h]", () => { if (!(gzg435.Z > 0 && gzg435.Z <= 200)) throw new Exception("z ausserhalb (0,h]"); });
+Test("MChi GZG z = M/T", () => Near(gzg435.M * 1e6 / (435 * lagenX[0].As), gzg435.Z, 0.5));
+var gzg205 = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 205);
+Test("MChi GZG sigma=205 erreicht und M kleiner", () =>
+{
+    if (!gzg205.ZielErreicht) throw new Exception("Ziel nicht erreicht");
+    Near(205, gzg205.SigmaS, 0.5);
+    if (!(gzg205.M < gzg435.M)) throw new Exception("M(205) nicht kleiner als M(435)");
+});
+var gzgCap = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, matKurz.Ftd + 20);
+Test("MChi GZG Ziel ueber f_td nicht erreichbar", () => { if (gzgCap.ZielErreicht) throw new Exception("Ziel faelschlich erreicht"); });
+Test("MChi GZG Begrenzung auf M_Rd", () => Near(bruchX.MRd, gzgCap.M, 0.001));
+Test("MChi GZG SigmaS am Bruch = SigmaStahl(chi·(d-x))", () =>
+    Near(MChi.SigmaStahl(bruchX.ChiIIu * (165.0 - bruchX.Xu), matKurz), gzgCap.SigmaS, 0.5));
+var lagenY = new List<Bewehrungslage> { new Bewehrungslage(1, 10, 45, false) };
+var gzgY = MChi.MomentBeiStahlspannung(150, 200, lagenY, matKurz, 435);
+Test("MChi GZG 2. Lage d_y = 155 mm", () => Near(155, lagenY[0].D(200)));
+Test("MChi GZG M_y,d_y < M_y,d_x", () => { if (!(gzgY.M < gzg435.M)) throw new Exception("M_y(d_y) nicht kleiner"); });
+
+Test("MChi GZG m_Rd bei sigma=435 = 34.23 kNm/m", () => Near(34.23, gzg435.M * 1000 / 150, 0.05));
+Test("MChi GZG M_Rd = 37.00 kNm/m", () => Near(37.00, bruchX.MRd * 1000 / 150, 0.05));
+Test("MChi GZG sigma_s,adm P1=489.7 nicht erreichbar", () =>
+{
+    var g = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 489.7);
+    if (g.ZielErreicht) throw new Exception("489.7 MPa ueber sigma_max; Flag fehlt");
+    Near(bruchX.MRd, g.M, 0.001);
+    Near(448.90, g.SigmaS, 0.1);
+});
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)
