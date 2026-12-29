@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UX-Prototyp (nicht funktional) – plattenquerschnitt</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --surface: #ffffff; --surface-alt: #f8fafc;
+    --border: #d5dde6; --border-strong: #9fb0c3;
+    --text: #0f172a; --muted: #526071;
+    --primary: #0f4c81; --primary-hover: #0a3760; --primary-soft: #e6f0f8;
+    --ok-bg: #dcfce7; --ok-text: #166534; --err-bg: #fee2e2; --err-text: #991b1b;
+    --warn-bg: #fef08a; --warn-text: #854d0e;
+    --radius: 8px; --shadow: 0 1px 3px rgba(15,23,42,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+
+  .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .topbar .title { font-weight: 700; color: var(--primary); font-size: 15px; }
+  .topbar .title small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+
+  .btn { appearance: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--surface-alt); border-color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+  .btn-danger { color: var(--err-text); border-color: #fca5a5; background: #fff5f5; }
+
+  .screen { display: none; max-width: 1680px; margin: 0 auto; padding: 18px 20px 40px; }
+  .screen.active { display: block; }
+
+  .proto-banner { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fde047; border-radius: var(--radius); padding: 8px 14px; font-size: 12.5px; font-weight: 600; margin-bottom: 16px; }
+
+  /* Landing */
+  .landing-hero { text-align: center; padding: 48px 20px 32px; }
+  .landing-hero h1 { color: var(--primary); margin: 0 0 8px; font-size: 26px; }
+  .landing-hero p { color: var(--muted); margin: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; cursor: pointer; transition: all .15s ease; }
+  .card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(15,76,129,.12); transform: translateY(-2px); }
+  .card .num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 6px; font-size: 17px; color: var(--primary); }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  /* Cards / panels */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+  .panel-header h2 { margin: 0; font-size: 14.5px; }
+  .panel-header .meta { font-size: 12px; color: var(--muted); }
+  .panel-body { padding: 16px; }
+
+  /* Forms */
+  .param-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .param-group { display: flex; flex-direction: column; gap: 3px; }
+  .param-group label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .param-group input, .param-group select { height: 32px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 5px; font-size: 12.5px; background: #fff; }
+  .collapse-toggle { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--primary); }
+  .collapsible { display: none; }
+  .collapsible.open { display: block; }
+
+  input[type="text"], input[type="number"], select { padding: 4px 6px; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 12px; background: #fff; }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table.calc { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.calc th, table.calc td { border: 1px solid var(--border); padding: 6px 7px; text-align: right; white-space: nowrap; }
+  table.calc th { background: #eef3f8; font-weight: 700; text-align: center; }
+  table.calc td.left, table.calc th.left { text-align: left; }
+  table.calc td.center, table.calc th.center { text-align: center; }
+  table.calc tr.clickable { cursor: pointer; }
+  table.calc tr.clickable:hover td { background: var(--primary-soft); }
+  table.calc input, table.calc select { width: 90px; }
+  table.calc tfoot td { font-weight: 700; background: var(--surface-alt); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .badge-err { background: var(--err-bg); color: var(--err-text); }
+  .mode-badge { background: var(--primary-soft); color: var(--primary); }
+  .highlight { background: var(--warn-bg); color: var(--warn-text); font-weight: 700; padding: 0 4px; border-radius: 3px; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .actions.right { justify-content: flex-end; }
+  .actions .spacer { flex: 1; }
+
+  /* Detail view */
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .kv-block { border: 1px solid var(--border); border-radius: 5px; padding: 10px 14px; background: #fff; }
+  .kv-block h3 { margin: 0 0 8px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .kv-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 12.5px; }
+  .kv-key { color: var(--muted); }
+  .kv-val { font-weight: 600; }
+
+  /* A4 report */
+  .report-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .a4-page { width: 210mm; min-height: 297mm; background: #fff; padding: 12mm 14mm; border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(15,23,42,.12); display: flex; flex-direction: column; justify-content: space-between; font-size: 10pt; }
+  .a4-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 10px; }
+  .a4-header h3 { margin: 0; font-size: 13pt; color: var(--primary); }
+  .a4-header .sub { font-size: 9.5pt; color: #475569; }
+  .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 10px; }
+  .a4-block { border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 10px; }
+  .a4-block-title { font-size: 10pt; font-weight: 700; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-bottom: 5px; }
+  .a4-block .kv-row { font-size: 9.5pt; }
+  .a4-formula { font-size: 8.5pt; color: var(--muted); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 6px 10px; margin-top: 8px; }
+  .a4-sketch { border: 1px solid #cbd5e1; border-radius: 5px; padding: 8px 10px; background: #fafbfd; text-align: center; color: var(--muted); font-size: 9pt; }
+  .a4-footer { display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 4px; margin-top: 6px; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 8mm; }
+    body { background: #fff; }
+    .topbar, .no-print, .proto-banner { display: none !important; }
+    .screen { display: none !important; padding: 0; max-width: none; }
+    .screen.active { display: block !important; }
+    .report-pages { display: block; }
+    .a4-page { width: 100%; min-height: 277mm; border: none; box-shadow: none; padding: 2mm; page-break-after: always; }
+    .a4-page:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="title">plattenquerschnitt <small>UX/UI-Prototyp · nicht funktional · Beispielwerte</small></div>
+  <button class="btn btn-sm" id="btnHome" type="button">⌂ Startseite</button>
+</div>
+
+<!-- ============ LANDING ============ -->
+<section class="screen active" id="screen-landing">
+  <div class="proto-banner">PROTOTYP: Nur Navigation und Layout – keine Berechnungslogik, keine Speicherung.</div>
+  <div class="landing-hero">
+    <h1>Plattenbemessung nach SIA 262:2025</h1>
+    <p>Wie möchtest du fortfahren?</p>
+  </div>
+  <div class="cards">
+    <div class="card" onclick="goEditor('einzel')">
+      <span class="num">1</span>
+      <h2>Neue Berechnung</h2>
+      <p>Unabhängige Einzelberechnung für einen einzelnen Querschnitt. Ergebnis und Bericht für genau eine Position.</p>
+    </div>
+    <div class="card" onclick="goEditor('projekt')">
+      <span class="num">2</span>
+      <h2>Neues Projekt</h2>
+      <p>Mehrere Positionen/Querschnitte mit gemeinsamen globalen Parametern, inkl. Mengenermittlung (Beton &amp; Stahl) und Projektbericht.</p>
+    </div>
+    <div class="card" onclick="goEditor('load')">
+      <span class="num">3</span>
+      <h2>Datei öffnen</h2>
+      <p>Bestehende JSON-Datei laden – entweder eine Einzelberechnung oder ein komplettes Projekt weiterbearbeiten.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section class="screen" id="screen-editor">
+  <div class="proto-banner">PROTOTYP: Leere Eingabefelder – keine Defaultwerte. Alle Felder müssen aktiv gesetzt werden (Validierung folgt in der Implementierung).</div>
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Editor <span class="badge mode-badge" id="editorMode">Modus</span></h2>
+        <div class="meta" id="editorMeta"></div>
+      </div>
+      <div class="param-group" style="min-width:260px;">
+        <label for="projectName">Projekt-/Bauteilname</label>
+        <input type="text" id="projectName" placeholder="z. B. Decke EG – Projekt XY" style="width:100%;" />
+      </div>
+    </div>
+    <div class="panel-body">
+      <span class="collapse-toggle" onclick="toggleParams()">⚙ Globale Parameter <span id="paramChevron">▶</span> <span style="font-weight:400; color:var(--muted); font-size:11px;">(standardmäßig geschlossen)</span></span>
+      <div class="collapsible" id="globalParams" style="margin-top:12px;">
+        <div class="param-grid">
+          <div class="param-group"><label>Betondeckung oben c_v,o [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
+          <div class="param-group"><label>Betondeckung unten c_v,u [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
+          <div class="param-group"><label>Anforderung Rissbreite</label><select><option value="">bitte wählen</option><option>Normale Anforderungen (0.70 mm)</option><option>Erhöhte Anforderungen (0.50 mm)</option><option>Hohe Anforderungen (0.20 mm)</option></select></div>
+          <div class="param-group"><label>Bewehrungsstahl</label><select><option value="">bitte wählen</option><option>B500B</option><option>B500C</option></select></div>
+          <div class="param-group"><label>Zwangbeiwert k_s [-]</label><input type="number" placeholder="bitte eingeben" /></div>
+          <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" placeholder="bitte eingeben" /></div>
+          <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Positionen / Querschnitte</h2>
+        <div class="meta">Jede Position = ein Bauteil = ein Querschnitt (1:1), inkl. eigener Fläche für die Mengenermittlung</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnAddRow" type="button" onclick="addRow()">+ Position hinzufügen</button>
+    </div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead>
+          <tr>
+            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th>
+            <th>Ø d_s [mm]</th><th>s [mm]</th><th>Ø d_s,w [mm]</th><th>s_w [mm]</th>
+            <th>Fläche [m²]</th><th class="center">Aktion</th>
+          </tr>
+        </thead>
+        <tbody id="positionRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" type="button" onclick="showScreen('landing')">← Zurück</button>
+    <span class="spacer"></span>
+    <button class="btn" type="button" onclick="protoAlert()">JSON speichern</button>
+    <button class="btn btn-primary" type="button" onclick="showScreen('ergebnisse')">Weiter zu Ergebnisse →</button>
+  </div>
+</section>
+
+<!-- ============ ERGEBNISSE ============ -->
+<section class="screen" id="screen-ergebnisse">
+  <div class="proto-banner">PROTOTYP: Beispielwerte – nicht berechnet. Übersichtstabelle; Klick auf eine Zeile öffnet die Detailansicht.</div>
+  <div class="panel" id="resultsOverview">
+    <div class="panel-header">
+      <div><h2>Ergebnisse – Übersicht</h2><div class="meta">GZG Mindestbewehrung &amp; GZT Biegung/Querkraft je Position</div></div>
+    </div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead>
+          <tr>
+            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Bewehrung</th>
+            <th>a_s,vorh<br>[cm²/m]</th><th>a_s,min<br>[cm²/m]</th><th class="center">Nachweis</th>
+            <th>m_Rd,x<br>[kNm/m]</th><th>m_Rd,y<br>[kNm/m]</th><th>v_Rd,s<br>[kN/m]</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="clickable" onclick="showDetail(0)">
+            <td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">Ø10 / 150</td>
+            <td>5,24</td><td class="highlight">6,10</td><td class="center"><span class="badge badge-err">Ungenügend</span></td>
+            <td>12,4</td><td>11,8</td><td>45,2</td>
+          </tr>
+          <tr class="clickable" onclick="showDetail(1)">
+            <td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">Ø12 / 150</td>
+            <td>7,54</td><td class="highlight">6,85</td><td class="center"><span class="badge badge-ok">OK</span></td>
+            <td>28,9</td><td>27,1</td><td>62,7</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="resultDetail" style="display:none;">
+    <div class="panel-header">
+      <div><h2 id="detailTitle">Detailansicht Position</h2><div class="meta">Alle Nachweise mit Zwischenwerten</div></div>
+      <button class="btn btn-sm" type="button" onclick="hideDetail()">← Zurück zur Übersicht</button>
+    </div>
+    <div class="panel-body">
+      <div class="kv-grid">
+        <div class="kv-block"><h3>1. Baustoffe &amp; Randbedingungen</h3>
+          <div class="kv-row"><span class="kv-key">Betongüte</span><span class="kv-val" id="dBeton">C25/30</span></div>
+          <div class="kv-row"><span class="kv-key">f_ck / f_cd</span><span class="kv-val" id="dFck">25 / 16.5 MPa</span></div>
+          <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B (500/435 MPa)</span></div>
+          <div class="kv-row"><span class="kv-key">Rissbreite w_nom</span><span class="kv-val">0.50 mm</span></div>
+          <div class="kv-row"><span class="kv-key">Betondeckung c_v</span><span class="kv-val">30 mm</span></div>
+        </div>
+        <div class="kv-block"><h3>2. Mindestbewehrung &amp; Gehalt (GZG)</h3>
+          <div class="kv-row"><span class="kv-key">Vorhanden a_s,vorh</span><span class="kv-val" id="dVorh">5,24 cm²/m</span></div>
+          <div class="kv-row"><span class="kv-key">a_s,Riss (Randzone)</span><span class="kv-val" id="dRiss">5,90 cm²/m</span></div>
+          <div class="kv-row"><span class="kv-key">a_s,Fliess (voll)</span><span class="kv-val" id="dFliess">6,10 cm²/m</span></div>
+          <div class="kv-row"><span class="kv-key">Massgebend a_s,min</span><span class="kv-val"><span class="highlight" id="dMin">6,10 cm²/m</span></span></div>
+          <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val" id="dGehalt">82,3 / 107,0 kg/m³</span></div>
+        </div>
+        <div class="kv-block"><h3>3. Biegewiderstand (GZT)</h3>
+          <div class="kv-row"><span class="kv-key">d_x / z_x</span><span class="kv-val" id="dDx">160 / 150 mm</span></div>
+          <div class="kv-row"><span class="kv-key">m_Rd,x</span><span class="kv-val"><span class="highlight" id="dMrdx">12,4 kNm/m</span></span></div>
+          <div class="kv-row"><span class="kv-key">d_y / z_y</span><span class="kv-val" id="dDy">155 / 145 mm</span></div>
+          <div class="kv-row"><span class="kv-key">m_Rd,y</span><span class="kv-val"><span class="highlight" id="dMrdy">11,8 kNm/m</span></span></div>
+        </div>
+        <div class="kv-block"><h3>4. Querkraftwiderstand (GZT)</h3>
+          <div class="kv-row"><span class="kv-key">v_Rd,Platte</span><span class="kv-val" id="dVpl">48,1 kN/m</span></div>
+          <div class="kv-row"><span class="kv-key">Schubbewehrung Ø d_s,w / s_w</span><span class="kv-val">Ø10 / 200</span></div>
+          <div class="kv-row"><span class="kv-key">v_Rd,s</span><span class="kv-val" id="dVs">45,2 kN/m</span></div>
+          <div class="kv-row"><span class="kv-key">v_Rd,c</span><span class="kv-val" id="dVc">12,3 kN/m</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" type="button" onclick="showScreen('editor')">← Zurück zum Editor</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" type="button" onclick="showScreen('menge')">Weiter zur Mengentabelle →</button>
+  </div>
+</section>
+
+<!-- ============ MENGENTABELLE ============ -->
+<section class="screen" id="screen-menge">
+  <div class="proto-banner">PROTOTYP: Beispielwerte. Betonvolumen = Fläche × Dicke; Stahl = Gehalt [kg/m³] × Volumen (Faktor 1.0 und 1.3).</div>
+  <div class="panel">
+    <div class="panel-header">
+      <div><h2>Mengenermittlung &amp; Zusammenfassung</h2><div class="meta">Bauteil · Querschnitt · Betonrezeptur · Bewehrungsgehalt · Gesamtmengen</div></div>
+    </div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead>
+          <tr>
+            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Bewehrung</th>
+            <th>a_s,min<br>[cm²/m]</th><th>Gehalt<br>1.0 [kg/m³]</th><th>Gehalt<br>×1.3 [kg/m³]</th>
+            <th>Fläche<br>[m²]</th><th>Beton<br>[m³]</th><th>Stahl 1.0<br>[kg]</th><th>Stahl ×1.3<br>[kg]</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">Ø10/150</td><td>6,10</td><td>82,3</td><td>107,0</td><td>50,0</td><td>10,00</td><td>823</td><td>1'070</td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">Ø12/150</td><td>6,85</td><td>98,7</td><td>128,3</td><td>20,0</td><td>6,00</td><td>592</td><td>770</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td class="left" colspan="8">Total</td><td>16,00</td><td>1'415</td><td>1'840</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" onclick="showScreen('ergebnisse')">← Zurück zu Ergebnissen</button>
+    <span class="spacer"></span>
+    <button class="btn" type="button" onclick="protoAlert()">Mengentabelle exportieren</button>
+    <button class="btn btn-primary" type="button" onclick="showScreen('bericht')">Weiter zum Statikbericht →</button>
+  </div>
+</section>
+
+<!-- ============ BERICHT ============ -->
+<section class="screen" id="screen-bericht">
+  <div class="proto-banner no-print">PROTOTYP: Beispielwerte. Bericht = Teil A (Projekt- &amp; Mengenübersicht) + Teil B (Detailseite pro Position), inkl. Formeln und SIA-Referenzen.</div>
+  <div class="actions no-print" style="margin-bottom:16px;">
+    <button class="btn" type="button" onclick="showScreen('menge')">← Zurück</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" type="button" onclick="window.print()">Statikbericht als PDF drucken</button>
+  </div>
+  <div class="report-pages">
+
+    <!-- Teil A: Übersicht -->
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><h3>Statikbericht – Projektübersicht &amp; Mengen</h3><div class="sub">Beispielprojekt · Nachweise nach SIA 262:2025</div></div>
+          <span class="badge badge-ok">2 Positionen</span>
+        </div>
+        <div class="a4-grid">
+          <div class="a4-block">
+            <div class="a4-block-title">1. Globale Parameter</div>
+            <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B (500/435 MPa)</span></div>
+            <div class="kv-row"><span class="kv-key">Betondeckung c_v,o / c_v,u</span><span class="kv-val">30 / 30 mm</span></div>
+            <div class="kv-row"><span class="kv-key">Rissbreite w_nom</span><span class="kv-val">0.50 mm</span></div>
+            <div class="kv-row"><span class="kv-key">Zwangbeiwert k_s / α / D_max</span><span class="kv-val">1.0 / 45° / 32 mm</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">2. Nachweismethode</div>
+            <div class="kv-row"><span class="kv-key">GZG</span><span class="kv-val">Mindestbewehrung (Riss + Fliess)</span></div>
+            <div class="kv-row"><span class="kv-key">GZT</span><span class="kv-val">Biegung &amp; Querkraft</span></div>
+            <div class="kv-row"><span class="kv-key">Norm</span><span class="kv-val">SIA 262:2025</span></div>
+          </div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">3. Mengentabelle</div>
+          <table class="calc" style="font-size:8.5pt;">
+            <thead><tr><th class="left">Position</th><th>h</th><th>Beton</th><th>Bewehrung</th><th>Fläche [m²]</th><th>Beton [m³]</th><th>Stahl 1.0 [kg]</th><th>Stahl ×1.3 [kg]</th></tr></thead>
+            <tbody>
+              <tr><td class="left">P1 · Decke EG</td><td>200</td><td>C25/30</td><td>Ø10/150</td><td>50,0</td><td>10,00</td><td>823</td><td>1'070</td></tr>
+              <tr><td class="left">P2 · Fundamente</td><td>300</td><td>C30/37</td><td>Ø12/150</td><td>20,0</td><td>6,00</td><td>592</td><td>770</td></tr>
+            </tbody>
+            <tfoot><tr><td class="left" colspan="5">Total</td><td>16,00</td><td>1'415</td><td>1'840</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="a4-footer"><span>plattenquerschnitt · SIA 262:2025</span><span>Seite 1 von 3 (Prototyp)</span></div>
+    </article>
+
+    <!-- Teil B: Detailseite Position 1 -->
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><h3>Statikbericht – P1 · Decke EG (h = 200 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
+          <span class="badge badge-err">Ungenügend</span>
+        </div>
+        <div class="a4-grid">
+          <div class="a4-block">
+            <div class="a4-block-title">1. Baustoffe &amp; Randbedingungen</div>
+            <div class="kv-row"><span class="kv-key">Betongüte</span><span class="kv-val">C25/30</span></div>
+            <div class="kv-row"><span class="kv-key">f_ck / f_cd / f_ctm</span><span class="kv-val">25 / 16.5 / 2.6 MPa</span></div>
+            <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B</span></div>
+            <div class="kv-row"><span class="kv-key">Fläche</span><span class="kv-val">50.0 m²</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">2. Mindestbewehrung &amp; Gehalt (GZG)</div>
+            <div class="kv-row"><span class="kv-key">Bewehrung d_s / s</span><span class="kv-val">Ø10 / 150 mm</span></div>
+            <div class="kv-row"><span class="kv-key">a_s,vorh</span><span class="kv-val">5,24 cm²/m</span></div>
+            <div class="kv-row"><span class="kv-key">a_s,Riss / a_s,Fliess</span><span class="kv-val">5,90 / 6,10 cm²/m</span></div>
+            <div class="kv-row"><span class="kv-key">Massgebend a_s,min</span><span class="kv-val"><span class="highlight">6,10 cm²/m</span></span></div>
+            <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val">82,3 / 107,0 kg/m³</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">3. Biegewiderstand (GZT)</div>
+            <div class="kv-row"><span class="kv-key">d_x / z_x / m_Rd,x</span><span class="kv-val">160 / 150 mm / 12,4 kNm/m</span></div>
+            <div class="kv-row"><span class="kv-key">d_y / z_y / m_Rd,y</span><span class="kv-val">155 / 145 mm / 11,8 kNm/m</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">4. Querkraftwiderstand (GZT)</div>
+            <div class="kv-row"><span class="kv-key">v_Rd,Platte / v_Rd,s</span><span class="kv-val">48,1 / 45,2 kN/m</span></div>
+            <div class="kv-row"><span class="kv-key">v_Rd,c</span><span class="kv-val">12,3 kN/m</span></div>
+          </div>
+        </div>
+        <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> a_s,Riss = (k_t,Rand · f_ct,eff / σ_s,adm) · h_eff,Seite · 10 · a_s,Fliess = (k_t,voll · f_ct,eff / f_yk) · (h/2) · 10 · m_Rd = a_s · f_yd · z · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
+        <div class="a4-sketch" style="margin-top:8px;">[ Massstäbliche Querschnittsskizze: 1000 mm × 200 mm, Bewehrungslagen, Betondeckung, d_x / d_y ]</div>
+      </div>
+      <div class="a4-footer"><span>plattenquerschnitt · SIA 262:2025</span><span>Seite 2 von 3 (Prototyp)</span></div>
+    </article>
+
+    <!-- Teil B: Detailseite Position 2 -->
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><h3>Statikbericht – P2 · Fundamente (h = 300 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
+          <span class="badge badge-ok">Nachweis OK</span>
+        </div>
+        <div class="a4-grid">
+          <div class="a4-block">
+            <div class="a4-block-title">1. Baustoffe &amp; Randbedingungen</div>
+            <div class="kv-row"><span class="kv-key">Betongüte</span><span class="kv-val">C30/37</span></div>
+            <div class="kv-row"><span class="kv-key">f_ck / f_cd / f_ctm</span><span class="kv-val">30 / 20.0 / 2.9 MPa</span></div>
+            <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B</span></div>
+            <div class="kv-row"><span class="kv-key">Fläche</span><span class="kv-val">20.0 m²</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">2. Mindestbewehrung &amp; Gehalt (GZG)</div>
+            <div class="kv-row"><span class="kv-key">Bewehrung d_s / s</span><span class="kv-val">Ø12 / 150 mm</span></div>
+            <div class="kv-row"><span class="kv-key">a_s,vorh</span><span class="kv-val">7,54 cm²/m</span></div>
+            <div class="kv-row"><span class="kv-key">a_s,Riss / a_s,Fliess</span><span class="kv-val">6,20 / 6,85 cm²/m</span></div>
+            <div class="kv-row"><span class="kv-key">Massgebend a_s,min</span><span class="kv-val"><span class="highlight">6,85 cm²/m</span></span></div>
+            <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val">98,7 / 128,3 kg/m³</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">3. Biegewiderstand (GZT)</div>
+            <div class="kv-row"><span class="kv-key">d_x / z_x / m_Rd,x</span><span class="kv-val">260 / 245 mm / 28,9 kNm/m</span></div>
+            <div class="kv-row"><span class="kv-key">d_y / z_y / m_Rd,y</span><span class="kv-val">255 / 240 mm / 27,1 kNm/m</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">4. Querkraftwiderstand (GZT)</div>
+            <div class="kv-row"><span class="kv-key">v_Rd,Platte / v_Rd,s</span><span class="kv-val">70,2 / 62,7 kN/m</span></div>
+            <div class="kv-row"><span class="kv-key">v_Rd,c</span><span class="kv-val">18,9 kN/m</span></div>
+          </div>
+        </div>
+        <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> analog Position P1 · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
+        <div class="a4-sketch" style="margin-top:8px;">[ Massstäbliche Querschnittsskizze: 1000 mm × 300 mm, Bewehrungslagen, Betondeckung, d_x / d_y ]</div>
+      </div>
+      <div class="a4-footer"><span>plattenquerschnitt · SIA 262:2025</span><span>Seite 3 von 3 (Prototyp)</span></div>
+    </article>
+
+  </div>
+</section>
+
+<script>
+  var editorMode = 'projekt';
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+    document.getElementById('screen-' + id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goEditor(mode) {
+    editorMode = mode;
+    var badge = document.getElementById('editorMode');
+    var meta = document.getElementById('editorMeta');
+    var addBtn = document.getElementById('btnAddRow');
+    if (mode === 'einzel') {
+      badge.textContent = 'Neue Berechnung';
+      meta.textContent = 'Einzelquerschnitt – genau eine Position';
+      addBtn.style.display = 'none';
+    } else if (mode === 'projekt') {
+      badge.textContent = 'Neues Projekt';
+      meta.textContent = 'Mehrere Positionen mit gemeinsamen Parametern';
+      addBtn.style.display = '';
+    } else {
+      badge.textContent = 'Datei öffnen';
+      meta.textContent = 'JSON-Datei wird geladen (Prototyp: nicht funktional)';
+      addBtn.style.display = '';
+    }
+    showScreen('editor');
+  }
+
+  function toggleParams() {
+    var p = document.getElementById('globalParams');
+    p.classList.toggle('open');
+    document.getElementById('paramChevron').textContent = p.classList.contains('open') ? '▼' : '▶';
+  }
+
+  function addRow() {
+    var tbody = document.getElementById('positionRows');
+    var n = tbody.children.length + 1;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="left"><input type="text" placeholder="z. B. Decke OG" style="width:140px;" /></td>' +
+      '<td><input type="number" placeholder="h" /></td><td><select><option value="">Bitten wählen</option><option>C20/25</option><option>C25/30</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>' +
+      '<td><input type="number" placeholder="d_s" /></td><td><input type="number" placeholder="s" /></td>' +
+      '<td><input type="number" placeholder="d_s,w" /></td><td><input type="number" placeholder="s_w" /></td>' +
+      '<td><input type="number" placeholder="m²" /></td>' +
+      '<td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest(\'tr\').remove()">✕</button></td>';
+    tbody.appendChild(tr);
+  }
+
+  function showDetail(idx) {
+    document.getElementById('resultsOverview').style.display = 'none';
+    document.getElementById('resultDetail').style.display = '';
+    document.getElementById('detailTitle').textContent = idx === 0 ? 'Detailansicht – P1 · Decke EG' : 'Detailansicht – P2 · Fundamente';
+  }
+
+  function hideDetail() {
+    document.getElementById('resultDetail').style.display = 'none';
+    document.getElementById('resultsOverview').style.display = '';
+  }
+
+  function protoAlert() {
+    alert('PROTOTYP: Diese Funktion ist nicht implementiert.\nGeplant: JSON-Export/Import lokal beim Benutzer.');
+  }
+
+  document.getElementById('btnHome').addEventListener('click', function () { showScreen('landing'); });
+</script>
+</body>
+</html>
