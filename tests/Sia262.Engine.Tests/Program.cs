@@ -305,6 +305,35 @@ Test("MrdGzg P2 x = 86.68 kNm/m", () => Near(86.68, mrdGzgX2.M, 0.05));
 Test("MrdGzg P2 y = 82.58 kNm/m", () => Near(82.58, mrdGzgY2.M, 0.05));
 Test("MrdGzg P2 x: sigma_s,adm = 472.2", () => Near(472.2, mrdGzgX2.SigmaS, 0.1));
 
+// --- M-chi SVG-Visualisierung ---
+var svg = MChiSvg.KurveAlsSvg(ergebnis, kurve);
+Test("MChi SVG ist svg", () => { if (!svg.Contains("<svg") || !svg.Contains("</svg>")) throw new Exception("kein svg"); });
+Test("MChi SVG viewBox", () => { if (!svg.Contains("viewBox=\"0 0 640 420\"")) throw new Exception("viewBox fehlt"); });
+Test("MChi SVG Achsentitel", () => { if (!svg.Contains("χ [1/m]") || !svg.Contains("M [kNm]")) throw new Exception("Achsentitel fehlt"); });
+Test("MChi SVG Kennpunkt-Label", () => { foreach (var l in new[] { "M_cr", "M_y", "M_Rd" }) if (!svg.Contains(l)) throw new Exception(l + " fehlt"); });
+Test("MChi SVG 3 Marker", () => Near(3, svg.Split("<circle").Length - 1));
+Test("MChi SVG 2 Polylines", () => Near(2, svg.Split("<polyline").Length - 1));
+Test("MChi SVG nackte Kurve gestrichelt", () => { if (!svg.Contains("stroke-dasharray")) throw new Exception("dasharray fehlt"); });
+var svgOhneNackt = MChiSvg.KurveAlsSvg(ergebnis);
+Test("MChi SVG ohne nackte Kurve: 1 Polyline, kein dasharray", () =>
+{
+    Near(1, svgOhneNackt.Split("<polyline").Length - 1);
+    if (svgOhneNackt.Contains("stroke-dasharray")) throw new Exception("dasharray unexpected");
+});
+Test("MChi SVG mFaktor/mAchse", () =>
+{
+    var s2 = MChiSvg.KurveAlsSvg(ergebnis, null, mFaktor: 1000.0 / 150.0, mAchse: "M [kNm/m]");
+    if (!s2.Contains("M [kNm/m]")) throw new Exception("mAchse fehlt");
+    if (s2 == svgOhneNackt) throw new Exception("mFaktor ohne Wirkung");
+});
+var ergebnisUnbewehrt = MChi.MitTensionStiffening(kurveUnbewehrt, r0, matKurz, Array.Empty<Bewehrungslage>(), 200);
+var svgUnbewehrt = MChiSvg.KurveAlsSvg(ergebnisUnbewehrt);
+Test("MChi SVG unbewehrt: 2 Marker, kein M_y", () =>
+{
+    Near(2, svgUnbewehrt.Split("<circle").Length - 1);
+    if (svgUnbewehrt.Contains("M_y")) throw new Exception("M_y unexpected");
+});
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)

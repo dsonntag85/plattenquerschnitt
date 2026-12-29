@@ -106,3 +106,13 @@ Implementiert als `MChi.MomentBeiStahlspannung(...)` (GZG, z. B. σ_s,ziel = σ_
 - Anwendung auf die zwei Richtungen: getrennte Querschnitte mit d_x bzw. d_y; als Einzelstab-Streifen mit b = s und einer Lage, danach Umrechnung M·1000/s [kNm/m].
 - **fSk (optional):** Für den GZG-Nachweis ist der Stahl mit der charakteristischen Streckgrenze f_sk anzusetzen (γ_s = 1.0; SIA 262 erlaubt für die Rissbreitenbegrenzung σ_s-Werte über f_sd bis f_sk). Der Parameter `fSk` setzt den Stahl elastisch bis f_sk und kappt ihn danach bei f_sk. Beispiel P1: σ_s,adm = 489.7 MPa < f_sk = 500 MPa → erreichbar, m_Rd,GZG,x = 38.48 kNm/m (χ = 0.0196 1/m, x = 42.97 mm, z = 150.08 mm). Ohne `fSk` würde der Wert auf M_Rd begrenzt (`ZielErreicht = false`).
 - **Vergleich GZG/GZT:** m_Rd,GZT ist an f_yd = f_yk/1.15 gekoppelt. Liegt σ_s,adm über f_yd (z. B. kleine Stabdurchmesser und grosszes w_nom), kann m_Rd,GZG trotz kleinerem Hebelarm z_GZG < z_GZT grösser als m_Rd,GZT werden; dann ist der GZT-Nachweis massgebend. Entscheid (User): Werte so belassen, keine Kappung von σ_s,adm.
+
+## 7. Visualisierung der M-χ-Kurve
+
+`MChiSvg.KurveAlsSvg(...)` erzeugt ein dependency-freies SVG-Diagramm (χ [1/m] über M) mit:
+- gemittelter Kurve mit Tension Stiffening (durchgezogen) und optional nackter Zustand-II-Kurve χ_II (gestrichelt),
+- markierten Kennpunkten M_cr, M_y (Fliesspunkt, falls vorhanden) und M_Rd,
+- optionaler Skalierung der Momente (`mFaktor`, z. B. 1000/s für [kNm/m] beim Einzelstab-Streifen b = s; Achsentitel über `mAchse`).
+
+Das SVG kann im Statikbericht/PDF und im Frontend eingebettet werden.
+Beispiel: [docs/m-chi-p1.svg](m-chi-p1.svg) — P1, Richtung x (h = 200 mm, Φ10, s = 150 mm, f_sk = 500 MPa), M in [kNm/m].
