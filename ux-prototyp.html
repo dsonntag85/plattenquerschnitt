@@ -168,7 +168,7 @@
 <!-- ============ SCHRITT 1: EDITOR ============ -->
 <section class="screen" id="screen-editor">
   <div class="steps">Schritt <b>1 von 3</b> · Positionen &amp; Bewehrung</div>
-  <div class="proto-banner">PROTOTYP: 2 Beispiel-Positionen. a_s,vorh wird live aus Φ und Teilung nachgerechnet (Demo); a_s,erf ist ein Beispielwert. Voreinstellungen: k_s = 1.0, Stahl = B500B, Betondeckung = 30 mm.</div>
+  <div class="proto-banner">PROTOTYP: 2 Beispiel-Positionen. a<sub>s,vorh</sub> wird live aus Φ und Teilung nachgerechnet (Demo); a<sub>s,erf</sub> ist ein Beispielwert. Voreinstellungen: k_s = 1.0, Stahl = B500B, Betondeckung = 30 mm.</div>
   <div class="panel">
     <div class="panel-header">
       <div>
@@ -198,7 +198,7 @@
     <div class="panel-header">
       <div>
         <h2>Positionen / Querschnitte</h2>
-        <div class="meta">a_s,erf = erforderliche Mindestbewehrung · a_s,vorh = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen</div>
+        <div class="meta">a<sub>s,erf</sub> = erforderliche Mindestbewehrung · a<sub>s,vorh</sub> = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen</div>
       </div>
       <button class="btn btn-primary btn-sm" id="btnAddRow" type="button" onclick="addRow()">+ Position hinzufügen</button>
     </div>
@@ -206,16 +206,16 @@
       <table class="calc">
         <thead>
           <tr>
-            <th class="left">Pos. / Bauteil</th><th>Φ [mm]</th><th>Beton</th><th>Teilung s [mm]</th>
-            <th>a_s,vorh<br>[cm²/m]</th><th>a_s,erf<br>[cm²/m]</th><th class="center">Vergleich</th>
+            <th class="left">Pos. / Bauteil</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th>
+            <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Vergleich</th>
             <th class="center">Zugfestigkeit reduzieren</th><th class="center">Aktion</th>
           </tr>
         </thead>
         <tbody id="positionRows">
           <tr data-erf="6.10">
             <td class="left"><input type="text" value="Decke EG" style="width:140px;" /></td>
-            <td><input type="number" class="inp-ds" value="10" oninput="recalcRow(this.closest('tr'))" /></td>
             <td><select><option selected>C25/30</option><option>C20/25</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
+            <td><input type="number" class="inp-ds" value="10" oninput="recalcRow(this.closest('tr'))" /></td>
             <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
             <td class="cell-vorh">5,24</td><td class="cell-erf">6,10</td>
             <td class="center cell-badge"><span class="badge badge-err">116 %</span></td>
@@ -224,8 +224,8 @@
           </tr>
           <tr data-erf="6.85">
             <td class="left"><input type="text" value="Fundamente" style="width:140px;" /></td>
-            <td><input type="number" class="inp-ds" value="12" oninput="recalcRow(this.closest('tr'))" /></td>
             <td><select><option>C20/25</option><option>C25/30</option><option selected>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
+            <td><input type="number" class="inp-ds" value="12" oninput="recalcRow(this.closest('tr'))" /></td>
             <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
             <td class="cell-vorh">7,54</td><td class="cell-erf">6,85</td>
             <td class="center cell-badge"><span class="badge badge-ok">91 %</span></td>
@@ -241,7 +241,7 @@
     <div class="panel-header"><h2>So funktioniert das Tool</h2></div>
     <div class="panel-body info-text">
       <ol>
-        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a_s,erf bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a_s,vorh interaktiv ein und vergleichst beide Werte sofort.</li>
+        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a<sub>s,erf</sub> bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a<sub>s,vorh</sub> interaktiv ein und vergleichst beide Werte sofort.</li>
         <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn.</li>
         <li><strong>Zusammenfassung:</strong> Mengenermittlung von Beton und Stahl aus der Fläche und dem Bewehrungsgehalt, mit Projekt-Totals.</li>
         <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Formeln, SIA-262-Referenzen und massstäblichen Skizzen.</li>
@@ -298,14 +298,14 @@
 
   <div class="panel" id="resultsOverview">
     <div class="panel-header">
-      <div><h2>Zusammenfassung – Ergebnisse je Position</h2><div class="meta">Vergleich a_s,vorh / a_s,erf sowie Biege- und Querkraftwiderstand</div></div>
+      <div><h2>Zusammenfassung – Ergebnisse je Position</h2><div class="meta">Vergleich a<sub>s,vorh</sub> / a<sub>s,erf</sub> sowie Biege- und Querkraftwiderstand</div></div>
     </div>
     <div class="table-wrap">
       <table class="calc">
         <thead>
           <tr>
             <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Bewehrung</th>
-            <th>a_s,vorh<br>[cm²/m]</th><th>a_s,erf<br>[cm²/m]</th><th class="center">Nachweis</th>
+            <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Nachweis</th>
             <th>m_Rd,x<br>[kNm/m]</th><th>m_Rd,y<br>[kNm/m]</th><th>v_Rd,s<br>[kN/m]</th>
           </tr>
         </thead>
@@ -340,8 +340,8 @@
           <div class="kv-row"><span class="kv-key">Betondeckung c_v</span><span class="kv-val">30 mm</span></div>
         </div>
         <div class="kv-block"><h3>2. Mindestbewehrung &amp; Gehalt</h3>
-          <div class="kv-row"><span class="kv-key">Vorhanden a_s,vorh</span><span class="kv-val" id="dVorh">5,24 cm²/m</span></div>
-          <div class="kv-row"><span class="kv-key">Erforderlich a_s,erf</span><span class="kv-val" id="dErf">6,10 cm²/m</span></div>
+          <div class="kv-row"><span class="kv-key">Vorhanden a<sub>s,vorh</sub></span><span class="kv-val" id="dVorh">5,24 cm²/m</span></div>
+          <div class="kv-row"><span class="kv-key">Erforderlich a<sub>s,erf</sub></span><span class="kv-val" id="dErf">6,10 cm²/m</span></div>
           <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val" id="dGehalt">82,3 / 107,0 kg/m³</span></div>
           <div class="kv-row"><span class="kv-key">Zugfestigkeit reduziert</span><span class="kv-val" id="dZug">nein</span></div>
         </div>
@@ -369,7 +369,7 @@
       <table class="calc">
         <thead>
           <tr>
-            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Bewehrung</th><th>a_s,erf<br>[cm²/m]</th>
+            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Bewehrung</th><th>a<sub>s,erf</sub><br>[cm²/m]</th>
             <th>Gehalt 1.0<br>[kg/m³]</th><th>Gehalt ×1.3<br>[kg/m³]</th><th>Fläche [m²]</th>
             <th>Beton<br>[m³]</th><th>Stahl 1.0<br>[kg]</th><th>Stahl ×1.3<br>[kg]</th>
           </tr>
@@ -464,8 +464,8 @@
           <div class="a4-block">
             <div class="a4-block-title">2. Mindestbewehrung &amp; Gehalt</div>
             <div class="kv-row"><span class="kv-key">Bewehrung Φ / s</span><span class="kv-val">10 / 150 mm</span></div>
-            <div class="kv-row"><span class="kv-key">a_s,vorh</span><span class="kv-val">5,24 cm²/m</span></div>
-            <div class="kv-row"><span class="kv-key">a_s,erf (massgebend)</span><span class="kv-val"><span class="highlight">6,10 cm²/m</span></span></div>
+            <div class="kv-row"><span class="kv-key">a<sub>s,vorh</sub></span><span class="kv-val">5,24 cm²/m</span></div>
+            <div class="kv-row"><span class="kv-key">a<sub>s,erf</sub> (massgebend)</span><span class="kv-val"><span class="highlight">6,10 cm²/m</span></span></div>
             <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val">82,3 / 107,0 kg/m³</span></div>
           </div>
           <div class="a4-block">
@@ -479,7 +479,7 @@
             <div class="kv-row"><span class="kv-key">v_Rd,c</span><span class="kv-val">12,3 kN/m</span></div>
           </div>
         </div>
-        <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> a_s,erf = max(a_s,Riss, a_s,Fliess) · a_s,vorh = (π · Φ²/4) · (1000/s) · m_Rd = a_s · f_yd · z · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
+        <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> a<sub>s,erf</sub> = max(a<sub>s,Riss</sub>, a<sub>s,Fliess</sub>) · a<sub>s,vorh</sub> = (π · Φ²/4) · (1000/s) · m_Rd = a_s · f_yd · z · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
         <div class="a4-sketch" style="margin-top:8px;">[ Massstäbliche Querschnittsskizze: 1000 mm × 200 mm, Bewehrungslagen, Betondeckung, d_x / d_y ]</div>
       </div>
       <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 2 von 3 (Prototyp)</span></div>
@@ -502,8 +502,8 @@
           <div class="a4-block">
             <div class="a4-block-title">2. Mindestbewehrung &amp; Gehalt</div>
             <div class="kv-row"><span class="kv-key">Bewehrung Φ / s</span><span class="kv-val">12 / 150 mm</span></div>
-            <div class="kv-row"><span class="kv-key">a_s,vorh</span><span class="kv-val">7,54 cm²/m</span></div>
-            <div class="kv-row"><span class="kv-key">a_s,erf (massgebend)</span><span class="kv-val"><span class="highlight">6,85 cm²/m</span></span></div>
+            <div class="kv-row"><span class="kv-key">a<sub>s,vorh</sub></span><span class="kv-val">7,54 cm²/m</span></div>
+            <div class="kv-row"><span class="kv-key">a<sub>s,erf</sub> (massgebend)</span><span class="kv-val"><span class="highlight">6,85 cm²/m</span></span></div>
             <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val">98,7 / 128,3 kg/m³</span></div>
           </div>
           <div class="a4-block">
@@ -611,8 +611,8 @@
     var tr = document.createElement('tr');
     tr.setAttribute('data-erf', '6.00');
     tr.innerHTML = '<td class="left"><input type="text" placeholder="z. B. Decke OG" style="width:140px;" /></td>' +
-      '<td><input type="number" class="inp-ds" placeholder="Φ" oninput="recalcRow(this.closest(\'tr\'))" /></td>' +
       '<td><select><option value="">bitte wählen</option><option>C20/25</option><option>C25/30</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>' +
+      '<td><input type="number" class="inp-ds" placeholder="Φ" oninput="recalcRow(this.closest(\'tr\'))" /></td>' +
       '<td><input type="number" class="inp-s" placeholder="s" oninput="recalcRow(this.closest(\'tr\'))" /></td>' +
       '<td class="cell-vorh">–</td><td class="cell-erf">6,00</td><td class="center cell-badge"></td>' +
       '<td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="Faktor" step="0.05" disabled style="width:70px;" /></td>' +
