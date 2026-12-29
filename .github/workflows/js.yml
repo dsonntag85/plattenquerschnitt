@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Berechnungskern testen
+        run: node tests/calc.test.js
+      - name: HTML-Rendering testen
+        run: node tests/render.test.js
       - name: M-chi-Modul gegen C#-Referenz testen
         run: node tests/m-chi.test.js
       - name: Prototyp-Integration testen
