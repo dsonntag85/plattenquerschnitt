@@ -351,23 +351,23 @@
     <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Biegewiderstand der zwei Bewehrungslagen pro Position</div></div></div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>d_x [mm]</th><th>z_x [mm]</th><th>m_Rd,x [kNm/m]</th><th>d_y [mm]</th><th>z_y [mm]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m_Rd,x [kNm/m]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
         <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>160</td><td>150</td><td class="highlight">12,4</td><td>155</td><td>145</td><td class="highlight">11,8</td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>260</td><td>245</td><td class="highlight">28,9</td><td>255</td><td>240</td><td class="highlight">27,1</td></tr>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td class="highlight">12,4</td><td class="highlight">11,8</td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td class="highlight">28,9</td><td class="highlight">27,1</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>2. GZG – Mindestbewehrung &amp; Ausnutzung</h2><div class="meta">Klick auf a<sub>s,erf</sub> öffnet die vollständige Herleitung</div></div></div>
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm wird aus w_nom und Φ berechnet · m_Rd,GZG = σ_s,adm · a_s,vorh · z aus der M-K-Beziehung (Demo: z = 0.9·d)</div></div></div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>a<sub>s,vorh</sub> [cm²/m]</th><th>a<sub>s,erf</sub> [cm²/m]</th><th class="center">Ausnutzung</th></tr></thead>
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG</sub> [kNm/m]</th></tr></thead>
         <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td>5,24</td><td><span class="erf-value erf-open" onclick="showHerleitung(0)">4,83</span></td><td class="center"><span class="badge badge-ok">92 %</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td>7,54</td><td><span class="erf-value erf-open" onclick="showHerleitung(1)">6,41</span></td><td class="center"><span class="badge badge-ok">85 %</span></td></tr>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td>489.7</td><td class="highlight">38.1</td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td>472.2</td><td class="highlight">84.6</td></tr>
         </tbody>
       </table>
     </div>
