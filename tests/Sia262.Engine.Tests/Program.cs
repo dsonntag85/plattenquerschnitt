@@ -311,7 +311,7 @@ var svg = MChiSvg.KurveAlsSvg(ergebnis, kurve);
 Test("MChi SVG ist svg", () => { if (!svg.Contains("<svg") || !svg.Contains("</svg>")) throw new Exception("kein svg"); });
 Test("MChi SVG viewBox", () => { if (!svg.Contains("viewBox=\"0 0 640 420\"")) throw new Exception("viewBox fehlt"); });
 Test("MChi SVG Achsentitel", () => { if (!svg.Contains("χ [1/m]") || !svg.Contains("M [kNm]")) throw new Exception("Achsentitel fehlt"); });
-Test("MChi SVG Kennpunkt-Label", () => { foreach (var l in new[] { "M_cr", "M_y", "M_Rd" }) if (!svg.Contains(l)) throw new Exception(l + " fehlt"); });
+Test("MChi SVG Kennpunkt-Label", () => { foreach (var l in new[] { ">cr</tspan>", ">y</tspan>", ">Rd</tspan>" }) if (!svg.Contains(l)) throw new Exception(l + " fehlt"); });
 Test("MChi SVG 3 Marker", () => Near(3, svg.Split("<circle").Length - 1));
 Test("MChi SVG 2 Polylines", () => Near(2, svg.Split("<polyline").Length - 1));
 Test("MChi SVG nackte Kurve gestrichelt", () => { if (!svg.Contains("stroke-dasharray")) throw new Exception("dasharray fehlt"); });
@@ -332,7 +332,7 @@ var svgUnbewehrt = MChiSvg.KurveAlsSvg(ergebnisUnbewehrt);
 Test("MChi SVG unbewehrt: 2 Marker, kein M_y", () =>
 {
     Near(2, svgUnbewehrt.Split("<circle").Length - 1);
-    if (svgUnbewehrt.Contains("M_y")) throw new Exception("M_y unexpected");
+    if (svgUnbewehrt.Contains(">y</tspan>")) throw new Exception("M_y unexpected");
 });
 
 // --- Test-Runner ---

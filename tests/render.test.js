@@ -35,7 +35,7 @@ includes(gzg, '38.5', 'GZG x P1');
 includes(gzg, '36.0', 'GZG y P1');
 includes(gzg, '86.7', 'GZG x P2');
 includes(gzg, '82.6', 'GZG y P2');
-includes(gzg, 'm_Rd,GZG,x', 'GZG Hover x');
+includes(gzg, 'm<sub>Rd,GZG,x</sub>', 'GZG Hover x');
 
 const qk = Render.qkRows(erg);
 includes(qk, '111.1', 'QK P1 vRdPlatte');

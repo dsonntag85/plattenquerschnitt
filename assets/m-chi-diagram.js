@@ -16,6 +16,8 @@
   function escapeXml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+  // SVG-Tiefstellung: Basis + tspan mit relativer Basislinienverschiebung
+  function svgSub(basis, tief) { return basis + '<tspan dy="3" font-size="9">' + tief + '</tspan>'; }
 
   // analyse: Resultat von MChi.analyseGzg; opt: {breite, hoehe, titel, s (Teilung [mm])}
   function svg(a, opt) {
@@ -84,16 +86,16 @@
     out.push('<line x1="' + f(legendX) + '" y1="' + f(legendY) + '" x2="' + f(legendX + 24) + '" y2="' + f(legendY) + '" stroke="#1f77b4" stroke-width="2.5"/>');
     out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 4) + '" font-size="12">M-χ (mit Tension Stiffening)</text>');
     out.push('<line x1="' + f(legendX) + '" y1="' + f(legendY + 18) + '" x2="' + f(legendX + 24) + '" y2="' + f(legendY + 18) + '" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>');
-    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 22) + '" font-size="12">χ_II (nackt)</text>');
+    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 22) + '" font-size="12">χ<tspan dy="3" font-size="9">II</tspan><tspan dy="-3"> (nackt)</tspan></text>');
 
     function marker(chi, m, label, farbe) {
       out.push('<circle cx="' + f(X(chi)) + '" cy="' + f(Y(m)) + '" r="5" fill="' + farbe + '"/>');
       out.push('<text x="' + f(X(chi) + 8) + '" y="' + f(Y(m) - 10) + '" font-size="12" fill="' + farbe + '">' + label + '</text>');
     }
-    marker(erg.ChiCr, erg.Mcr, 'M_cr', '#2ca02c');
-    if (erg.Fliesspunkt && !isNaN(erg.My)) marker(erg.ChiY, erg.My, 'M_y', '#ff7f0e');
-    marker(erg.ChiU, erg.MRd, 'M_Rd', '#d62728');
-    marker(gzg.ChiProMeter, gzg.M, 'm_Rd,GZG', '#7c3aed');
+    marker(erg.ChiCr, erg.Mcr, svgSub('M', 'cr'), '#2ca02c');
+    if (erg.Fliesspunkt && !isNaN(erg.My)) marker(erg.ChiY, erg.My, svgSub('M', 'y'), '#ff7f0e');
+    marker(erg.ChiU, erg.MRd, svgSub('M', 'Rd'), '#d62728');
+    marker(gzg.ChiProMeter, gzg.M, svgSub('m', 'Rd,GZG'), '#7c3aed');
 
     out.push('</svg>');
     return out.join('\n');
@@ -106,13 +108,13 @@
     var g = a.gzg;
     function n(v, digits) { return v.toLocaleString('de-CH', { minimumFractionDigits: digits, maximumFractionDigits: digits }); }
     var items = [
-      ['σ_s,adm', n(a.sigmaSAds, 1) + ' MPa'],
+      ['σ<sub>s,adm</sub>', n(a.sigmaSAds, 1) + ' MPa'],
       ['d', n(a.d, 0) + ' mm'],
-      ['M_cr', n(erg.Mcr * 1000 / s, 1) + ' kNm/m'],
-      ['M_y', isNaN(erg.My) ? '–' : n(erg.My * 1000 / s, 1) + ' kNm/m'],
-      ['m_Rd,GZG (σ_s,adm)', n(g.M * 1000 / s, 1) + ' kNm/m'],
-      ['M_Rd', n(erg.MRd * 1000 / s, 1) + ' kNm/m'],
-      ['χ_u', n(erg.ChiU, 4) + ' 1/m'],
+      ['M<sub>cr</sub>', n(erg.Mcr * 1000 / s, 1) + ' kNm/m'],
+      ['M<sub>y</sub>', isNaN(erg.My) ? '–' : n(erg.My * 1000 / s, 1) + ' kNm/m'],
+      ['m<sub>Rd,GZG</sub> (σ<sub>s,adm</sub>)', n(g.M * 1000 / s, 1) + ' kNm/m'],
+      ['M<sub>Rd</sub>', n(erg.MRd * 1000 / s, 1) + ' kNm/m'],
+      ['χ<sub>u</sub>', n(erg.ChiU, 4) + ' 1/m'],
       ['Nulllinie x (GZG)', n(g.X, 1) + ' mm'],
       ['Hebelarm z (GZG)', n(g.Z, 1) + ' mm']
     ];

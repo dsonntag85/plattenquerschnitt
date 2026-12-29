@@ -191,8 +191,8 @@
       <span class="collapse-toggle" onclick="toggleParams()">⚙ Globale Parameter <span id="paramChevron">▼</span></span>
       <div class="collapsible open" id="globalParams" style="margin-top:12px;">
         <div class="param-grid">
-          <div class="param-group"><label>Betondeckung oben c_v,o [mm]</label><input type="number" id="globCvO" value="30" /></div>
-          <div class="param-group"><label>Betondeckung unten c_v,u [mm]</label><input type="number" id="globCvU" value="30" /></div>
+          <div class="param-group"><label>Betondeckung oben c<sub>v,o</sub> [mm]</label><input type="number" id="globCvO" value="30" /></div>
+          <div class="param-group"><label>Betondeckung unten c<sub>v,u</sub> [mm]</label><input type="number" id="globCvU" value="30" /></div>
           <div class="param-group"><label>Anforderung Rissbreite</label><select id="globWNom"><option value="0.7">Normale Anforderungen (0.70 mm)</option><option value="0.5" selected>Erhöhte Anforderungen (0.50 mm)</option><option value="0.2">Hohe Anforderungen (0.20 mm)</option></select></div>
           <div class="param-group"><label>Betonstahl</label><span>B500B</span></div>
         </div>
@@ -204,7 +204,7 @@
     <div class="panel-header">
       <div>
         <h2>Positionen / Querschnitte</h2>
-        <div class="meta">a_s,erf = erforderliche Mindestbewehrung · a_s,vorh = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a_s,erf öffnet die vollständige Herleitung</div>
+        <div class="meta">a<sub>s,erf</sub> = erforderliche Mindestbewehrung · a<sub>s,vorh</sub> = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a<sub>s,erf</sub> öffnet die vollständige Herleitung</div>
       </div>
       <button class="btn btn-primary btn-sm" id="btnAddRow" type="button">+ Position hinzufügen</button>
     </div>
@@ -213,8 +213,8 @@
         <thead>
           <tr>
             <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th>
-            <th>a_s,vorh<br>[cm²/m]</th><th>a_s,erf<br>[cm²/m]</th><th class="center">Ausnutzung</th>
-            <th class="center">Zugfestigkeit reduzieren (k_s)</th><th class="center">Aktion</th>
+            <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Ausnutzung</th>
+            <th class="center">Zugfestigkeit reduzieren (k<sub>s</sub>)</th><th class="center">Aktion</th>
           </tr>
         </thead>
         <tbody id="positionRows"></tbody>
@@ -232,7 +232,7 @@
     <div class="panel-header"><h2>So funktioniert das Tool</h2></div>
     <div class="panel-body info-text">
       <ol>
-        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a_s,erf bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a_s,vorh interaktiv ein und vergleichst beide Werte sofort.</li>
+        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a<sub>s,erf</sub> bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a<sub>s,vorh</sub> interaktiv ein und vergleichst beide Werte sofort.</li>
         <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn. Alle Resultate werden Schritt für Schritt mit vollständigen Formeln dargestellt.</li>
         <li><strong>Zusammenfassung:</strong> Mengenermittlung von Beton und Stahl aus der Fläche und dem Bewehrungsgehalt, mit Projekt-Totals.</li>
         <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Schritt-für-Schritt-Herleitungen, Formeln und SIA-262-Referenzen.</li>
@@ -258,14 +258,14 @@
     <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Biegewiderstand der zwei Lagen pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m_Rd,x [kNm/m]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m<sub>Rd,x</sub> [kNm/m]</th><th>m<sub>Rd,y</sub> [kNm/m]</th></tr></thead>
         <tbody id="gztRows"></tbody>
       </table>
     </div>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · m_Rd,GZG aus der M-χ-Beziehung (Stahl bis σ_s,adm, f_sk = f_yk) · Hover zeigt die Herleitung</div></div></div>
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ<sub>s,adm</sub> aus w<sub>nom</sub> und Φ · m<sub>Rd,GZG</sub> aus der M-χ-Beziehung (Stahl bis σ<sub>s,adm</sub>, f<sub>sk</sub> = f<sub>yk</sub>) · Hover zeigt die Herleitung</div></div></div>
     <div class="table-wrap">
       <table class="calc">
         <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
@@ -275,7 +275,7 @@
   </div>
 
   <div class="panel" id="mchiPanel">
-    <div class="panel-header"><div><h2>M-χ-Beziehung</h2><div class="meta">Momenten-Krümmungs-Kurve aus dem M-χ-Modul (JS-Port der C#-Engine) · violetter Punkt = GZG-Arbeitspunkt bei σ_s,adm</div></div></div>
+    <div class="panel-header"><div><h2>M-χ-Beziehung</h2><div class="meta">Momenten-Krümmungs-Kurve aus dem M-χ-Modul (JS-Port der C#-Engine) · violetter Punkt = GZG-Arbeitspunkt bei σ<sub>s,adm</sub></div></div></div>
     <div class="panel-body">
       <div class="mchi-controls">
         <label for="mchiPos">Position</label>
@@ -289,16 +289,16 @@
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Globale Parameter α und D_max sowie lokale Parameter φ_w und s_w pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
+    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Globale Parameter α und D<sub>max</sub> sowie lokale Parameter φ<sub>w</sub> und s<sub>w</sub> pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
     <div class="panel-body">
       <div class="param-grid">
         <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" id="globAlpha" value="45" /></div>
-        <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" id="globDMax" value="32" /></div>
+        <div class="param-group"><label>Grösstkorn D<sub>max</sub> [mm]</label><input type="number" id="globDMax" value="32" /></div>
       </div>
     </div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ_w [mm]</th><th>s_w [mm]</th><th>v_Rd,Platte [kN/m]</th><th>1/3 v_Rd,c [kN/m]</th><th>v_Rd,s [kN/m]</th><th>v_Rd,c [kN/m]</th></tr></thead>
+        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ<sub>w</sub> [mm]</th><th>s<sub>w</sub> [mm]</th><th>v<sub>Rd,Platte</sub> [kN/m]</th><th>1/3 v<sub>Rd,c</sub> [kN/m]</th><th>v<sub>Rd,s</sub> [kN/m]</th><th>v<sub>Rd,c</sub> [kN/m]</th></tr></thead>
         <tbody id="qkRows"></tbody>
       </table>
     </div>

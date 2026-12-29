@@ -283,7 +283,7 @@ function validiereZahlFeld(el) {
   } else if (el.id === 'globAlpha') {
     if (v <= 0 || v > 90) msg = 'Druckfeldneigung α muss zwischen 0 und 90° liegen.';
   } else if (el.classList.contains('zug-faktor')) {
-    if (v <= 0 || v > 1) msg = 'Reduktionsfaktor k_s muss zwischen 0 und 1 liegen.';
+    if (v <= 0 || v > 1) msg = 'Reduktionsfaktor kₛ muss zwischen 0 und 1 liegen.'; // Browser-Validierung: kein HTML, daher Unicode-Tiefstellung
   } else if (el.classList.contains('inp-flaeche')) {
     if (v < 0) msg = 'Fläche darf nicht negativ sein.';
   } else if (el.id === 'globCvO' || el.id === 'globCvU') {

@@ -176,23 +176,23 @@
     if (typeof p.h !== 'number' || !isFinite(p.h) || p.h <= 0) fehler.push(praefix + 'Dicke h muss grösser als 0 sein.');
     if (typeof p.ds !== 'number' || !STABDUESCHMESSER.includes(p.ds)) fehler.push(praefix + 'Stabdurchmesser Φ muss eines der schweizer Standardmasse sein (' + STABDUESCHMESSER.join(', ') + ' mm).');
     if (typeof p.s !== 'number' || !isFinite(p.s) || p.s <= 0) fehler.push(praefix + 'Teilung s muss grösser als 0 sein.');
-    if (typeof p.phiW !== 'number' || !STABDUESCHMESSER.includes(p.phiW)) fehler.push(praefix + 'Bügeldurchmesser φ_w muss eines der schweizer Standardmasse sein (' + STABDUESCHMESSER.join(', ') + ' mm).');
-    if (typeof p.sw !== 'number' || !isFinite(p.sw) || p.sw <= 0) fehler.push(praefix + 'Bügelteilung s_w muss grösser als 0 sein.');
+    if (typeof p.phiW !== 'number' || !STABDUESCHMESSER.includes(p.phiW)) fehler.push(praefix + 'Bügeldurchmesser muss eines der schweizer Standardmasse sein (' + STABDUESCHMESSER.join(', ') + ' mm).');
+    if (typeof p.sw !== 'number' || !isFinite(p.sw) || p.sw <= 0) fehler.push(praefix + 'Bügelteilung muss grösser als 0 sein.');
     if (typeof p.flaeche !== 'number' || !isFinite(p.flaeche) || p.flaeche < 0) fehler.push(praefix + 'Fläche muss 0 oder grösser sein.');
     if (p.ksAktiv && (typeof p.ks !== 'number' || !isFinite(p.ks) || p.ks <= 0 || p.ks > 1)) {
-      fehler.push(praefix + 'Reduktionsfaktor k_s muss zwischen 0 und 1 liegen.');
+      fehler.push(praefix + 'Reduktionsfaktor kₛ muss zwischen 0 und 1 liegen.');
     }
     return fehler;
   }
 
   function validiereGlobal(g) {
     var fehler = [];
-    if (typeof g.cvO !== 'number' || !isFinite(g.cvO) || g.cvO < 0) fehler.push('Betondeckung c_v,o muss 0 oder grösser sein.');
-    if (typeof g.cvU !== 'number' || !isFinite(g.cvU) || g.cvU < 0) fehler.push('Betondeckung c_v,u muss 0 oder grösser sein.');
-    if (typeof g.wNom !== 'number' || !isFinite(g.wNom) || g.wNom <= 0) fehler.push('Rissbreite w_nom muss grösser als 0 sein.');
+    if (typeof g.cvO !== 'number' || !isFinite(g.cvO) || g.cvO < 0) fehler.push('Betondeckung cᵥ,ₒ muss 0 oder grösser sein.');
+    if (typeof g.cvU !== 'number' || !isFinite(g.cvU) || g.cvU < 0) fehler.push('Betondeckung cᵥ,ᵤ muss 0 oder grösser sein.');
+    if (typeof g.wNom !== 'number' || !isFinite(g.wNom) || g.wNom <= 0) fehler.push('Rissbreite wₙₒₘ muss grösser als 0 sein.');
     if (!STAHL[g.stahl]) fehler.push('Bewehrungsstahl ist ungültig.');
     if (typeof g.alpha !== 'number' || !isFinite(g.alpha) || g.alpha <= 0 || g.alpha > 90) fehler.push('Druckfeldneigung α muss zwischen 0 und 90° liegen.');
-    if (typeof g.dMax !== 'number' || !isFinite(g.dMax) || g.dMax <= 0) fehler.push('Grösstkorn D_max muss grösser als 0 sein.');
+    if (typeof g.dMax !== 'number' || !isFinite(g.dMax) || g.dMax <= 0) fehler.push('Grösstkorn Dₘₐₓ muss grösser als 0 sein.');
     return fehler;
   }
 
