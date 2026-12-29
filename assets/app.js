@@ -141,6 +141,16 @@ function appRenderLight() {
 }
 
 // --- Events ---
+var FELDREGELN = {
+  h: function (v) { return v > 0; },
+  ds: function (v) { return v > 0; },
+  s: function (v) { return v > 0; },
+  phiW: function (v) { return v > 0; },
+  sw: function (v) { return v > 0; },
+  flaeche: function (v) { return v >= 0; },
+  ks: function (v) { return v > 0 && v <= 1; }
+};
+
 function appUpdate(i, field, value) {
   var p = state.positionen[i];
   if (!p) return;
@@ -149,6 +159,7 @@ function appUpdate(i, field, value) {
   } else {
     var v = parseFloat(value);
     if (!isFinite(v)) return;
+    if (FELDREGELN[field] && !FELDREGELN[field](v)) return;
     p[field] = v;
   }
   appRenderLight();
@@ -184,10 +195,24 @@ function appHideHerleitung() {
   document.getElementById('herleitungPanel').style.display = 'none';
 }
 
+var GLOBALREGELN = {
+  cvO: function (v) { return v >= 0; },
+  cvU: function (v) { return v >= 0; },
+  wNom: function (v) { return v > 0; },
+  alpha: function (v) { return v > 0 && v <= 90; },
+  dMax: function (v) { return v > 0; }
+};
+
 function appUpdateGlobal(field, value) {
+  if (field === 'stahl') {
+    state.global.stahl = value;
+    appRenderLight();
+    return;
+  }
   var v = parseFloat(value);
-  if (field === 'stahl') state.global.stahl = value;
-  else if (isFinite(v)) state.global[field] = v;
+  if (!isFinite(v)) return;
+  if (GLOBALREGELN[field] && !GLOBALREGELN[field](v)) return;
+  state.global[field] = v;
   appRenderLight();
 }
 
@@ -203,11 +228,16 @@ function syncGlobalInputs() {
 
 // --- JSON-Speicherung und -Laden (lokal beim Benutzer) ---
 function saveJson() {
+  var check = Calc.validiereProjekt(state.name, state.positionen, state.global);
+  if (!check.ok) {
+    alert('Projekt kann nicht gespeichert werden:\n' + check.errors.join('\n'));
+    return;
+  }
   var json = Calc.projektToJson(state.name, state.positionen, state.global);
   var blob = new Blob([json], { type: 'application/json' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (state.name || 'projekt') + '.json';
+  a.download = Calc.dateinameFuerProjekt(state.name);
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -248,6 +278,39 @@ document.addEventListener('mouseover', function (e) {
 });
 document.addEventListener('mouseout', function (e) {
   if (e.target.closest('[data-hover]')) hoverTip.style.display = 'none';
+});
+
+// --- Eingabevalidierung mit Browser-Meldungen ---
+function validiereZahlFeld(el) {
+  var msg = '';
+  var v = parseFloat(el.value);
+  if (el.value.trim() === '' || !isFinite(v)) {
+    msg = 'Bitte eine gültige Zahl eingeben.';
+  } else if (el.id === 'globAlpha') {
+    if (v <= 0 || v > 90) msg = 'Druckfeldneigung α muss zwischen 0 und 90° liegen.';
+  } else if (el.classList.contains('zug-faktor')) {
+    if (v <= 0 || v > 1) msg = 'Reduktionsfaktor k_s muss zwischen 0 und 1 liegen.';
+  } else if (el.classList.contains('inp-flaeche')) {
+    if (v < 0) msg = 'Fläche darf nicht negativ sein.';
+  } else if (el.id === 'globCvO' || el.id === 'globCvU') {
+    if (v < 0) msg = 'Betondeckung darf nicht negativ sein.';
+  } else if (v <= 0) {
+    msg = 'Wert muss grösser als 0 sein.';
+  }
+  el.setCustomValidity(msg);
+  return msg;
+}
+
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el && el.matches && el.matches('input[type=number]')) {
+    var msg = validiereZahlFeld(el);
+    if (msg) el.reportValidity();
+  }
+});
+document.addEventListener('input', function (e) {
+  var el = e.target;
+  if (el && el.matches && el.matches('input[type=number]')) el.setCustomValidity('');
 });
 
 window.addEventListener('load', function () {
