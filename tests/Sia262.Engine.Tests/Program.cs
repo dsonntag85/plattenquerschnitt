@@ -1,0 +1,115 @@
+using Sia262.Engine;
+
+// Konsolen-basierter Test-Runner (ohne externe Test-Frameworks).
+// Aufruf: dotnet run --project tests/Sia262.Engine.Tests
+// Exitcode 0 = alle Tests bestanden, 1 = mindestens ein Test fehlgeschlagen.
+
+var tests = new List<(string Name, Action Run)>();
+void Test(string name, Action run) => tests.Add((name, run));
+
+void Near(double expected, double actual, double tol = 0.01)
+{
+    if (Math.Abs(expected - actual) > tol)
+        throw new Exception($"Erwartet {expected}, erhalten {actual} (Toleranz {tol})");
+}
+
+// --- Mindestbewehrung: Beispiel P1 (h = 200, C25/30, B500B, Φ = 10, s = 150, w_nom = 0.5) ---
+double asVorh = Mindestbewehrung.AsVorh(10, 150);
+Test("AsVorh P1 = 5.24 cm²/m", () => Near(5.24, asVorh));
+double fctEff = Mindestbewehrung.FctEff(2.6, 1.0);
+Test("FctEff P1 = 2.60 MPa", () => Near(2.60, fctEff));
+double sigma = Mindestbewehrung.SigmaSAdm(500, 205000, 2.6, 0.5, 10);
+Test("SigmaSAdm P1 = 489.7 MPa", () => Near(489.7, sigma, 0.1));
+double ktRand = Mindestbewehrung.KtRand(200);
+Test("KtRand P1 = 0.909", () => Near(0.909, ktRand, 0.001));
+double heff = Mindestbewehrung.HeffSeite(200);
+Test("HeffSeite P1 = 100 mm", () => Near(100, heff));
+double asRiss = Mindestbewehrung.AsRiss(ktRand, fctEff, sigma, heff);
+Test("AsRiss P1 = 4.83 cm²/m", () => Near(4.83, asRiss));
+double ktVoll = Mindestbewehrung.KtVoll(200);
+double asFliess = Mindestbewehrung.AsFliess(ktVoll, fctEff, 500, 200);
+Test("AsFliess P1 = 4.73 cm²/m", () => Near(4.73, asFliess));
+double asErf = Mindestbewehrung.AsErf(asRiss, asFliess);
+Test("AsErf P1 = 4.83 cm²/m", () => Near(4.83, asErf));
+Test("Ausnutzung P1 = 92 %", () => Near(0.92, Mindestbewehrung.Ausnutzung(asErf, asVorh)));
+
+// --- Mindestbewehrung: Beispiel P2 (h = 300, C30/37, Reduktionsfaktor 0.8, Φ = 12, s = 150) ---
+double fctEff2 = Mindestbewehrung.FctEff(2.9, 1.0, 0.8);
+Test("FctEff P2 = 2.32 MPa", () => Near(2.32, fctEff2));
+double sigma2 = Mindestbewehrung.SigmaSAdm(500, 205000, 2.9, 0.5, 12);
+Test("SigmaSAdm P2 = 472.2 MPa", () => Near(472.2, sigma2, 0.1));
+double asVorh2 = Mindestbewehrung.AsVorh(12, 150);
+Test("AsVorh P2 = 7.54 cm²/m", () => Near(7.54, asVorh2));
+double asRiss2 = Mindestbewehrung.AsRiss(Mindestbewehrung.KtRand(300), fctEff2, sigma2, Mindestbewehrung.HeffSeite(300));
+Test("AsRiss P2 = 6.41 cm²/m", () => Near(6.41, asRiss2));
+double asFliess2 = Mindestbewehrung.AsFliess(Mindestbewehrung.KtVoll(300), fctEff2, 500, 300);
+Test("AsFliess P2 = 6.05 cm²/m", () => Near(6.05, asFliess2));
+
+// --- Biegung GZT: P1 ---
+double dx = Biegung.Dx(200, 30, 10);
+Test("Dx P1 = 165 mm", () => Near(165, dx));
+double zx = Biegung.Zx(dx, asVorh, 435, 16.5);
+Test("Zx P1 = 158.1 mm", () => Near(158.1, zx, 0.1));
+Test("MRd,x P1 = 36.0 kNm/m", () => Near(36.0, Biegung.MRd(asVorh, 435, zx), 0.1));
+double dy = Biegung.Dy(200, 30, 10);
+Test("Dy P1 = 155 mm", () => Near(155, dy));
+double zy = Biegung.Zy(dy, asVorh, 435, 16.5);
+Test("Zy P1 = 148.1 mm", () => Near(148.1, zy, 0.1));
+Test("MRd,y P1 = 33.7 kNm/m", () => Near(33.7, Biegung.MRd(asVorh, 435, zy), 0.1));
+
+// --- Biegung GZT: P2 ---
+double dx2 = Biegung.Dx(300, 30, 12);
+double zx2 = Biegung.Zx(dx2, asVorh2, 435, 20.0);
+Test("Zx P2 = 255.8 mm", () => Near(255.8, zx2, 0.1));
+Test("MRd,x P2 = 83.9 kNm/m", () => Near(83.9, Biegung.MRd(asVorh2, 435, zx2), 0.1));
+double dy2 = Biegung.Dy(300, 30, 12);
+double zy2 = Biegung.Zy(dy2, asVorh2, 435, 20.0);
+Test("Zy P2 = 243.8 mm", () => Near(243.8, zy2, 0.1));
+Test("MRd,y P2 = 80.0 kNm/m", () => Near(80.0, Biegung.MRd(asVorh2, 435, zy2), 0.1));
+
+// --- Querkraft: P1 (α = 45°, D_max = 32, C25/30) ---
+double kg = Querkraft.Kg(32, 25);
+Test("Kg P1 = 1.2", () => Near(1.2, kg));
+double kd = Querkraft.Kd(435, 205000, 155, kg);
+Test("Kd P1 = 0.717", () => Near(0.717, kd, 0.001));
+Test("VRd,Platte P1 = 111.1 kN/m", () => Near(111.1, Querkraft.VRdPlatte(kd, 1.0, 155), 0.1));
+double eps1 = Querkraft.Eps1(435, 205000, 45);
+Test("Eps1 P1 = 0.004122", () => Near(0.004122, eps1, 0.000001));
+double kc = Querkraft.Kc(eps1);
+Test("Kc P1 = 0.701", () => Near(0.701, kc, 0.001));
+double z = 0.9 * 155;
+Test("VRd,c P1 = 806.7 kN/m", () => Near(806.7, Querkraft.VRdc(kc, 16.5, z, 45), 0.1));
+double asw = Querkraft.Asw(10, 200);
+Test("Asw P1 = 19.63 cm²/m²", () => Near(19.63, asw));
+Test("VRd,s P1 = 119.1 kN/m", () => Near(119.1, Querkraft.VRds(asw, z, 435, 45), 0.1));
+
+// --- Querkraft: P2 (h = 300, d_y = 252) ---
+double kd2 = Querkraft.Kd(435, 205000, 252, kg);
+Test("Kd P2 = 0.609", () => Near(0.609, kd2, 0.001));
+Test("VRd,Platte P2 = 153.5 kN/m", () => Near(153.5, Querkraft.VRdPlatte(kd2, 1.0, 252), 0.1));
+double z2 = 0.9 * 252;
+Test("VRd,c P2 = 1311.5 kN/m", () => Near(1311.5, Querkraft.VRdc(kc, 16.5, z2, 45), 0.5));
+Test("VRd,s P2 = 193.7 kN/m", () => Near(193.7, Querkraft.VRds(asw, z2, 435, 45), 0.1));
+
+// --- Mengen: P1 ---
+Test("BetonKubatur P1 = 10.00 m³", () => Near(10.0, Mengen.BetonKubatur(50, 200)));
+Test("Tonnage 1.0-fach P1 = 823 kg", () => Near(823, Mengen.Tonnage(82.3, 10)));
+Test("Tonnage 1.3-fach P1 = 1070 kg", () => Near(1070, Mengen.Tonnage(107.0, 10)));
+
+// --- Test-Runner ---
+int failed = 0;
+foreach (var (name, run) in tests)
+{
+    try
+    {
+        run();
+        Console.WriteLine($"PASS {name}");
+    }
+    catch (Exception ex)
+    {
+        failed++;
+        Console.WriteLine($"FAIL {name}: {ex.Message}");
+    }
+}
+Console.WriteLine($"{tests.Count - failed}/{tests.Count} Tests bestanden");
+return failed == 0 ? 0 : 1;
