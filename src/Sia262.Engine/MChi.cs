@@ -10,6 +10,9 @@ public record Bewehrungslage(int Anzahl, double Ds, double Abstand, bool Oben)
     public double As => Anzahl * Math.PI * Ds * Ds / 4.0;
 }
 
+/// <summary>Duktilitätsklassen des Betonstahls nach SIA 262.</summary>
+public enum Duktilitaetsklasse { A, B, C }
+
 /// <summary>Baustoffkennwerte. Langzeit: Phi > 0 und EpsCs < 0; Kurzzeit: Phi = 0, EpsCs = 0.</summary>
 public record BetonMaterialien(double Fcd, double Fct, double Fsd, double Es, double Phi, double EpsCs)
 {
@@ -24,6 +27,34 @@ public record BetonMaterialien(double Fcd, double Fct, double Fsd, double Es, do
 
     /// <summary>Effektiver Betonmodul E_c,eff = E_cm/(1+φ) [N/mm²].</summary>
     public double Eceff => Ecm / (1.0 + Phi);
+
+    /// <summary>Strahllimit-Dehnung ε_sd = f_sd/E_s [-].</summary>
+    public double EpsSd => Fsd / Es;
+
+    /// <summary>Duktilitätsklasse (Standard B).</summary>
+    public Duktilitaetsklasse Duktilitaet { get; init; } = Duktilitaetsklasse.B;
+
+    /// <summary>Zugfestigkeit im Bruch f_td [N/mm²]: A/ohne = f_sd, B = 1.08·f_sd, C = 1.15·f_sd.</summary>
+    public double Ftd => Duktilitaet switch
+    {
+        Duktilitaetsklasse.B => 1.08 * Fsd,
+        Duktilitaetsklasse.C => 1.15 * Fsd,
+        _ => Fsd
+    };
+
+    /// <summary>Grenzdehnung Stahl ε_ud [-]: A = 0.025, B/ohne = 0.045, C = 0.065.</summary>
+    public double EpsUd => Duktilitaet switch
+    {
+        Duktilitaetsklasse.A => 0.025,
+        Duktilitaetsklasse.C => 0.065,
+        _ => 0.045
+    };
+
+    /// <summary>Gestreckte Betonstauchung ε_c1,eff = ε_c1d·(1+φ) mit ε_c1d = -0.002 [-].</summary>
+    public double EpsC1eff => -0.002 * (1.0 + Phi);
+
+    /// <summary>Grenzstauchung Beton ε_c2d = -0.003 [-].</summary>
+    public double EpsC2d => -0.003;
 }
 
 /// <summary>Ergebnisse von Zustand I (ungerissener Querschnitt) und Rissmoment.</summary>
@@ -67,5 +98,64 @@ public static class MChi
         double chiIcr = (mcr * 1e6) / (material.Eceff * ii) * 1000.0;
 
         return new ZustandIResultat(ai, zsi, ii, wiu, material.Eceff, mcr, chiIcr);
+    }
+
+    /// <summary>Spannungs-Dehnungs-Linie Beton (Zustand II) [N/mm²]: Zug = 0, Parabel, dann Rechteck -f_cd.</summary>
+    public static double SigmaBeton(double epsC, BetonMaterialien material)
+    {
+        if (epsC >= 0.0) return 0.0;
+        if (epsC <= material.EpsC1eff) return -material.Fcd;
+        double ratio = epsC / material.EpsC1eff;
+        return -material.Fcd * (1.0 - Math.Pow(1.0 - ratio, 2));
+    }
+
+    /// <summary>Spannungs-Dehnungs-Linie Betonstahl [N/mm²]: elastisch, hartnend bis ε_ud, Druck -f_sd.</summary>
+    public static double SigmaStahl(double epsS, BetonMaterialien material)
+    {
+        double epsSd = material.EpsSd;
+        if (Math.Abs(epsS) <= epsSd) return material.Es * epsS;
+        if (epsS < -epsSd) return -material.Fsd;
+        if (epsS >= material.EpsUd) return material.Ftd;
+        return material.Fsd + (material.Ftd - material.Fsd) * (epsS - epsSd) / (material.EpsUd - epsSd);
+    }
+
+    /// <summary>Ergebnis der Schnittgrössenintegration: N_int [kN], M_int [kNm], χ [1/mm], x [mm].</summary>
+    public record Schnittgroessen(double Nint, double Mint, double Chi, double X);
+
+    /// <summary>
+    /// Schritt 2: Schnittgrössenintegration bei gegebener Dehnungsebene (ε_oben, ε_unten).
+    /// Beton in 120 Lamellen; Stahlkraft abzüglich verdrängter Betonfläche;
+    /// Momente um die Schwerachse (z - h/2). N_Ed = 0 wird in Schritt 3 per Bisektion erreicht.
+    /// </summary>
+    public static Schnittgroessen SchnittgroessenIntegration(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, double epsOben, double epsUnten, int lamellen = 120)
+    {
+        double dEps = epsUnten - epsOben;
+        double chi = dEps / h;
+        double x = Math.Abs(dEps) < 1e-12
+            ? (epsOben < 0.0 ? h : 0.0)
+            : Math.Clamp(h * (-epsOben) / dEps, 0.0, h);
+        double dz = h / lamellen;
+        double nInt = 0.0;
+        double mInt = 0.0;
+
+        for (int k = 0; k < lamellen; k++)
+        {
+            double zk = (k + 0.5) * dz;
+            double eps = epsOben + chi * zk - material.EpsCs;
+            double fc = SigmaBeton(eps, material) * b * dz;
+            nInt += fc;
+            mInt += fc * (zk - h / 2.0);
+        }
+
+        foreach (var lage in lagen)
+        {
+            double d = lage.D(h);
+            double eps = epsOben + chi * d;
+            double fs = (SigmaStahl(eps, material) - SigmaBeton(eps, material)) * lage.As;
+            nInt += fs;
+            mInt += fs * (d - h / 2.0);
+        }
+
+        return new Schnittgroessen(nInt / 1000.0, mInt / 1e6, chi, x);
     }
 }

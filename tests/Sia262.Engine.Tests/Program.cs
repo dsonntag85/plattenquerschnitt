@@ -124,6 +124,32 @@ var matLang = new BetonMaterialien(Fcd: 16.5, Fct: 2.6, Fsd: 435, Es: 205000, Ph
 var rLang = MChi.ZustandI(1000, 200, Array.Empty<Bewehrungslage>(), matLang);
 Test("MChi E_c,eff Langzeit = E_cm/(1+φ)", () => Near(matLang.Ecm / 3.0, rLang.Eceff, 0.001));
 
+// --- M-chi Schritt 2: Materialgesetze & Schnittgroessenintegration ---
+Test("SigmaBeton Zug = 0", () => Near(0, MChi.SigmaBeton(0.001, matKurz)));
+Test("SigmaBeton Parabel ε=-0.001 = -12.375 MPa", () => Near(-12.375, MChi.SigmaBeton(-0.001, matKurz), 0.001));
+Test("SigmaBeton Rechteck ε=-0.002 = -f_cd", () => Near(-16.5, MChi.SigmaBeton(-0.002, matKurz)));
+Test("SigmaBeton Rechteck ε=-0.003 = -f_cd", () => Near(-16.5, MChi.SigmaBeton(-0.003, matKurz)));
+Test("SigmaStahl elastisch ε=0.001 = 205 MPa", () => Near(205, MChi.SigmaStahl(0.001, matKurz), 0.001));
+Test("SigmaStahl Fliess ε_sd = f_sd", () => Near(435, MChi.SigmaStahl(matKurz.EpsSd, matKurz), 0.001));
+Test("SigmaStahl hartnend linear", () =>
+{
+    double eps = (matKurz.EpsSd + matKurz.EpsUd) / 2.0;
+    Near(435 + (matKurz.Ftd - 435) * 0.5, MChi.SigmaStahl(eps, matKurz), 0.001);
+});
+Test("SigmaStahl Druck = -f_sd", () => Near(-435, MChi.SigmaStahl(-0.01, matKurz)));
+
+var sgDruck = MChi.SchnittgroessenIntegration(1000, 200, Array.Empty<Bewehrungslage>(), matKurz, -0.001, -0.001);
+Test("Integration Druck N_int = -2475 kN", () => Near(-2475, sgDruck.Nint, 1));
+Test("Integration Druck M_int = 0", () => Near(0, sgDruck.Mint, 0.001));
+var sgZug = MChi.SchnittgroessenIntegration(1000, 200, Array.Empty<Bewehrungslage>(), matKurz, 0.001, 0.001);
+Test("Integration Zug N_int = 0", () => Near(0, sgZug.Nint, 0.0001));
+Test("Integration Zug M_int = 0", () => Near(0, sgZug.Mint, 0.0001));
+var sgBiegung = MChi.SchnittgroessenIntegration(1000, 200, Array.Empty<Bewehrungslage>(), matKurz, -0.002, 0.002);
+Test("Integration Biegung χ = 2e-5 1/mm", () => Near(0.00002, sgBiegung.Chi, 0.0000001));
+Test("Integration Biegung x = 100 mm", () => Near(100, sgBiegung.X, 0.001));
+Test("Integration Biegung N_int < 0", () => { if (!(sgBiegung.Nint < 0)) throw new Exception("N_int nicht negativ"); });
+Test("Integration Biegung M_int > 0", () => { if (!(sgBiegung.Mint > 0)) throw new Exception("M_int nicht positiv"); });
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)
