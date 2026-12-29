@@ -281,4 +281,54 @@ public static class MChi
 
         return new MChiKurve(punkte, fliess, bruch);
     }
+
+    /// <summary>
+    /// Ergebnis der M-χ-Berechnung mit Tension Stiffening und Kennwerten.
+    /// Punkte/Bruchpunkt/Fliesspunkt: χ [1/m], M [kNm]; Mukappa = χ_u/χ_y; XuProDmax = x_u/d_max.
+    /// </summary>
+    public record MChiErgebnis(
+        IReadOnlyList<KurvenPunkt> Punkte,
+        KurvenPunkt? Fliesspunkt,
+        KurvenPunkt Bruchpunkt,
+        double Mcr, double ChiCr,
+        double My, double ChiY,
+        double MRd, double ChiU,
+        double Mukappa,
+        double Xu, double XuProDmax);
+
+    /// <summary>
+    /// Schritt 5: Tension Stiffening nach Zilch &amp; Zehetmaier.
+    /// Für M_i &lt;= M_cr gilt Zustand I: χ_m = χ_I(M_i).
+    /// Für M_i &gt; M_cr: ζ = 1 - β·(M_cr/M_i)² und χ_m = (1-ζ)·χ_I(M_i) + ζ·χ_II,i.
+    /// χ_I(M_i) = M_i·10⁶/(E_c,eff·I_i)·1000 + χ_cs,I [1/m].
+    /// Kurvenpunkte: (0,0) → (χ_I,cr, M_cr) → (χ_m,i, M_i) bis (χ_u,m, M_Rd).
+    /// </summary>
+    public static MChiErgebnis MitTensionStiffening(MChiKurve kurve, ZustandIResultat zustandI, BetonMaterialien material, IReadOnlyList<Bewehrungslage> lagen, double h, double beta = 1.0, double chiCsI = 0.0)
+    {
+        double ChiM(KurvenPunkt p)
+        {
+            double chiI = (p.M * 1e6) / (material.Eceff * zustandI.Ii) * 1000.0 + chiCsI;
+            if (p.M <= zustandI.Mcr) return chiI;
+            double zeta = 1.0 - beta * Math.Pow(zustandI.Mcr / p.M, 2.0);
+            return (1.0 - zeta) * chiI + zeta * p.ChiProMeter;
+        }
+
+        var punkte = kurve.Punkte.Select(p => new KurvenPunkt(ChiM(p), p.M)).ToList();
+        var fliess = kurve.Fliesspunkt is null
+            ? (KurvenPunkt?)null
+            : new KurvenPunkt(ChiM(kurve.Fliesspunkt), kurve.Fliesspunkt.M);
+        var bruchPunkt = punkte[^1];
+        double dMax = lagen.Select(l => l.D(h)).DefaultIfEmpty(h).Max();
+        double chiY = fliess?.ChiProMeter ?? double.NaN;
+        double chiU = bruchPunkt.ChiProMeter;
+        double mu = chiY > 0.0 ? chiU / chiY : double.NaN;
+
+        return new MChiErgebnis(
+            punkte, fliess, bruchPunkt,
+            zustandI.Mcr, zustandI.ChiIcr,
+            fliess?.M ?? double.NaN, chiY,
+            bruchPunkt.M, chiU,
+            mu,
+            kurve.Bruch.Xu, kurve.Bruch.Xu / dMax);
+    }
 }

@@ -176,6 +176,61 @@ var kurveUnbewehrt = MChi.Kurve(1000, 200, Array.Empty<Bewehrungslage>(), matKur
 Test("MChi Kurve unbewehrt M = 0", () => { foreach (var p in kurveUnbewehrt.Punkte) Near(0, p.M, 0.001); });
 Test("MChi Kurve unbewehrt kein Fliesspunkt", () => { if (kurveUnbewehrt.Fliesspunkt is not null) throw new Exception("Fliesspunkt unexpected"); });
 
+// --- M-chi Schritt 5: Tension Stiffening ---
+var ergebnis = MChi.MitTensionStiffening(kurve, r1, matKurz, new List<Bewehrungslage> { lageUnten }, 200);
+Test("MChi TS Punktezahl = Kurve", () => Near(kurve.Punkte.Count, ergebnis.Punkte.Count));
+Test("MChi TS Start = (0,0)", () => { Near(0, ergebnis.Punkte[0].ChiProMeter, 0.000001); Near(0, ergebnis.Punkte[0].M, 0.001); });
+Test("MChi TS Mcr/ChiCr = Zustand I", () => { Near(r1.Mcr, ergebnis.Mcr); Near(r1.ChiIcr, ergebnis.ChiCr, 0.000001); });
+Test("MChi TS State I fuer M <= M_cr", () =>
+{
+    for (int i = 0; i < kurve.Punkte.Count; i++)
+    {
+        var p = kurve.Punkte[i];
+        if (p.M > r1.Mcr) continue;
+        double chiI = (p.M * 1e6) / (matKurz.Eceff * r1.Ii) * 1000.0;
+        Near(chiI, ergebnis.Punkte[i].ChiProMeter, 0.0001);
+    }
+});
+Test("MChi TS letzter Punkt chi_m Formel", () =>
+{
+    var last = kurve.Punkte[^1];
+    double chiI = (last.M * 1e6) / (matKurz.Eceff * r1.Ii) * 1000.0;
+    double zeta = 1.0 - Math.Pow(r1.Mcr / last.M, 2.0);
+    Near((1 - zeta) * chiI + zeta * last.ChiProMeter, ergebnis.Punkte[^1].ChiProMeter, 0.0001);
+});
+Test("MChi TS chi_m zwischen chi_I und chi_II", () =>
+{
+    for (int i = 0; i < kurve.Punkte.Count; i++)
+    {
+        var p = kurve.Punkte[i];
+        if (p.M <= r1.Mcr) continue;
+        double chiI = (p.M * 1e6) / (matKurz.Eceff * r1.Ii) * 1000.0;
+        double mapped = ergebnis.Punkte[i].ChiProMeter;
+        double min = Math.Min(chiI, p.ChiProMeter) - 0.0001;
+        double max = Math.Max(chiI, p.ChiProMeter) + 0.0001;
+        if (mapped < min || mapped > max) throw new Exception($"chi_m ausserhalb Interpolation bei Punkt {i}");
+    }
+});
+Test("MChi TS Fliesspunkt gemappt", () =>
+{
+    if (kurve.Fliesspunkt is null || ergebnis.Fliesspunkt is null) throw new Exception("Fliesspunkt fehlt");
+    Near(kurve.Fliesspunkt.M, ergebnis.Fliesspunkt.M);
+    if (!(ergebnis.ChiY > 0 && ergebnis.ChiY <= ergebnis.ChiU + 0.0001)) throw new Exception("chi_y ausserhalb");
+});
+Test("MChi TS Mukappa = chi_u/chi_y", () => Near(ergebnis.ChiU / ergebnis.ChiY, ergebnis.Mukappa, 0.0001));
+Test("MChi TS XuProDmax = x_u/d_max", () => Near(bruch.Xu / 170.0, ergebnis.XuProDmax, 0.000001));
+
+var kurveLang = MChi.Kurve(1000, 200, new List<Bewehrungslage> { lageUnten }, matLang);
+var rLangBewehrt = MChi.ZustandI(1000, 200, new List<Bewehrungslage> { lageUnten }, matLang);
+var ergebnisLang = MChi.MitTensionStiffening(kurveLang, rLangBewehrt, matLang, new List<Bewehrungslage> { lageUnten }, 200, beta: 0.5, chiCsI: 0.001);
+Test("MChi TS Langzeit letzter Punkt", () =>
+{
+    var last = kurveLang.Punkte[^1];
+    double chiI = (last.M * 1e6) / (matLang.Eceff * rLangBewehrt.Ii) * 1000.0 + 0.001;
+    double zeta = 1.0 - 0.5 * Math.Pow(rLangBewehrt.Mcr / last.M, 2.0);
+    Near((1 - zeta) * chiI + zeta * last.ChiProMeter, ergebnisLang.Punkte[^1].ChiProMeter, 0.0001);
+});
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)
