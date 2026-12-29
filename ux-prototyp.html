@@ -114,6 +114,15 @@
   .a4-formula { font-size: 8.5pt; color: var(--muted); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 6px 10px; margin-top: 8px; line-height: 1.7; }
   .a4-footer { display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 4px; margin-top: 6px; }
 
+  .mchi-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .mchi-controls label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .mchi-controls select { height: 32px; }
+  #mchiDiagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
+  .mchi-kennwerte { font-size: 12.5px; margin-top: 10px; line-height: 1.8; }
+  .a4-mchi { display: flex; gap: 8px; margin-top: 8px; }
+  .a4-mchi > div { flex: 1 1 0; min-width: 0; }
+  .a4-mchi svg { width: 100%; height: auto; display: block; }
+
   @media print {
     @page { size: A4 portrait; margin: 8mm; }
     body { background: #fff; }
@@ -357,15 +366,29 @@
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · Momente aus der M-K-Beziehung (Demo: z = 0.9·d) · Hover zeigt die Herleitung</div></div></div>
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · m_Rd,GZG aus der M-χ-Beziehung (Stahl bis σ_s,adm, f_sk = f_yk) · Hover zeigt die Herleitung</div></div></div>
     <div class="table-wrap">
       <table class="calc">
         <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
         <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) = min(500 ; √(9·205'000·2.6·0.5/10)) = 489.7 MPa">489.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x = σ_s,adm·a_s,vorh·z_x/10⁶ = 489.7·523.6·148.5/10⁶ = 38.1 kNm/m (z_x = 148.5 mm)">38.1</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y = σ_s,adm·a_s,vorh·z_y/10⁶ = 489.7·523.6·139.5/10⁶ = 35.8 kNm/m (z_y = 139.5 mm)">35.8</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(500 ; √(9·205'000·2.9·0.5/12)) = 472.2 MPa">472.2</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x = 472.2·754.0·237.6/10⁶ = 84.6 kNm/m (z_x = 237.6 mm)">84.6</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y = 472.2·754.0·226.8/10⁶ = 80.7 kNm/m (z_y = 226.8 mm)">80.7</span></td></tr>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) = min(500 ; √(9·205'000·2.6·0.5/10)) = 489.7 MPa">489.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x aus der M-χ-Kurve: σ_s,adm = 489.7 MPa → ε_s = 489.7/205'000 = 0.002389; χ·(d_x−x) = ε_s mit d_x = 165 mm und Nulllinie x = 43.0 mm → χ = 0.0196 1/m; z = M/T = 150.1 mm; m_Rd,GZG,x = 489.7·523.6·150.1/10⁶ = 38.5 kNm/m (M_y = 39.5, M_Rd = 41.0 kNm/m)">38.5</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y aus der M-χ-Kurve: d_y = 155 mm, Nulllinie x = 41.6 mm → χ = 0.0211 1/m; z = M/T = 140.5 mm; m_Rd,GZG,y = 489.7·523.6·140.5/10⁶ = 36.0 kNm/m (M_y = 36.8, M_Rd = 38.4 kNm/m)">36.0</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(500 ; √(9·205'000·2.9·0.5/12)) = 472.2 MPa">472.2</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x aus der M-χ-Kurve: σ_s,adm = 472.2 MPa → ε_s = 0.002303; d_x = 264 mm, Nulllinie x = 59.6 mm → χ = 0.0113 1/m; z = M/T = 243.5 mm; m_Rd,GZG,x = 472.2·754.0·243.5/10⁶ = 86.7 kNm/m (M_y = 92.0, M_Rd = 95.7 kNm/m)">86.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y aus der M-χ-Kurve: d_y = 252 mm, Nulllinie x = 58.2 mm → χ = 0.0119 1/m; z = M/T = 232.0 mm; m_Rd,GZG,y = 472.2·754.0·232.0/10⁶ = 82.6 kNm/m (M_y = 87.4, M_Rd = 91.2 kNm/m)">82.6</span></td></tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>M-χ-Beziehung</h2><div class="meta">Momenten-Krümmungs-Kurve aus dem M-χ-Modul (JS-Port der C#-Engine) · violetter Punkt = GZG-Arbeitspunkt bei σ_s,adm</div></div></div>
+    <div class="panel-body">
+      <div class="mchi-controls">
+        <label for="mchiPos">Position</label>
+        <select id="mchiPos"><option value="P1">P1 · Decke EG</option><option value="P2">P2 · Fundamente</option></select>
+        <label for="mchiRichtung">Richtung</label>
+        <select id="mchiRichtung"><option value="x">x (1. Lage)</option><option value="y">y (2. Lage)</option></select>
+      </div>
+      <div id="mchiDiagram"></div>
+      <div class="mchi-kennwerte" id="mchiKennwerte"></div>
     </div>
   </div>
 
@@ -494,8 +517,9 @@
           <div class="a4-formula">\(d_x = 200-30-5 = 165\ \text{mm}\)<br>\(z_x = 165 - 0.5\cdot\dfrac{523.6\cdot435}{1000\cdot16.5} = 158.1\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{523.6\cdot435\cdot158.1}{10^6} = 36.0\ \text{kNm/m}\)<br>\(d_y = 155\ \text{mm}\,;\ z_y = 148.1\ \text{mm}\)<br>\(m_{Rd,y} = \dfrac{523.6\cdot435\cdot148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
         </div>
         <div class="a4-block">
-          <div class="a4-block-title">3. Biegung GZG – Schritt für Schritt</div>
-          <div class="a4-formula">\(z_x = 0.9\cdot165 = 148.5\ \text{mm}\)<br>\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z_x}{10^6} = \dfrac{489.7\cdot523.6\cdot148.5}{10^6} = 38.1\ \text{kNm/m}\)<br>\(z_y = 0.9\cdot155 = 139.5\ \text{mm}\)<br>\(m_{Rd,GZG,y} = \dfrac{489.7\cdot523.6\cdot139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
+          <div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div>
+          <div class="a4-formula">\(\sigma_{s,adm} = 489.7\ \text{MPa}\,;\ \varepsilon_s = \sigma_{s,adm}/E_s = 489.7/205'000 = 0.002389\)<br>\(\chi\cdot(d-x) = \varepsilon_s\,;\ x\) aus \(N_{int} = 0\) (lineare Dehnungsverteilung \(\varepsilon(z) = \chi\cdot(z-x)\))<br>Richtung x: \(d_x = 165\ \text{mm}\,;\ \chi = 0.0196\ \text{1/m}\,;\ x = 43.0\ \text{mm}\,;\ z = M/T = 150.1\ \text{mm}\)<br>\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z}{10^6} = \dfrac{489.7\cdot523.6\cdot150.1}{10^6} = 38.5\ \text{kNm/m}\)<br>Richtung y: \(d_y = 155\ \text{mm}\,;\ \chi = 0.0211\ \text{1/m}\,;\ x = 41.6\ \text{mm}\,;\ z = 140.5\ \text{mm}\,;\ m_{Rd,GZG,y} = 36.0\ \text{kNm/m}\)</div>
+          <div class="a4-mchi" id="bericht-mchi-p1"></div>
         </div>
       </div>
       <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 2 von 5 (Prototyp)</span></div>
@@ -528,8 +552,9 @@
           <div class="a4-formula">\(d_x = 264\ \text{mm}\,;\ z_x = 255.8\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{754.0\cdot435\cdot255.8}{10^6} = 83.9\ \text{kNm/m}\)<br>\(d_y = 252\ \text{mm}\,;\ z_y = 243.8\ \text{mm}\)<br>\(m_{Rd,y} = \dfrac{754.0\cdot435\cdot243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
         </div>
         <div class="a4-block">
-          <div class="a4-block-title">3. Biegung GZG – Schritt für Schritt</div>
-          <div class="a4-formula">\(z_x = 237.6\ \text{mm}\,;\ m_{Rd,GZG,x} = \dfrac{472.2\cdot754.0\cdot237.6}{10^6} = 84.6\ \text{kNm/m}\)<br>\(z_y = 226.8\ \text{mm}\,;\ m_{Rd,GZG,y} = \dfrac{472.2\cdot754.0\cdot226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
+          <div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div>
+          <div class="a4-formula">\(\sigma_{s,adm} = 472.2\ \text{MPa}\,;\ \varepsilon_s = 472.2/205'000 = 0.002303\)<br>\(\chi\cdot(d-x) = \varepsilon_s\,;\ x\) aus \(N_{int} = 0\)<br>Richtung x: \(d_x = 264\ \text{mm}\,;\ \chi = 0.0113\ \text{1/m}\,;\ x = 59.6\ \text{mm}\,;\ z = M/T = 243.5\ \text{mm}\)<br>\(m_{Rd,GZG,x} = \dfrac{472.2\cdot754.0\cdot243.5}{10^6} = 86.7\ \text{kNm/m}\)<br>Richtung y: \(d_y = 252\ \text{mm}\,;\ \chi = 0.0119\ \text{1/m}\,;\ x = 58.2\ \text{mm}\,;\ z = 232.0\ \text{mm}\,;\ m_{Rd,GZG,y} = 82.6\ \text{kNm/m}\)</div>
+          <div class="a4-mchi" id="bericht-mchi-p2"></div>
         </div>
       </div>
       <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 4 von 5 (Prototyp)</span></div>
@@ -551,6 +576,8 @@
   </div>
 </section>
 
+<script src="assets/m-chi.js"></script>
+<script src="assets/m-chi-diagram.js"></script>
 <script>
   var editorMode = 'projekt';
 
@@ -687,9 +714,51 @@
 
   document.getElementById('btnHome').addEventListener('click', function () { showScreen('landing'); });
 
+  // --- M-χ-Modul (JS-Port der C#-Engine) und M-χ-Diagramme ---
+  var MCHI_POSITIONEN = {
+    P1: { h: 200, cv: 30, ds: 10, s: 150, fcd: 16.5, fctm: 2.6, fyk: 500, wNom: 0.5 },
+    P2: { h: 300, cv: 30, ds: 12, s: 150, fcd: 20.0, fctm: 2.9, fyk: 500, wNom: 0.5 }
+  };
+  var mchiCache = {};
+
+  function mchiAnalyse(pos, richtung) {
+    var key = pos + '-' + richtung;
+    if (!mchiCache[key]) {
+      var p = MCHI_POSITIONEN[pos];
+      mchiCache[key] = MChi.analyseGzg(p.h, p.cv, p.ds, p.s, p.fcd, p.fctm, p.fyk, p.wNom, richtung === 'y');
+    }
+    return mchiCache[key];
+  }
+
+  function mchiZeichenVonSelect() {
+    var pos = document.getElementById('mchiPos').value;
+    var richtung = document.getElementById('mchiRichtung').value;
+    var p = MCHI_POSITIONEN[pos];
+    var a = mchiAnalyse(pos, richtung);
+    document.getElementById('mchiDiagram').innerHTML = MChiDiagram.svg(a, {
+      s: p.s,
+      titel: pos + ' · Richtung ' + richtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')'
+    });
+    document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s);
+  }
+
+  function mchiBericht(pos) {
+    var el = document.getElementById('bericht-mchi-' + pos.toLowerCase());
+    if (!el) return;
+    var p = MCHI_POSITIONEN[pos];
+    el.innerHTML =
+      '<div>' + MChiDiagram.svg(mchiAnalyse(pos, 'x'), { s: p.s, titel: pos + ' · Richtung x', breite: 560, hoehe: 300 }) + '</div>' +
+      '<div>' + MChiDiagram.svg(mchiAnalyse(pos, 'y'), { s: p.s, titel: pos + ' · Richtung y', breite: 560, hoehe: 300 }) + '</div>';
+  }
+
   window.addEventListener('load', function () {
     document.querySelectorAll('#positionRows tr').forEach(recalcRow);
     document.querySelectorAll('#mengeRows tr').forEach(recalcMenge);
+    document.getElementById('mchiPos').addEventListener('change', mchiZeichenVonSelect);
+    document.getElementById('mchiRichtung').addEventListener('change', mchiZeichenVonSelect);
+    mchiZeichenVonSelect();
+    mchiBericht('P1');
+    mchiBericht('P2');
   });
 </script>
 </body>
