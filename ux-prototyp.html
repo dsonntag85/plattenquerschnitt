@@ -88,7 +88,7 @@
   .badge-err { background: var(--err-bg); color: var(--err-text); }
   .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
   .mode-badge { background: var(--primary-soft); color: var(--primary); }
-  .highlight { background: var(--warn-bg); color: var(--warn-text); font-weight: 700; padding: 0 4px; border-radius: 3px; }
+  .highlight { font-weight: 700; }
   .erf-open { cursor: pointer; color: var(--primary); border-bottom: 1px dotted var(--primary); font-weight: 600; }
   .herleitung-block { border: 1px solid var(--border); border-radius: 5px; padding: 10px 14px; background: #fff; margin-bottom: 10px; }
   .herleitung-block h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--primary); }
@@ -342,8 +342,8 @@
     <div class="panel-header"><div><h2>Globale Parameter (GZT)</h2><div class="meta">Gelten für alle Positionen</div></div></div>
     <div class="panel-body">
       <div class="param-grid">
-        <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" placeholder="bitte eingeben" /></div>
-        <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
+        <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" value="45" /></div>
+        <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" value="32" /></div>
       </div>
     </div>
   </div>
@@ -365,10 +365,10 @@
     <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · pro Richtung m_Rd,GZG = σ_s,adm · a_s,vorh · z (M-K-Beziehung, Demo: z = 0.9·d)</div></div></div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>z_x [mm]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>z_y [mm]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
         <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-0')">489.7</span></td><td><span class="erf-open" onclick="showDerivation('gzg-0')">148.5</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">38.1</span></td><td><span class="erf-open" onclick="showDerivation('gzg-0')">139.5</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">35.8</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-1')">472.2</span></td><td><span class="erf-open" onclick="showDerivation('gzg-1')">237.6</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">84.6</span></td><td><span class="erf-open" onclick="showDerivation('gzg-1')">226.8</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">80.7</span></td></tr>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-0')">489.7</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">38.1</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">35.8</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-1')">472.2</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">84.6</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">80.7</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -454,6 +454,11 @@
           <div class="kv-row"><span class="kv-key">m_Rd,x</span><span class="kv-val"><span class="highlight" id="dMrdx">36.0 kNm/m</span></span></div>
           <div class="kv-row"><span class="kv-key">d_y / z_y</span><span class="kv-val" id="dDy">155 / 148.1 mm</span></div>
           <div class="kv-row"><span class="kv-key">m_Rd,y</span><span class="kv-val"><span class="highlight" id="dMrdy">33.7 kNm/m</span></span></div>
+        </div>
+        <div class="kv-block"><h3>Biegung GZG</h3>
+          <div class="kv-row"><span class="kv-key">σ_s,adm</span><span class="kv-val">489.7 MPa</span></div>
+          <div class="kv-row"><span class="kv-key">z_x / m_Rd,GZG,x</span><span class="kv-val">148.5 mm / 38.1 kNm/m</span></div>
+          <div class="kv-row"><span class="kv-key">z_y / m_Rd,GZG,y</span><span class="kv-val">139.5 mm / 35.8 kNm/m</span></div>
         </div>
         <div class="kv-block"><h3>4. Querkraftwiderstand</h3>
           <div class="kv-row"><span class="kv-key">v_Rd,Platte</span><span class="kv-val" id="dVpl">111.1 kN/m</span></div>
@@ -575,6 +580,9 @@
             <div class="a4-block-title">3. Biegewiderstand</div>
             <div class="kv-row"><span class="kv-key">d_x / z_x / m_Rd,x</span><span class="kv-val">165 / 158.1 mm / 36.0 kNm/m</span></div>
             <div class="kv-row"><span class="kv-key">d_y / z_y / m_Rd,y</span><span class="kv-val">155 / 148.1 mm / 33.7 kNm/m</span></div>
+            <div class="kv-row"><span class="kv-key">GZG: σ_s,adm</span><span class="kv-val">489.7 MPa</span></div>
+            <div class="kv-row"><span class="kv-key">GZG: z_x / m_Rd,GZG,x</span><span class="kv-val">148.5 mm / 38.1 kNm/m</span></div>
+            <div class="kv-row"><span class="kv-key">GZG: z_y / m_Rd,GZG,y</span><span class="kv-val">139.5 mm / 35.8 kNm/m</span></div>
           </div>
           <div class="a4-block">
             <div class="a4-block-title">4. Querkraftwiderstand</div>
@@ -613,6 +621,9 @@
             <div class="a4-block-title">3. Biegewiderstand</div>
             <div class="kv-row"><span class="kv-key">d_x / z_x / m_Rd,x</span><span class="kv-val">264 / 255.8 mm / 83.9 kNm/m</span></div>
             <div class="kv-row"><span class="kv-key">d_y / z_y / m_Rd,y</span><span class="kv-val">252 / 243.8 mm / 80.0 kNm/m</span></div>
+            <div class="kv-row"><span class="kv-key">GZG: σ_s,adm</span><span class="kv-val">472.2 MPa</span></div>
+            <div class="kv-row"><span class="kv-key">GZG: z_x / m_Rd,GZG,x</span><span class="kv-val">237.6 mm / 84.6 kNm/m</span></div>
+            <div class="kv-row"><span class="kv-key">GZG: z_y / m_Rd,GZG,y</span><span class="kv-val">226.8 mm / 80.7 kNm/m</span></div>
           </div>
           <div class="a4-block">
             <div class="a4-block-title">4. Querkraftwiderstand</div>
