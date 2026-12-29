@@ -20,6 +20,9 @@
   .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .topbar .title { font-weight: 700; color: var(--primary); font-size: 15px; }
   .topbar .title small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .topbar .brand { display: flex; align-items: center; gap: 12px; }
+  .topbar .brand img { height: 30px; }
+  .hero-logo { height: 54px; margin-bottom: 18px; }
 
   .btn { appearance: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   .btn:hover { background: var(--surface-alt); border-color: var(--primary); }
@@ -121,7 +124,10 @@
 <body>
 
 <div class="topbar no-print">
-  <div class="title">plattenquerschnitt <small>UX/UI-Prototyp · nicht funktional · Beispielwerte</small></div>
+  <div class="brand">
+    <img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" />
+    <div class="title">plattenquerschnitt <small>UX/UI-Prototyp · nicht funktional · Beispielwerte</small></div>
+  </div>
   <button class="btn btn-sm" id="btnHome" type="button">⌂ Startseite</button>
 </div>
 
@@ -129,6 +135,7 @@
 <section class="screen active" id="screen-landing">
   <div class="proto-banner">PROTOTYP: Nur Navigation und Layout – keine Berechnungslogik, keine Speicherung.</div>
   <div class="landing-hero">
+    <img src="assets/zpf_logo.svg" class="hero-logo" alt="ZPF Ingenieure Basel" />
     <h1>Plattenbemessung nach SIA 262:2025</h1>
     <p>Wie möchtest du fortfahren?</p>
   </div>
@@ -335,7 +342,7 @@
     <article class="a4-page">
       <div>
         <div class="a4-header">
-          <div><h3>Statikbericht – Projektübersicht &amp; Mengen</h3><div class="sub">Beispielprojekt · Nachweise nach SIA 262:2025</div></div>
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – Projektübersicht &amp; Mengen</h3><div class="sub">Beispielprojekt · Nachweise nach SIA 262:2025</div></div>
           <span class="badge badge-ok">2 Positionen</span>
         </div>
         <div class="a4-grid">
@@ -372,7 +379,7 @@
     <article class="a4-page">
       <div>
         <div class="a4-header">
-          <div><h3>Statikbericht – P1 · Decke EG (h = 200 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P1 · Decke EG (h = 200 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
           <span class="badge badge-err">Ungenügend</span>
         </div>
         <div class="a4-grid">
@@ -412,7 +419,7 @@
     <article class="a4-page">
       <div>
         <div class="a4-header">
-          <div><h3>Statikbericht – P2 · Fundamente (h = 300 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P2 · Fundamente (h = 300 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
           <span class="badge badge-ok">Nachweis OK</span>
         </div>
         <div class="a4-grid">
