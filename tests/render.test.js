@@ -45,19 +45,21 @@ includes(mengen, '82,3', 'Mengen Gehalt P1');
 includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
 
 const bericht = Render.bericht('Test', erg, proj.total, proj.global);
-ok((bericht.match(/<article/g) || []).length === 5, 'Bericht 5 Seiten');
-includes(bericht, 'Seite 1 von 5', 'Bericht Footer 1');
-includes(bericht, 'Seite 5 von 5', 'Bericht Footer 5');
+ok((bericht.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
+includes(bericht, 'Seite 1 von 7', 'Bericht Footer 1');
+includes(bericht, 'Seite 7 von 7', 'Bericht Footer 5');
 includes(bericht, 'data-mchi="0"', 'Bericht Diagramm P1');
 includes(bericht, 'data-mchi="1"', 'Bericht Diagramm P2');
 includes(bericht, '\\(', 'Bericht MathJax');
 includes(bericht, 'M-χ-Beziehung', 'Bericht GZG Titel');
+includes(bericht, 'a_{s,Riss}', 'Bericht detaillierte Herleitung');
+includes(bericht, 'M_{cr}', 'Bericht Kontrollwerte M_cr');
 includes(bericht, 'Test', 'Bericht Projektname');
 
 const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});
 const berichtEinzel = Render.bericht('', einzel.ergebnisse, einzel.total, einzel.global);
-ok((berichtEinzel.match(/<article/g) || []).length === 3, 'Einzelbericht 3 Seiten');
-includes(berichtEinzel, 'Seite 1 von 3', 'Einzelbericht Footer');
+ok((berichtEinzel.match(/<article/g) || []).length === 4, 'Einzelbericht 4 Seiten');
+includes(berichtEinzel, 'Seite 1 von 4', 'Einzelbericht Footer');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);

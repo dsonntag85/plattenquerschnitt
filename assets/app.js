@@ -66,9 +66,9 @@ function fillReportDiagrams(ergebnisse) {
     var i = parseInt(el.getAttribute('data-mchi'), 10);
     var r = ergebnisse[i];
     if (!r) return;
-    var p = r.position, bw = r.beton, st = r.stahl, g = state.global;
-    var ax = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, false);
-    var ay = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, true);
+    var p = r.position;
+    var ax = r.gzg.analyseX;
+    var ay = r.gzg.analyseY;
     el.innerHTML =
       '<div>' + MChiDiagram.svg(ax, { s: p.s, titel: p.name + ' · Richtung x', breite: 560, hoehe: 300 }) + '</div>' +
       '<div>' + MChiDiagram.svg(ay, { s: p.s, titel: p.name + ' · Richtung y', breite: 560, hoehe: 300 }) + '</div>';
@@ -80,11 +80,10 @@ function appMchiDiagram() {
   var i = parseInt(sel.value, 10);
   var richtung = document.getElementById('mchiRichtung').value;
   var p = state.positionen[i];
-  if (!p) return;
-  var bw = Calc.betonWerte(p.beton);
-  var st = Calc.stahlWerte(state.global.stahl);
-  var g = state.global;
-  var a = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, richtung === 'y');
+  if (!p || !state.projekt) return;
+  var r = state.projekt.ergebnisse[i];
+  if (!r) return;
+  var a = richtung === 'y' ? r.gzg.analyseY : r.gzg.analyseX;
   document.getElementById('mchiDiagram').innerHTML = MChiDiagram.svg(a, {
     s: p.s, titel: p.name + ' · Richtung ' + richtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')'
   });
@@ -121,6 +120,7 @@ function appUpdateEditorRow(i, r) {
 
 function appRender() {
   var projekt = Calc.berechneProjekt(state.positionen, state.global);
+  state.projekt = projekt;
   document.getElementById('positionRows').innerHTML = Render.editorRows(projekt.ergebnisse);
   document.getElementById('herleitungRows').innerHTML = Render.herleitung(projekt.ergebnisse);
   // Positionsauswahl für das M-χ-Diagramm
@@ -135,6 +135,7 @@ function appRender() {
 // Leichtes Update bei Eingabe (ohne Neuaufbau der Editor-Inputs, damit der Fokus bleibt)
 function appRenderLight() {
   var projekt = Calc.berechneProjekt(state.positionen, state.global);
+  state.projekt = projekt;
   projekt.ergebnisse.forEach(function (r, i) { appUpdateEditorRow(i, r); });
   appRenderResults(projekt);
 }

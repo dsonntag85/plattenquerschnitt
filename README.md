@@ -36,3 +36,9 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - **C#-Engine** (`src/Sia262.Engine`) bleibt als referenzierte, getestete Implementation (142 Tests, CI) und kann später als WebAssembly (Blazor) angebunden werden, falls ein optimierter Backend-Lauf gewünscht ist. Der NuGet-Restore für Blazor/WASM war in der Entwicklungs-Sandbox nicht möglich.
 - **Offline:** MathJax ist lokal gebündelt (`assets/mathjax/tex-mml-svg.js`, SVG-Output ohne externe Font-Dateien).
 - **CI:** `.github/workflows/js.yml` führt die JS-Tests bei Push und Pull Request aus.
+
+## Statikbericht und Normgrundlagen
+
+- Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (M-χ) und Querkraft sowie die Mengenberechnung.
+- Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagrammen, Querkraft) → insgesamt 1 + 3·N Seiten.
+- Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.

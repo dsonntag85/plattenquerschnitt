@@ -2,7 +2,7 @@ namespace Sia262.Engine;
 
 /// <summary>
 /// Mindestbewehrung nach SIA 262:2025 (GZG): vorhandene und erforderliche Bewehrung.
-/// Norm: SIA 262:2025 (exakte Fundstellen werden bei Implementierung ergänzt).
+/// Norm: SIA 262:2025 (Fundstellen: docs/normgrundlagen.md).
 /// </summary>
 public static class Mindestbewehrung
 {

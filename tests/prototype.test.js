@@ -65,7 +65,7 @@ includes(el('qkRows').innerHTML, '111.1', 'Querkraft gerendert');
 includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
 includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
 includes(el('reportPages').innerHTML, '<article', 'Bericht gerendert');
-ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 5, 'Bericht 5 Seiten');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
 includes(el('mchiDiagram').innerHTML, '<svg', 'M-χ-Diagramm gerendert');
 
 function includes(haystack, needle, label) { ok(haystack.includes(needle), label); }
@@ -78,7 +78,7 @@ includes(el('gztRows').innerHTML, 'Decke EG', 'Ergebnisse nach Update');
 // --- Positionslöschung und Bericht-Neugenerierung ---
 app.appDeleteRow(1);
 ok(app.state.positionen.length === 1, 'Position gelöscht');
-ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 3, 'Bericht nach Löschung 3 Seiten');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 4, 'Bericht nach Löschung 4 Seiten');
 
 // --- HTML-Struktur ---
 const html = fs.readFileSync(path.join(root, 'ux-prototyp.html'), 'utf8');
