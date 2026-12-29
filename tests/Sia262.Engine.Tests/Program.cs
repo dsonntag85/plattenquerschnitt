@@ -288,6 +288,23 @@ Test("MChi GZG f_sk: sigma=f_sk beim Fliessen", () =>
 });
 Test("MChi GZG f_sk: m_Rd,GZG P1 = 38.48 kNm/m", () => Near(38.48, gzgP1.M * 1000 / 150, 0.05));
 
+// --- Biegung GZG: m_Rd,GZG,x/y aus M-χ für P1/P2 ---
+var mrdGzgX = Biegung.MrdGzg(200, 30, 10, 150, 16.5, 2.6, 500, 0.5, false);
+Test("MrdGzg P1 x: sigma_s,adm = 489.7", () => Near(489.7, mrdGzgX.SigmaS, 0.5));
+Test("MrdGzg P1 x: Ziel erreicht", () => { if (!mrdGzgX.ZielErreicht) throw new Exception("Ziel nicht erreicht"); });
+Test("MrdGzg P1 x = 38.48 kNm/m", () => Near(38.48, mrdGzgX.M, 0.05));
+var mrdGzgY = Biegung.MrdGzg(200, 30, 10, 150, 16.5, 2.6, 500, 0.5, true);
+Test("MrdGzg P1 y: Ziel erreicht", () => { if (!mrdGzgY.ZielErreicht) throw new Exception("Ziel nicht erreicht"); });
+Test("MrdGzg P1 y < x", () => { if (!(mrdGzgY.M < mrdGzgX.M)) throw new Exception("y nicht kleiner x"); });
+var mrdGzgX2 = Biegung.MrdGzg(300, 30, 12, 150, 20.0, 2.9, 500, 0.5, false);
+var mrdGzgY2 = Biegung.MrdGzg(300, 30, 12, 150, 20.0, 2.9, 500, 0.5, true);
+Test("MrdGzg P2 x: Ziel erreicht", () => { if (!mrdGzgX2.ZielErreicht) throw new Exception("Ziel nicht erreicht"); });
+Test("MrdGzg P2 y < x", () => { if (!(mrdGzgY2.M < mrdGzgX2.M)) throw new Exception("y nicht kleiner x"); });
+Test("MrdGzg P1 y = 36.04 kNm/m", () => Near(36.04, mrdGzgY.M, 0.05));
+Test("MrdGzg P2 x = 86.68 kNm/m", () => Near(86.68, mrdGzgX2.M, 0.05));
+Test("MrdGzg P2 y = 82.58 kNm/m", () => Near(82.58, mrdGzgY2.M, 0.05));
+Test("MrdGzg P2 x: sigma_s,adm = 472.2", () => Near(472.2, mrdGzgX2.SigmaS, 0.1));
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)
