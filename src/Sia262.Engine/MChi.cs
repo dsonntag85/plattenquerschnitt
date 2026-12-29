@@ -357,12 +357,21 @@ public static class MChi
     /// Lineare Dehnungsverteilung um die Nulllinie x: ε(z) = χ·(z − x), also ε_s = χ·(d − x) und σ_s = SigmaStahl(ε_s).
     /// σ_s,ziel ist erreicht, wenn χ·(d − x) = ε_s,ziel; x folgt aus N_int = 0 (Bisektion über ε_oben = −χ·x).
     /// Bisektion über χ ∈ [0, χ_II,u]; am Bruchpunkt ist σ_s maximal.
+    /// fSk (optional): charakteristische Streckgrenze des Stahls [N/mm²] für den GZG-Nachweis (γ_s = 1.0).
+    /// Der Stahl wird dann elastisch bis f_sk angesetzt und danach bei f_sk gekappt (Duktilitätsklasse A),
+    /// damit σ_s,ziel bis f_sk erreichbar ist (SIA 262, Rissbreitenbegrenzung). MRd bezieht sich auf dasselbe Material.
     /// Beispiel (Einzelstab-Streifen, b = s = 150 mm, 1 Lage Φ10, d = 165 mm, B500B):
     /// σ_s,ziel = 435 MPa → ε_s = 435/205000 = 0.002122; M und z = M/(σ_s·A_s) werden aus der Kurve interpoliert.
+    /// Mit fSk = 500 ist auch σ_s,ziel = σ_s,adm = 489.7 MPa erreichbar (elastisch: ε_s = 489.7/205000 = 0.002388).
     /// </summary>
-    public static MomentBeiSigmaSResultat MomentBeiStahlspannung(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, double sigmaSZiel, int bisektionsIterationen = 60)
+    public static MomentBeiSigmaSResultat MomentBeiStahlspannung(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, double sigmaSZiel, double? fSk = null, int bisektionsIterationen = 60)
     {
         if (sigmaSZiel <= 0.0) throw new ArgumentOutOfRangeException(nameof(sigmaSZiel), "Ziel-Stahlspannung muss positiv sein.");
+        if (fSk is not null)
+        {
+            // GZG: Stahl elastisch bis f_sk (charakteristisch, γ_s = 1.0), danach Plateau bei f_sk.
+            material = material with { Fsd = fSk.Value, Duktilitaet = Duktilitaetsklasse.A };
+        }
         double dZug = lagen.Where(l => !l.Oben).Select(l => l.D(h)).DefaultIfEmpty(double.NaN).Max();
         if (double.IsNaN(dZug))
             throw new InvalidOperationException("Keine Zugbewehrungslage (Oben = false) vorhanden.");
@@ -383,7 +392,7 @@ public static class MChi
             sigmaS * asZug > 0.0 ? mKNm * 1e6 / (sigmaS * asZug) : 0.0;
 
         var amBruch = Zustand(chiU);
-        if (sigmaSZiel >= amBruch.SigmaS)
+        if (sigmaSZiel > amBruch.SigmaS)
         {
             // σ_s,ziel wird vor dem Bruchzustand nicht erreicht: Auf M_Rd begrenzen und Flag setzen.
             return new MomentBeiSigmaSResultat(bruch.MRd, chiU * 1000.0, amBruch.X, amBruch.SigmaS, amBruch.EpsS,

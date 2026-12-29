@@ -273,6 +273,21 @@ Test("MChi GZG sigma_s,adm P1=489.7 nicht erreichbar", () =>
     Near(448.90, g.SigmaS, 0.1);
 });
 
+var gzgP1 = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 489.7, fSk: 500);
+Test("MChi GZG f_sk: sigma_s,adm P1=489.7 erreicht", () => { if (!gzgP1.ZielErreicht) throw new Exception("Ziel nicht erreicht"); });
+Test("MChi GZG f_sk: SigmaS = 489.7 MPa", () => Near(489.7, gzgP1.SigmaS, 0.5));
+Test("MChi GZG f_sk: eps_s elastisch = sigma/E_s", () => Near(489.7 / 205000.0, gzgP1.EpsS, 0.000003));
+Test("MChi GZG f_sk: eps_s = chi·(d-x)", () => Near(gzgP1.ChiProMeter / 1000.0 * (165.0 - gzgP1.X), gzgP1.EpsS, 0.0000001));
+Test("MChi GZG f_sk: M(489.7) > M(435)", () => { if (!(gzgP1.M > gzg435.M)) throw new Exception("M nicht groesser"); });
+Test("MChi GZG f_sk: M <= M_Rd", () => { if (!(gzgP1.M <= gzgP1.MRd + 0.001)) throw new Exception("M > M_Rd"); });
+Test("MChi GZG f_sk: sigma=f_sk beim Fliessen", () =>
+{
+    var g = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 500, fSk: 500);
+    Near(500, g.SigmaS, 0.5);
+    Near(500 / 205000.0, g.EpsS, 0.000003);
+});
+Test("MChi GZG f_sk: m_Rd,GZG P1 = 38.48 kNm/m", () => Near(38.48, gzgP1.M * 1000 / 150, 0.05));
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)
