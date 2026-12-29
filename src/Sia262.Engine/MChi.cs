@@ -34,13 +34,8 @@ public record BetonMaterialien(double Fcd, double Fct, double Fsd, double Es, do
     /// <summary>Duktilitätsklasse (Standard B).</summary>
     public Duktilitaetsklasse Duktilitaet { get; init; } = Duktilitaetsklasse.B;
 
-    /// <summary>Zugfestigkeit im Bruch f_td [N/mm²]: A/ohne = f_sd, B = 1.08·f_sd, C = 1.15·f_sd.</summary>
-    public double Ftd => Duktilitaet switch
-    {
-        Duktilitaetsklasse.B => 1.08 * Fsd,
-        Duktilitaetsklasse.C => 1.15 * Fsd,
-        _ => Fsd
-    };
+    /// <summary>Zugfestigkeit im Bruch f_td [N/mm²]: Verfestigung wird nicht berücksichtigt, f_td = f_sd für alle Duktilitätsklassen.</summary>
+    public double Ftd => Fsd;
 
     /// <summary>Grenzdehnung Stahl ε_ud [-]: A = 0.025, B/ohne = 0.045, C = 0.065.</summary>
     public double EpsUd => Duktilitaet switch
@@ -109,14 +104,12 @@ public static class MChi
         return -material.Fcd * (1.0 - Math.Pow(1.0 - ratio, 2));
     }
 
-    /// <summary>Spannungs-Dehnungs-Linie Betonstahl [N/mm²]: elastisch, hartnend bis ε_ud, Druck -f_sd.</summary>
+    /// <summary>Spannungs-Dehnungs-Linie Betonstahl [N/mm²]: elastisch bis ε_sd, danach Plateau ±f_sd (keine Verfestigung, auch in der M-χ-Beziehung).</summary>
     public static double SigmaStahl(double epsS, BetonMaterialien material)
     {
         double epsSd = material.EpsSd;
         if (Math.Abs(epsS) <= epsSd) return material.Es * epsS;
-        if (epsS < -epsSd) return -material.Fsd;
-        if (epsS >= material.EpsUd) return material.Ftd;
-        return material.Fsd + (material.Ftd - material.Fsd) * (epsS - epsSd) / (material.EpsUd - epsSd);
+        return epsS < 0.0 ? -material.Fsd : material.Fsd;
     }
 
     /// <summary>Ergebnis der Schnittgrössenintegration: N_int [kN], M_int [kNm], χ [1/mm], x [mm].</summary>

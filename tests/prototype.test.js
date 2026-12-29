@@ -102,6 +102,8 @@ includes(html, "goEditor('neu')", 'HTML Neue Berechnung (einheitlicher Katalog)'
 ok(!html.includes("goEditor('einzel')") && !html.includes("goEditor('projekt')"), 'HTML ohne alte Modus-Cards');
 ok(!html.includes('proto-banner'), 'HTML ohne gelbe Infoblätter');
 includes(html, '<th>h [mm]</th><th>Beton</th>', 'HTML Editor: h vor Betongüte');
+ok(!html.includes('globStahl'), 'HTML ohne Stahl-Dropdown');
+includes(html, '<label>Betonstahl</label><span>B500B</span>', 'HTML Betonstahl B500B statisch');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);

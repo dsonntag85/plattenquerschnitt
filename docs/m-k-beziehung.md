@@ -24,10 +24,8 @@ Entwickle ein Berechnungsmodul für die nichtlineare Momenten-Krümmungs-Beziehu
    - Beton: f_cd [N/mm²] (daraus f_ck = 1.5 * f_cd, f_cm = f_ck + 8, E_cm = 10000 * f_cm^(1/3)), Betonzugfestigkeit f_ct [N/mm²].
    - Grenzstauchungen Beton (Kurzzeit): ε_c1d = -0.002, ε_c2d = -0.003.
    - Betonstahl: E_s = 205000 N/mm², Fliessgrenze f_sd [N/mm²] (ε_sd = f_sd / E_s).
-   - Duktilitätsklasse:
-     * Ohne / A: f_td = f_sd, ε_ud = 0.045 (bzw. 0.025 für A)
-     * B: f_td = 1.08 * f_sd, ε_ud = 0.045
-     * C: f_td = 1.15 * f_sd, ε_ud = 0.065
+   - Betonstahl ohne Verfestigung: f_td = f_sd für alle Klassen (Plateau nach der Fliessgrenze, auch in der M-χ-Beziehung).
+   - Duktilitätsklasse (nur für ε_ud): A: ε_ud = 0.025, B/ohne: ε_ud = 0.045, C: ε_ud = 0.065
 4. Langzeitverhalten (SIA 262) & Tension Stiffening:
    - Modus: Kurzzeit/GZT (φ = 0, ε_cs = 0) vs. Langzeit/GZG (φ > 0, ε_cs < 0).
    - Relative Luftfeuchte RH [%], Betonalter bei Belastungsbeginn t_0 [d].
@@ -45,9 +43,9 @@ Entwickle ein Berechnungsmodul für die nichtlineare Momenten-Krümmungs-Beziehu
    - Für ε_c >= 0 (Zug): σ_c = 0 (zugschlaff).
    - Für ε_c1,eff < ε_c < 0: σ_c = -f_cd * [1 - (1 - ε_c / ε_c1,eff)^2] (Parabel).
    - Für ε_c <= ε_c1,eff: σ_c = -f_cd (Rechteck).
-3. Spannungs-Dehnungs-Linie Betonstahl:
+3. Spannungs-Dehnungs-Linie Betonstahl (keine Verfestigung):
    - Für |ε_s| <= ε_sd: σ_s = E_s * ε_s.
-   - Für ε_sd < ε_s <= ε_ud: σ_s = f_sd + (f_td - f_sd) * (ε_s - ε_sd) / (ε_ud - ε_sd).
+   - Für ε_s > ε_sd: σ_s = f_sd (Plateau).
    - Für ε_s < -ε_sd: σ_s = -f_sd.
 
 ## 4. Berechnungsalgorithmus (Schritt-für-Schritt)

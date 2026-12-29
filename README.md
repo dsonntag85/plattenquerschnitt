@@ -55,6 +55,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Einheitlicher Katalog: „Neue Berechnung“ und „Neues Projekt“ sind ein Flow – beliebig viele Positionen, eine Einzelberechnung = eine Position.
 - Druckfeldneigung α und Grösstkorn D_max stehen beim Querkraftwiderstand GZT; Spaltenreihenfolge in der Positionstabelle: h vor Betongüte.
 - M-χ-Kurve und Bericht-Diagramme nur für Einzelquerschnitte (Plausibilisierung); gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
+- Betonstahl fest B500B (kein Dropdown, auch beim JSON-Laden erzwungen); Verfestigung im Stahl auch in der M-χ-Beziehung nicht berücksichtigt (Plateau bei f_sd, f_td = f_sd).
 - JSON-Export verwendet einen bereinigten Dateinamen aus dem Projektnamen (`Calc.dateinameFuerProjekt`).
 
 ## Stabdurchmesser und Header

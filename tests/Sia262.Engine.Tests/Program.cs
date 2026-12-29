@@ -131,10 +131,11 @@ Test("SigmaBeton Rechteck ε=-0.002 = -f_cd", () => Near(-16.5, MChi.SigmaBeton(
 Test("SigmaBeton Rechteck ε=-0.003 = -f_cd", () => Near(-16.5, MChi.SigmaBeton(-0.003, matKurz)));
 Test("SigmaStahl elastisch ε=0.001 = 205 MPa", () => Near(205, MChi.SigmaStahl(0.001, matKurz), 0.001));
 Test("SigmaStahl Fliess ε_sd = f_sd", () => Near(435, MChi.SigmaStahl(matKurz.EpsSd, matKurz), 0.001));
-Test("SigmaStahl hartnend linear", () =>
+Test("SigmaStahl Plateau nach Fliess (keine Verfestigung)", () =>
 {
     double eps = (matKurz.EpsSd + matKurz.EpsUd) / 2.0;
-    Near(435 + (matKurz.Ftd - 435) * 0.5, MChi.SigmaStahl(eps, matKurz), 0.001);
+    Near(435, MChi.SigmaStahl(eps, matKurz), 0.001);
+    Near(435, MChi.SigmaStahl(matKurz.EpsUd + 0.01, matKurz), 0.001);
 });
 Test("SigmaStahl Druck = -f_sd", () => Near(-435, MChi.SigmaStahl(-0.01, matKurz)));
 
@@ -253,8 +254,8 @@ Test("MChi GZG sigma=205 erreicht und M kleiner", () =>
     Near(205, gzg205.SigmaS, 0.5);
     if (!(gzg205.M < gzg435.M)) throw new Exception("M(205) nicht kleiner als M(435)");
 });
-var gzgCap = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, matKurz.Ftd + 20);
-Test("MChi GZG Ziel ueber f_td nicht erreichbar", () => { if (gzgCap.ZielErreicht) throw new Exception("Ziel faelschlich erreicht"); });
+var gzgCap = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, matKurz.Fsd + 20);
+Test("MChi GZG Ziel ueber f_sd nicht erreichbar", () => { if (gzgCap.ZielErreicht) throw new Exception("Ziel faelschlich erreicht"); });
 Test("MChi GZG Begrenzung auf M_Rd", () => Near(bruchX.MRd, gzgCap.M, 0.001));
 Test("MChi GZG SigmaS am Bruch = SigmaStahl(chi·(d-x))", () =>
     Near(MChi.SigmaStahl(bruchX.ChiIIu * (165.0 - bruchX.Xu), matKurz), gzgCap.SigmaS, 0.5));
@@ -264,13 +265,13 @@ Test("MChi GZG 2. Lage d_y = 155 mm", () => Near(155, lagenY[0].D(200)));
 Test("MChi GZG M_y,d_y < M_y,d_x", () => { if (!(gzgY.M < gzg435.M)) throw new Exception("M_y(d_y) nicht kleiner"); });
 
 Test("MChi GZG m_Rd bei sigma=435 = 34.23 kNm/m", () => Near(34.23, gzg435.M * 1000 / 150, 0.05));
-Test("MChi GZG M_Rd = 37.00 kNm/m", () => Near(37.00, bruchX.MRd * 1000 / 150, 0.05));
+Test("MChi Bruch M_Rd = 35.91 kNm/m (ohne Verfestigung)", () => Near(35.91, bruchX.MRd * 1000 / 150, 0.05));
 Test("MChi GZG sigma_s,adm P1=489.7 nicht erreichbar", () =>
 {
     var g = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 489.7);
     if (g.ZielErreicht) throw new Exception("489.7 MPa ueber sigma_max; Flag fehlt");
     Near(bruchX.MRd, g.M, 0.001);
-    Near(448.90, g.SigmaS, 0.1);
+    Near(435, g.SigmaS, 0.1); // Plateau bei f_sd: keine Verfestigung
 });
 
 var gzgP1 = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 489.7, fSk: 500);

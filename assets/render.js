@@ -211,7 +211,7 @@
     }).join('');
     seiten.push(`<article class="a4-page"><div>${header('Statikbericht – Projektübersicht & Mengen', (projektName || 'Projekt') + ' · Nachweise nach SIA 262:2025')}
       <div class="a4-grid"><div class="a4-block"><div class="a4-block-title">1. Globale Parameter</div>
-        <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">${esc(global.stahl)} (500/435 MPa)</span></div>
+        <div class="kv-row"><span class="kv-key">Betonstahl</span><span class="kv-val">${esc(global.stahl)} (500/435 MPa)</span></div>
         <div class="kv-row"><span class="kv-key">Betondeckung c_v,o / c_v,u</span><span class="kv-val">${global.cvO} / ${global.cvU} mm</span></div>
         <div class="kv-row"><span class="kv-key">Rissbreite w_nom</span><span class="kv-val">${num(global.wNom, 2)} mm</span></div></div>
       <div class="a4-block"><div class="a4-block-title">2. Querkraft-Parameter (GZT)</div>

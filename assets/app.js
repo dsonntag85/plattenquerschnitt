@@ -203,11 +203,6 @@ var GLOBALREGELN = {
 };
 
 function appUpdateGlobal(field, value) {
-  if (field === 'stahl') {
-    state.global.stahl = value;
-    appRenderLight();
-    return;
-  }
   var v = parseFloat(value);
   if (!isFinite(v)) return;
   if (GLOBALREGELN[field] && !GLOBALREGELN[field](v)) return;
@@ -219,7 +214,6 @@ function syncGlobalInputs() {
   document.getElementById('globCvO').value = state.global.cvO;
   document.getElementById('globCvU').value = state.global.cvU;
   document.getElementById('globWNom').value = String(state.global.wNom);
-  document.getElementById('globStahl').value = state.global.stahl;
   document.getElementById('globAlpha').value = state.global.alpha;
   document.getElementById('globDMax').value = state.global.dMax;
   document.getElementById('projectName').value = state.name;
@@ -251,6 +245,7 @@ function loadJson(input) {
       var data = Calc.projektAusJson(reader.result);
       state.name = data.name;
       state.global = data.global;
+      state.global.stahl = 'B500B'; // Betonstahl ist fest auf B500B (keine Auswahl)
       state.positionen = data.positionen;
       syncGlobalInputs();
       appRender();
@@ -324,7 +319,6 @@ window.addEventListener('load', function () {
   [['globCvO', 'cvO'], ['globCvU', 'cvU'], ['globWNom', 'wNom'], ['globAlpha', 'alpha'], ['globDMax', 'dMax']].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener('input', function (e) { appUpdateGlobal(pair[1], e.target.value); });
   });
-  document.getElementById('globStahl').addEventListener('change', function (e) { appUpdateGlobal('stahl', e.target.value); });
   syncGlobalInputs();
   appRender();
   // MathJax wird asynchron geladen: nach dem Laden erneut typesetten
