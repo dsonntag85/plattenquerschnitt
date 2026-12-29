@@ -344,84 +344,41 @@
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Schritt für Schritt mit vollständigen Formeln</div></div></div>
-    <div class="panel-body">
-      <div class="herleitung-block">
-        <h4>P1 · Decke EG</h4>
-        <div class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 200 - 30 - 5 = 165\ \text{mm}\)</div>
-        <div class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 165 - 0.5\cdot\dfrac{523.6\cdot 435}{1000\cdot 16.5} = 158.1\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,x: d_x = 165 mm, z_x = 158.1 mm, m_Rd,x = a_s,vorh·100·f_yd·z_x/10⁶ = 523.6·435·158.1/10⁶ = 36.0 kNm/m">\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{523.6\cdot 435\cdot 158.1}{10^6} = 36.0\ \text{kNm/m}\)</div>
-        <div class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 200 - 30 - 15 = 155\ \text{mm}\)</div>
-        <div class="formel-line">\(z_y = d_y - 6.90 = 148.1\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,y: d_y = 155 mm, z_y = 148.1 mm, m_Rd,y = 523.6·435·148.1/10⁶ = 33.7 kNm/m">\(m_{Rd,y} = \dfrac{523.6\cdot 435\cdot 148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
-      </div>
-      <div class="herleitung-block">
-        <h4>P2 · Fundamente</h4>
-        <div class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 300 - 30 - 6 = 264\ \text{mm}\)</div>
-        <div class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 264 - 0.5\cdot\dfrac{754.0\cdot 435}{1000\cdot 20.0} = 255.8\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,x: d_x = 264 mm, z_x = 255.8 mm, m_Rd,x = 754.0·435·255.8/10⁶ = 83.9 kNm/m">\(m_{Rd,x} = \dfrac{754.0\cdot 435\cdot 255.8}{10^6} = 83.9\ \text{kNm/m}\)</div>
-        <div class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 300 - 30 - 18 = 252\ \text{mm}\)</div>
-        <div class="formel-line">\(z_y = d_y - 8.20 = 243.8\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,y: d_y = 252 mm, z_y = 243.8 mm, m_Rd,y = 754.0·435·243.8/10⁶ = 80.0 kNm/m">\(m_{Rd,y} = \dfrac{754.0\cdot 435\cdot 243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
-      </div>
+    <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Biegewiderstand der zwei Lagen pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m_Rd,x [kNm/m]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td class="highlight"><span data-hover="Herleitung m_Rd,x: d_x = 165 mm, z_x = 158.1 mm, m_Rd,x = a_s,vorh·100·f_yd·z_x/10⁶ = 523.6·435·158.1/10⁶ = 36.0 kNm/m">36.0</span></td><td class="highlight"><span data-hover="Herleitung m_Rd,y: d_y = 155 mm, z_y = 148.1 mm, m_Rd,y = 523.6·435·148.1/10⁶ = 33.7 kNm/m">33.7</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td class="highlight"><span data-hover="Herleitung m_Rd,x: d_x = 264 mm, z_x = 255.8 mm, m_Rd,x = 754.0·435·255.8/10⁶ = 83.9 kNm/m">83.9</span></td><td class="highlight"><span data-hover="Herleitung m_Rd,y: d_y = 252 mm, z_y = 243.8 mm, m_Rd,y = 754.0·435·243.8/10⁶ = 80.0 kNm/m">80.0</span></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · Momente aus der M-K-Beziehung (Demo: z = 0.9·d)</div></div></div>
-    <div class="panel-body">
-      <div class="herleitung-block">
-        <h4>P1 · Decke EG</h4>
-        <div class="formel-line">\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.6\cdot 0.5/10}\right) = 489.7\ \text{MPa}\)</div>
-        <div class="formel-line">\(d_x = 165\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 148.5\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,x: σ_s,adm = 489.7 MPa, z_x = 148.5 mm, m_Rd,GZG,x = 489.7·523.6·148.5/10⁶ = 38.1 kNm/m">\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z_x}{10^6} = \dfrac{489.7\cdot 523.6\cdot 148.5}{10^6} = 38.1\ \text{kNm/m}\)</div>
-        <div class="formel-line">\(d_y = 155\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 139.5\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,y: σ_s,adm = 489.7 MPa, z_y = 139.5 mm, m_Rd,GZG,y = 489.7·523.6·139.5/10⁶ = 35.8 kNm/m">\(m_{Rd,GZG,y} = \dfrac{489.7\cdot 523.6\cdot 139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
-      </div>
-      <div class="herleitung-block">
-        <h4>P2 · Fundamente</h4>
-        <div class="formel-line">\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.9\cdot 0.5/12}\right) = 472.2\ \text{MPa}\)</div>
-        <div class="formel-line">\(d_x = 264\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 237.6\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,x: σ_s,adm = 472.2 MPa, z_x = 237.6 mm, m_Rd,GZG,x = 472.2·754.0·237.6/10⁶ = 84.6 kNm/m">\(m_{Rd,GZG,x} = \dfrac{472.2\cdot 754.0\cdot 237.6}{10^6} = 84.6\ \text{kNm/m}\)</div>
-        <div class="formel-line">\(d_y = 252\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 226.8\ \text{mm}\)</div>
-        <div class="formel-line" data-hover="Herleitung m_Rd,GZG,y: σ_s,adm = 472.2 MPa, z_y = 226.8 mm, m_Rd,GZG,y = 472.2·754.0·226.8/10⁶ = 80.7 kNm/m">\(m_{Rd,GZG,y} = \dfrac{472.2\cdot 754.0\cdot 226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
-      </div>
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · Momente aus der M-K-Beziehung (Demo: z = 0.9·d) · Hover zeigt die Herleitung</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) = min(500 ; √(9·205'000·2.6·0.5/10)) = 489.7 MPa">489.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x = σ_s,adm·a_s,vorh·z_x/10⁶ = 489.7·523.6·148.5/10⁶ = 38.1 kNm/m (z_x = 148.5 mm)">38.1</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y = σ_s,adm·a_s,vorh·z_y/10⁶ = 489.7·523.6·139.5/10⁶ = 35.8 kNm/m (z_y = 139.5 mm)">35.8</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(500 ; √(9·205'000·2.9·0.5/12)) = 472.2 MPa">472.2</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x = 472.2·754.0·237.6/10⁶ = 84.6 kNm/m (z_x = 237.6 mm)">84.6</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y = 472.2·754.0·226.8/10⁶ = 80.7 kNm/m (z_y = 226.8 mm)">80.7</span></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Lokale Parameter φ_w und s_w pro Position · Schritt für Schritt mit vollständigen Formeln</div></div></div>
-    <div class="panel-body">
-      <div class="herleitung-block">
-        <h4>P1 · Decke EG</h4>
-        <div class="param-grid" style="margin-bottom:10px;">
-          <div class="param-group"><label>φ_w (Bügel-Ø) [mm]</label><input type="number" value="10" /></div>
-          <div class="param-group"><label>s_w (Bügelabstand) [mm]</label><input type="number" value="200" /></div>
-        </div>
-        <div class="formel-line">\(d = d_y = 155\ \text{mm}\,;\ z = 0.9\cdot d = 139.5\ \text{mm}\)</div>
-        <div class="formel-line">\(k_g = \max\left(1.2\,;\,\dfrac{48}{16 + D_{max}\cdot(60/f_{ck})^2}\right) = \max\left(1.2\,;\,\dfrac{48}{16 + 32\cdot(60/25)^2}\right) = 1.2\)</div>
-        <div class="formel-line">\(k_d = \dfrac{1}{1 + (f_{yd}/E_s)\cdot d\cdot k_g} = \dfrac{1}{1 + (435/205'000)\cdot 155\cdot 1.2} = 0.717\)</div>
-        <div class="formel-line" data-hover="Herleitung v_Rd,Platte: d = 155 mm, k_d = 0.717, v_Rd,Platte = k_d·τ_cd·d = 0.717·1.0·155 = 111.1 kN/m">\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = 0.717\cdot 1.0\cdot 155 = 111.1\ \text{kN/m}\)</div>
-        <div class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = \dfrac{1}{1.2 + 55\cdot\varepsilon_1} = 0.701\)</div>
-        <div class="formel-line" data-hover="Herleitung v_Rd,c: ε1 = 0.004122, k_c = 0.701, v_Rd,c = 0.701·16.5·139.5·0.5 = 806.7 kN/m">\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = 0.701\cdot 16.5\cdot 139.5\cdot 0.5 = 806.7\ \text{kN/m}\)</div>
-        <div class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)</div>
-        <div class="formel-line">\(a_{sw} = 19.63\ \text{cm}^2/\text{m}^2\)</div>
-        <div class="formel-line" data-hover="Herleitung v_Rd,s: a_sw = 19.63 cm²/m², v_Rd,s = a_sw·100·z·f_yd·cotα/10⁶ = 1963.5·139.5·435/10⁶ = 119.1 kN/m">\(v_{Rd,s} = \dfrac{a_{sw}\cdot 100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = \dfrac{1963.5\cdot 139.5\cdot 435}{10^6} = 119.1\ \text{kN/m}\)</div>
-      </div>
-      <div class="herleitung-block">
-        <h4>P2 · Fundamente</h4>
-        <div class="param-grid" style="margin-bottom:10px;">
-          <div class="param-group"><label>φ_w (Bügel-Ø) [mm]</label><input type="number" value="10" /></div>
-          <div class="param-group"><label>s_w (Bügelabstand) [mm]</label><input type="number" value="200" /></div>
-        </div>
-        <div class="formel-line">\(d = d_y = 252\ \text{mm}\,;\ z = 0.9\cdot d = 226.8\ \text{mm}\)</div>
-        <div class="formel-line">\(k_g = 1.2\,;\ k_d = \dfrac{1}{1 + (435/205'000)\cdot 252\cdot 1.2} = 0.609\)</div>
-        <div class="formel-line" data-hover="Herleitung v_Rd,Platte: d = 252 mm, k_d = 0.609, v_Rd,Platte = 0.609·1.0·252 = 153.5 kN/m">\(v_{Rd,Platte} = 0.609\cdot 1.0\cdot 252 = 153.5\ \text{kN/m}\)</div>
-        <div class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\) (wie P1, gleiche α)</div>
-        <div class="formel-line" data-hover="Herleitung v_Rd,c: k_c = 0.701, v_Rd,c = 0.701·16.5·226.8·0.5 = 1'311.5 kN/m">\(v_{Rd,c} = 0.701\cdot 16.5\cdot 226.8\cdot 0.5 = 1'311.5\ \text{kN/m}\)</div>
-        <div class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)</div>
-        <div class="formel-line" data-hover="Herleitung v_Rd,s: v_Rd,s = 1963.5·226.8·435/10⁶ = 193.7 kN/m">\(v_{Rd,s} = \dfrac{1963.5\cdot 226.8\cdot 435}{10^6} = 193.7\ \text{kN/m}\)</div>
-      </div>
+    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Lokale Parameter φ_w und s_w pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ_w [mm]</th><th>s_w [mm]</th><th>v_Rd,Platte [kN/m]</th><th>1/3 v_Rd,c [kN/m]</th><th>v_Rd,s [kN/m]</th><th>v_Rd,c [kN/m]</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 - 200</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span data-hover="v_Rd,Platte = k_d·τ_cd·d = 0.717·1.0·155 = 111.1 kN/m (k_d = 0.717, d = 155 mm)">111.1</span></td><td><span data-hover="1/3·v_Rd,c = 806.7/3 = 268.9 kN/m">268.9</span></td><td><span data-hover="v_Rd,s = a_sw·100·z·f_yd·cotα/10⁶ = 1963.5·139.5·435/10⁶ = 119.1 kN/m">119.1</span></td><td><span data-hover="v_Rd,c = k_c·f_cd·z·sinα·cosα = 0.701·16.5·139.5·0.5 = 806.7 kN/m">806.7</span></td></tr>
+          <tr><td class="left">P2 - 300</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span data-hover="v_Rd,Platte = 0.609·1.0·252 = 153.5 kN/m (k_d = 0.609, d = 252 mm)">153.5</span></td><td><span data-hover="1/3·v_Rd,c = 1'311.5/3 = 437.2 kN/m">437.2</span></td><td><span data-hover="v_Rd,s = 1963.5·226.8·435/10⁶ = 193.7 kN/m">193.7</span></td><td><span data-hover="v_Rd,c = 0.701·16.5·226.8·0.5 = 1'311.5 kN/m">1'311.5</span></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
