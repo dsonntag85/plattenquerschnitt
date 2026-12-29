@@ -15,6 +15,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand, M-χ-Kurve mit Tension Stiffening und m_Rd,GZG bei σ_s,adm (Stahl bis f_sk, γ_s = 1.0)
 - **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; pro Querschnitt als auf-/zuklappbares Panel in der Ergebnisübersicht und im Statikbericht/PDF eingebettet
+- **Querschnitts-Grafiken:** `assets/querschnitt.js` — pro Querschnitt im M-χ-Panel: Lagenbild (Querschnitt mit 1. Lage x unten / 2. Lage y, Bügel, Mass h, Betondeckung, Spannungsverteilung σ_c/σ_s) und isometrische Achsen-/Momenten-Grafik (x-/y-Richtung, m_x, m_y mit Resultatswerten)
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung

@@ -76,7 +76,19 @@ function appRenderMchi(projekt) {
   var container = document.getElementById('mchiPanels');
   if (!container) return;
   container.innerHTML = Render.mchiPanels(projekt.ergebnisse, mchiRichtungState);
-  projekt.ergebnisse.forEach(function (r, i) { appMchiDiagram(i); });
+  projekt.ergebnisse.forEach(function (r, i) {
+    var graphik = document.getElementById('mchiGraphik-' + i);
+    if (graphik) {
+      graphik.innerHTML =
+        Querschnitt.achsenIsometrie({ name: r.position.name, mX: r.gzt.mRdX, mY: r.gzt.mRdY }) +
+        Querschnitt.lagenBild({
+          h: r.position.h, cvU: r.global.cvU, ds: r.position.ds, s: r.position.s,
+          phiW: r.position.phiW, sw: r.position.sw,
+          dx: r.gzt.dx, dy: r.gzt.dy, sigmaS: r.gzg.sigmaSAds
+        });
+    }
+    appMchiDiagram(i);
+  });
 }
 
 function appMchiRichtung(i, wert) {

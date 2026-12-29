@@ -120,6 +120,7 @@
           <span class="collapse-toggle" id="mchiChevron-${i}">▼</span>
         </div>
         <div class="panel-body" id="mchiBody-${i}">
+          <div class="mchi-graphik" id="mchiGraphik-${i}"></div>
           <div class="mchi-controls">
             <label for="mchiRichtung-${i}">Richtung</label>
             <select id="mchiRichtung-${i}" onchange="appMchiRichtung(${i},this.value)">
@@ -127,7 +128,7 @@
               <option value="y"${richtung === 'y' ? ' selected' : ''}>y (2. Lage)</option>
             </select>
           </div>
-          <div id="mchiDiagram-${i}"></div>
+          <div class="mchi-diagram" id="mchiDiagram-${i}"></div>
           <div class="mchi-kennwerte" id="mchiKennwerte-${i}"></div>
         </div>
       </div>`;

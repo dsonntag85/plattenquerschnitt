@@ -44,6 +44,7 @@ global.Calc = require(path.join(root, 'assets/calc.js'));
 global.Render = require(path.join(root, 'assets/render.js'));
 global.MChi = require(path.join(root, 'assets/m-chi.js'));
 global.MChiDiagram = require(path.join(root, 'assets/m-chi-diagram.js'));
+global.Querschnitt = require(path.join(root, 'assets/querschnitt.js'));
 
 const appCode = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
 vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, toggleMchi, appMchiRichtung, state };', { filename: 'app.js' });
@@ -67,6 +68,9 @@ includes(el('mchiPanels').innerHTML, 'id="mchiBody-0"', 'M-χ-Panel P1 vorhanden
 includes(el('mchiPanels').innerHTML, 'id="mchiBody-1"', 'M-χ-Panel P2 vorhanden');
 includes(el('mchiDiagram-0').innerHTML, '<svg', 'M-χ-Diagramm P1 gerendert');
 includes(el('mchiDiagram-1').innerHTML, '<svg', 'M-χ-Diagramm P2 gerendert');
+includes(el('mchiGraphik-0').innerHTML, '<svg', 'Querschnitts-Grafiken P1 gerendert');
+ok((el('mchiGraphik-0').innerHTML.match(/<svg/g) || []).length === 2, 'Isometrie und Lagenbild P1');
+includes(el('mchiGraphik-1').innerHTML, '<svg', 'Querschnitts-Grafiken P2 gerendert');
 includes(el('reportPages').innerHTML, 'data-mchi="0"', 'Bericht mit M-χ-Diagramm P1');
 includes(el('reportPages').innerHTML, 'data-mchi="1"', 'Bericht mit M-χ-Diagramm P2');
 
@@ -101,7 +105,7 @@ includes(el('mchiDiagram-0').innerHTML, 'Richtung y', 'M-χ Richtung y gerendert
 
 // --- HTML-Struktur ---
 const html = fs.readFileSync(path.join(root, 'ux-prototyp.html'), 'utf8');
-['assets/m-chi.js', 'assets/m-chi-diagram.js', 'assets/calc.js', 'assets/render.js', 'assets/app.js'].forEach(function (src) {
+['assets/m-chi.js', 'assets/m-chi-diagram.js', 'assets/calc.js', 'assets/render.js', 'assets/querschnitt.js', 'assets/app.js'].forEach(function (src) {
   includes(html, src, 'HTML bindet ' + src);
 });
 ['positionRows', 'herleitungRows', 'gztRows', 'gzgRows', 'qkRows', 'mengeRows', 'reportPages', 'fileInput', 'mchiPanels'].forEach(function (id) {

@@ -116,7 +116,9 @@
   .mchi-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
   .mchi-controls label { font-size: 12px; color: var(--muted); font-weight: 600; }
   .mchi-controls select { height: 32px; }
-  #mchiPanels svg { width: 100%; max-width: 720px; height: auto; display: block; }
+  #mchiPanels .mchi-diagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
+  .mchi-graphik { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-start; }
+  .mchi-graphik > svg { max-width: 360px; height: auto; display: block; }
   .mchi-kennwerte { font-size: 12.5px; margin-top: 10px; line-height: 1.8; }
   .a4-mchi { display: flex; gap: 8px; margin-top: 8px; }
   .a4-mchi > div { flex: 1 1 0; min-width: 0; }
@@ -347,6 +349,7 @@
 <script src="assets/m-chi-diagram.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/render.js"></script>
+<script src="assets/querschnitt.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
