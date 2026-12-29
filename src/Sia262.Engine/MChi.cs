@@ -212,4 +212,73 @@ public static class MChi
         var ergebnis = SchnittgroessenIntegration(b, h, lagen, material, eo, eu);
         return new BruchzustandResultat(ergebnis.Mint, ergebnis.X, ergebnis.Chi, tLoesung, ergebnis.Nint, ergebnis.Mint);
     }
+
+    /// <summary>Punkt der M-χ-Kurve: χ [1/m], M [kNm].</summary>
+    public record KurvenPunkt(double ChiProMeter, double M);
+
+    /// <summary>M-χ-Kurve mit Fliesspunkt (M_y, χ_y) und zugehörigem Bruchzustand.</summary>
+    public record MChiKurve(IReadOnlyList<KurvenPunkt> Punkte, KurvenPunkt? Fliesspunkt, BruchzustandResultat Bruch);
+
+    /// <summary>
+    /// Schritt 4: Punktweise M-χ-Kurve und Fliesspunkt.
+    /// Der Krümmungsbereich χ_II wird in `schritte` äquidistante Schritte unterteilt;
+    /// für jedes χ wird per Bisektion über ε_oben (mit ε_unten = ε_oben + χ·h) der Zustand mit N_int = 0 gesucht.
+    /// Fliesspunkt: erster Schritt, in dem die unterste Zugbewehrungslage ε_s >= ε_sd erreicht.
+    /// </summary>
+    public static MChiKurve Kurve(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, int schritte = 50, int bisektionsIterationen = 60)
+    {
+        var bruch = Bruchzustand(b, h, lagen, material);
+        double chiU = bruch.ChiIIu; // [1/mm]
+        double dZug = lagen.Where(l => !l.Oben).Select(l => l.D(h)).DefaultIfEmpty(double.NaN).Max();
+
+        Schnittgroessen Integrieren(double epsOben, double chi) =>
+            SchnittgroessenIntegration(b, h, lagen, material, epsOben, epsOben + chi * h);
+
+        var punkte = new List<KurvenPunkt>(schritte + 1);
+        KurvenPunkt? fliess = null;
+
+        for (int i = 0; i <= schritte; i++)
+        {
+            double chi = chiU * i / schritte;
+            double low = material.EpsC1eff;
+            double high = material.EpsUd;
+            var sgLow = Integrieren(low, chi);
+            var sgHigh = Integrieren(high, chi);
+
+            int guard = 0;
+            while (sgLow.Nint > 0.0 && guard++ < 200)
+            {
+                high = low; sgHigh = sgLow;
+                low -= 0.01;
+                sgLow = Integrieren(low, chi);
+            }
+            guard = 0;
+            while (sgHigh.Nint < 0.0 && guard++ < 200)
+            {
+                low = high; sgLow = sgHigh;
+                high += 0.01;
+                sgHigh = Integrieren(high, chi);
+            }
+
+            for (int j = 0; j < bisektionsIterationen; j++)
+            {
+                double mid = (low + high) / 2.0;
+                var sgMid = Integrieren(mid, chi);
+                if (sgMid.Nint > 0.0) high = mid; else low = mid;
+            }
+
+            double epsObenLoesung = (low + high) / 2.0;
+            var sgLoesung = Integrieren(epsObenLoesung, chi);
+            punkte.Add(new KurvenPunkt(chi * 1000.0, sgLoesung.Mint));
+
+            if (fliess is null && !double.IsNaN(dZug))
+            {
+                double epsS = epsObenLoesung + chi * dZug;
+                if (epsS >= material.EpsSd)
+                    fliess = new KurvenPunkt(chi * 1000.0, sgLoesung.Mint);
+            }
+        }
+
+        return new MChiKurve(punkte, fliess, bruch);
+    }
 }

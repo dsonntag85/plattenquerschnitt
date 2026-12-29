@@ -159,6 +159,23 @@ Test("MChi Bruch x_u in [0,h]", () => { if (!(bruch.Xu >= 0 && bruch.Xu <= 200))
 Test("MChi Bruch Chi_II,u > 0", () => { if (!(bruch.ChiIIu > 0)) throw new Exception("Chi_II,u <= 0"); });
 Test("MChi Bruch t in (0,1)", () => { if (!(bruch.T > 0 && bruch.T < 1)) throw new Exception("t ausserhalb (0,1)"); });
 
+// --- M-chi Schritt 4: M-chi-Kurve & Fliesspunkt ---
+var kurve = MChi.Kurve(1000, 200, new List<Bewehrungslage> { lageUnten }, matKurz);
+Test("MChi Kurve 51 Punkte", () => Near(51, kurve.Punkte.Count));
+Test("MChi KurveStart M = 0", () => Near(0, kurve.Punkte[0].M, 0.001));
+Test("MChi KurveEnde M = M_Rd", () => Near(bruch.MRd, kurve.Punkte[^1].M, 0.1));
+Test("MChi KurveEnde Chi = chi_II,u", () => Near(bruch.ChiIIu * 1000.0, kurve.Punkte[^1].ChiProMeter, 0.001));
+Test("MChi Fliesspunkt vorhanden", () => { if (kurve.Fliesspunkt is null) throw new Exception("Fliesspunkt fehlt"); });
+Test("MChi Fliesspunkt M <= M_Rd", () => { if (!(kurve.Fliesspunkt!.M <= bruch.MRd + 0.001)) throw new Exception("M_y > M_Rd"); });
+Test("MChi Kurve monoton nicht fallend", () =>
+{
+    for (int i = 1; i < kurve.Punkte.Count; i++)
+        if (kurve.Punkte[i].M < kurve.Punkte[i - 1].M - 0.05) throw new Exception($"M faellt bei Punkt {i}");
+});
+var kurveUnbewehrt = MChi.Kurve(1000, 200, Array.Empty<Bewehrungslage>(), matKurz);
+Test("MChi Kurve unbewehrt M = 0", () => { foreach (var p in kurveUnbewehrt.Punkte) Near(0, p.M, 0.001); });
+Test("MChi Kurve unbewehrt kein Fliesspunkt", () => { if (kurveUnbewehrt.Fliesspunkt is not null) throw new Exception("Fliesspunkt unexpected"); });
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)
