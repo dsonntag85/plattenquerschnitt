@@ -334,31 +334,58 @@
 
 <!-- ============ SCHRITT 2: GZT ============ -->
 <section class="screen" id="screen-gzt">
-  <div class="steps">Schritt <b>2 von 3</b> · Biege- &amp; Querkraftwiderstand</div>
-  <div class="proto-banner">PROTOTYP: GZT-Eingaben (Beispielwerte). Druckfeldneigung, Grösstkorn und Bügelbewehrung werden hier erfasst.</div>
+  <div class="steps">Schritt <b>2 von 3</b> · Querschnittswiderstände</div>
+  <div class="proto-banner">PROTOTYP: Globale Parameter (α, Grösstkorn) und lokale Parameter (φ_w, s_w) sowie alle Querschnittswiderstände mit Beispielwerten.</div>
+
   <div class="panel">
-    <div class="panel-header">
-      <div>
-        <h2>GZT – Biegung &amp; Querkraft</h2>
-        <div class="meta">Druckfeldneigung, Grösstkorn und Bügelbewehrung pro Position</div>
-      </div>
-    </div>
+    <div class="panel-header"><div><h2>Globale Parameter (GZT)</h2><div class="meta">Gelten für alle Positionen</div></div></div>
     <div class="panel-body">
       <div class="param-grid">
         <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" placeholder="bitte eingeben" /></div>
         <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
       </div>
-      <div class="table-wrap" style="margin-top:14px;">
-        <table class="calc">
-          <thead><tr><th class="left">Pos. / Bauteil</th><th>Ø Bügel [mm]</th><th>Bügelabstand s_w [mm]</th></tr></thead>
-          <tbody id="buegelRows">
-            <tr><td class="left">P1 · Decke EG</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td></tr>
-            <tr><td class="left">P2 · Fundamente</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td></tr>
-          </tbody>
-        </table>
-      </div>
     </div>
   </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Biegewiderstand der zwei Bewehrungslagen pro Position</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>d_x [mm]</th><th>z_x [mm]</th><th>m_Rd,x [kNm/m]</th><th>d_y [mm]</th><th>z_y [mm]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>160</td><td>150</td><td class="highlight">12,4</td><td>155</td><td>145</td><td class="highlight">11,8</td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>260</td><td>245</td><td class="highlight">28,9</td><td>255</td><td>240</td><td class="highlight">27,1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>2. GZG – Mindestbewehrung &amp; Ausnutzung</h2><div class="meta">Klick auf a<sub>s,erf</sub> öffnet die vollständige Herleitung</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>a<sub>s,vorh</sub> [cm²/m]</th><th>a<sub>s,erf</sub> [cm²/m]</th><th class="center">Ausnutzung</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td>5,24</td><td><span class="erf-value erf-open" onclick="showHerleitung(0)">4,83</span></td><td class="center"><span class="badge badge-ok">92 %</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td>7,54</td><td><span class="erf-value erf-open" onclick="showHerleitung(1)">6,41</span></td><td class="center"><span class="badge badge-ok">85 %</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Lokale Parameter φ_w (Bügel-Durchmesser) und s_w pro Position · Beispielwerte wie in der Originalvorlage</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ_w [mm]</th><th>s_w [mm]</th><th>v_Rd,Platte [kN/m]</th><th>1/3 v_Rd,c [kN/m]</th><th>v_Rd,s [kN/m]</th><th>v_Rd,c [kN/m]</th></tr></thead>
+        <tbody id="buegelRows">
+          <tr><td class="left">P1 - 200</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td>111.1</td><td>268.9</td><td>119.1</td><td>806.7</td></tr>
+          <tr><td class="left">P2 - 300</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td>153.5</td><td>437.2</td><td>193.7</td><td>1'311.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="actions">
     <button class="btn" type="button" onclick="showScreen('editor')">← Zurück zu Positionen</button>
     <span class="spacer"></span>
@@ -694,7 +721,7 @@
       '<td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest(\'tr\').remove()">✕</button></td>';
     tbody.appendChild(tr);
     var br = document.createElement('tr');
-    br.innerHTML = '<td class="left">P' + n + '</td><td><input type="number" placeholder="Ø Bügel" /></td><td><input type="number" placeholder="s_w" /></td>';
+    br.innerHTML = '<td class="left">P' + n + '</td><td class="center">–</td><td><input type="number" placeholder="φ_w" /></td><td><input type="number" placeholder="s_w" /></td><td>–</td><td>–</td><td>–</td><td>–</td>';
     buegel.appendChild(br);
   }
 
@@ -705,6 +732,7 @@
   }
 
   function showHerleitung(idx) {
+    showScreen('editor');
     document.getElementById('herleitungPanel').style.display = '';
     document.getElementById('herleitung-0').style.display = idx === 0 ? '' : 'none';
     document.getElementById('herleitung-1').style.display = idx === 1 ? '' : 'none';
