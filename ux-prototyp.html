@@ -38,7 +38,6 @@
   .steps { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
   .steps b { color: var(--primary); }
 
-  /* Landing */
   .landing-hero { text-align: center; padding: 48px 20px 32px; }
   .landing-hero h1 { color: var(--primary); margin: 0 0 8px; font-size: 26px; }
   .landing-hero p { color: var(--muted); margin: 0; }
@@ -49,7 +48,6 @@
   .card h2 { margin: 0 0 6px; font-size: 17px; color: var(--primary); }
   .card p { margin: 0; font-size: 13px; color: var(--muted); }
 
-  /* Panels */
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
   .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
   .panel-header h2 { margin: 0; font-size: 14.5px; }
@@ -59,7 +57,6 @@
   .info-text ol { margin: 6px 0 0; padding-left: 20px; }
   .info-text li { margin-bottom: 4px; }
 
-  /* Forms */
   .param-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   .param-group { display: flex; flex-direction: column; gap: 3px; }
   .param-group label { font-size: 11px; font-weight: 600; color: var(--muted); }
@@ -70,15 +67,12 @@
 
   input[type="text"], input[type="number"], select { padding: 4px 6px; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 12px; background: #fff; }
 
-  /* Tables */
   .table-wrap { width: 100%; overflow-x: auto; }
   table.calc { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
   table.calc th, table.calc td { border: 1px solid var(--border); padding: 6px 7px; text-align: right; white-space: nowrap; }
   table.calc th { background: #eef3f8; font-weight: 700; text-align: center; }
   table.calc td.left, table.calc th.left { text-align: left; }
   table.calc td.center, table.calc th.center { text-align: center; }
-  table.calc tr.clickable { cursor: pointer; }
-  table.calc tr.clickable:hover td { background: var(--primary-soft); }
   table.calc input, table.calc select { width: 90px; }
   table.calc tfoot td { font-weight: 700; background: var(--surface-alt); }
   table.calc th.group-ausmass { background: #dbeafe; color: #1e3a8a; }
@@ -90,41 +84,32 @@
   .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
   .mode-badge { background: var(--primary-soft); color: var(--primary); }
   .highlight { font-weight: 700; }
+
   .erf-open { cursor: pointer; color: var(--primary); border-bottom: 1px dotted var(--primary); font-weight: 600; }
   .herleitung-block { border: 1px solid var(--border); border-radius: 5px; padding: 10px 14px; background: #fff; margin-bottom: 10px; }
   .herleitung-block h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--primary); }
   .formel-line { font-size: 12.5px; padding: 3px 0; border-bottom: 1px dotted #e2e8f0; }
   .formel-line:last-child { border-bottom: none; }
   .formel-line .result { font-weight: 700; }
-  #derivationPanel { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); width: min(1100px, 94vw); max-height: 85vh; overflow-y: auto; z-index: 100; box-shadow: 0 12px 40px rgba(15,23,42,.25); }
-  .hover-wrap { position: relative; cursor: help; border-bottom: 1px dotted var(--primary); }
-  .hover-tooltip { display: none; position: absolute; left: 0; top: 135%; z-index: 80; max-width: 380px; white-space: normal; background: #fff; border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,.18); padding: 8px 10px; font-size: 12px; line-height: 1.5; text-align: left; color: var(--text); }
-  .hover-wrap:hover .hover-tooltip { display: block; }
 
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-  .actions.right { justify-content: flex-end; }
   .actions .spacer { flex: 1; }
 
-  /* Detail view */
   .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-  .kv-block { border: 1px solid var(--border); border-radius: 5px; padding: 10px 14px; background: #fff; }
-  .kv-block h3 { margin: 0 0 8px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
   .kv-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 12.5px; }
   .kv-key { color: var(--muted); }
   .kv-val { font-weight: 600; }
 
-  /* A4 report */
   .report-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; }
   .a4-page { width: 210mm; min-height: 297mm; background: #fff; padding: 12mm 14mm; border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(15,23,42,.12); display: flex; flex-direction: column; justify-content: space-between; font-size: 10pt; }
   .a4-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 10px; }
   .a4-header h3 { margin: 0; font-size: 13pt; color: var(--primary); }
   .a4-header .sub { font-size: 9.5pt; color: #475569; }
   .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 10px; }
-  .a4-block { border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 10px; }
+  .a4-block { border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 10px; margin-bottom: 8px; }
   .a4-block-title { font-size: 10pt; font-weight: 700; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-bottom: 5px; }
   .a4-block .kv-row { font-size: 9.5pt; }
-  .a4-formula { font-size: 8.5pt; color: var(--muted); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 6px 10px; margin-top: 8px; }
-  .a4-sketch { border: 1px solid #cbd5e1; border-radius: 5px; padding: 8px 10px; background: #fafbfd; text-align: center; color: var(--muted); font-size: 9pt; }
+  .a4-formula { font-size: 8.5pt; color: var(--muted); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 6px 10px; margin-top: 8px; line-height: 1.7; }
   .a4-footer { display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 4px; margin-top: 6px; }
 
   @media print {
@@ -187,7 +172,7 @@
 <!-- ============ SCHRITT 1: EDITOR ============ -->
 <section class="screen" id="screen-editor">
   <div class="steps">Schritt <b>1 von 3</b> · Positionen &amp; Bewehrung</div>
-  <div class="proto-banner">PROTOTYP: 2 Beispiel-Positionen. a<sub>s,vorh</sub> wird live aus Φ und Teilung nachgerechnet (Demo); a<sub>s,erf</sub> ist ein Beispielwert. Voreinstellungen: Stahl = B500B, Betondeckung = 30 mm.</div>
+  <div class="proto-banner">PROTOTYP: 2 Beispiel-Positionen. a_s,vorh wird live aus Φ und Teilung nachgerechnet (Demo); a_s,erf ist ein Beispielwert. Voreinstellungen: Stahl = B500B, Betondeckung = 30 mm.</div>
   <div class="panel">
     <div class="panel-header">
       <div>
@@ -216,7 +201,7 @@
     <div class="panel-header">
       <div>
         <h2>Positionen / Querschnitte</h2>
-        <div class="meta">a<sub>s,erf</sub> = erforderliche Mindestbewehrung · a<sub>s,vorh</sub> = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a<sub>s,erf</sub> öffnet die vollständige Herleitung</div>
+        <div class="meta">a_s,erf = erforderliche Mindestbewehrung · a_s,vorh = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a_s,erf öffnet die vollständige Herleitung</div>
       </div>
       <button class="btn btn-primary btn-sm" id="btnAddRow" type="button" onclick="addRow()">+ Position hinzufügen</button>
     </div>
@@ -225,7 +210,7 @@
         <thead>
           <tr>
             <th class="left">Pos. / Bauteil</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th>
-            <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Ausnutzung</th>
+            <th>a_s,vorh<br>[cm²/m]</th><th>a_s,erf<br>[cm²/m]</th><th class="center">Ausnutzung</th>
             <th class="center">Zugfestigkeit reduzieren (k_s)</th><th class="center">Aktion</th>
           </tr>
         </thead>
@@ -264,7 +249,6 @@
       <button class="btn btn-sm" type="button" onclick="hideHerleitung()">Schliessen</button>
     </div>
     <div class="panel-body">
-
       <div id="herleitung-0">
         <div class="herleitung-block">
           <h4>P1 · Decke EG – Eingabewerte</h4>
@@ -289,7 +273,6 @@
           <div class="formel-line">Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub> = 4.83 / 5.24 = <span class="result">92 %</span> (grün)</div>
         </div>
       </div>
-
       <div id="herleitung-1" style="display:none;">
         <div class="herleitung-block">
           <h4>P2 · Fundamente – Eingabewerte</h4>
@@ -314,14 +297,12 @@
           <div class="formel-line">Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub> = 6.41 / 7.54 = <span class="result">85 %</span> (grün)</div>
         </div>
       </div>
-
       <div id="herleitung-2" style="display:none;">
         <div class="herleitung-block">
           <h4>Neue Position (Demo)</h4>
           <div class="formel-line">Für diese Beispiel-Position sind keine Zahlenwerte hinterlegt. Die Herleitung folgt demselben Schema: f<sub>ct,eff</sub> → σ<sub>s,adm</sub> → k<sub>t,Rand</sub> / h<sub>eff,Seite</sub> → a<sub>s,Riss</sub> → k<sub>t,voll</sub> → a<sub>s,Fliess</sub> → a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) → Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub>.</div>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -329,10 +310,10 @@
     <div class="panel-header"><h2>So funktioniert das Tool</h2></div>
     <div class="panel-body info-text">
       <ol>
-        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a<sub>s,erf</sub> bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a<sub>s,vorh</sub> interaktiv ein und vergleichst beide Werte sofort.</li>
-        <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn.</li>
+        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a_s,erf bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a_s,vorh interaktiv ein und vergleichst beide Werte sofort.</li>
+        <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn. Alle Resultate werden Schritt für Schritt mit vollständigen Formeln dargestellt.</li>
         <li><strong>Zusammenfassung:</strong> Mengenermittlung von Beton und Stahl aus der Fläche und dem Bewehrungsgehalt, mit Projekt-Totals.</li>
-        <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Formeln, SIA-262-Referenzen und massstäblichen Skizzen.</li>
+        <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Schritt-für-Schritt-Herleitungen, Formeln und SIA-262-Referenzen.</li>
       </ol>
     </div>
   </div>
@@ -345,10 +326,10 @@
   </div>
 </section>
 
-<!-- ============ SCHRITT 2: GZT ============ -->
+<!-- ============ SCHRITT 2: ERGEBNISSE SCHRITT FÜR SCHRITT ============ -->
 <section class="screen" id="screen-gzt">
   <div class="steps">Schritt <b>2 von 3</b> · Querschnittswiderstände</div>
-  <div class="proto-banner">PROTOTYP: Globale Parameter (α, Grösstkorn) und lokale Parameter (φ_w, s_w) sowie alle Querschnittswiderstände mit Beispielwerten.</div>
+  <div class="proto-banner">PROTOTYP: Ergebnisse Schritt für Schritt mit vollständigen Formeln (Zeichen = Zahlenwerte = Resultat), mathematisch mit MathJax dargestellt.</div>
 
   <div class="panel">
     <div class="panel-header"><div><h2>Globale Parameter (GZT)</h2><div class="meta">Gelten für alle Positionen</div></div></div>
@@ -361,41 +342,84 @@
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Biegewiderstand der zwei Bewehrungslagen pro Position</div></div></div>
-    <div class="table-wrap">
-      <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m_Rd,x [kNm/m]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
-        <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td class="highlight"><span class="hover-wrap">36.0<span class="hover-tooltip">m<sub>Rd,x</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>x</sub>/10⁶ = 523.6·435·158.1/10⁶ = <b>36.0 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">33.7<span class="hover-tooltip">m<sub>Rd,y</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>y</sub>/10⁶ = 523.6·435·148.1/10⁶ = <b>33.7 kNm/m</b></span></span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td class="highlight"><span class="hover-wrap">83.9<span class="hover-tooltip">m<sub>Rd,x</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>x</sub>/10⁶ = 754.0·435·255.8/10⁶ = <b>83.9 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">80.0<span class="hover-tooltip">m<sub>Rd,y</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>y</sub>/10⁶ = 754.0·435·243.8/10⁶ = <b>80.0 kNm/m</b></span></span></td></tr>
-        </tbody>
-      </table>
+    <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Schritt für Schritt mit vollständigen Formeln</div></div></div>
+    <div class="panel-body">
+      <div class="herleitung-block">
+        <h4>P1 · Decke EG</h4>
+        <div class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 200 - 30 - 5 = 165\ \text{mm}\)</div>
+        <div class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 165 - 0.5\cdot\dfrac{523.6\cdot 435}{1000\cdot 16.5} = 158.1\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{523.6\cdot 435\cdot 158.1}{10^6} = 36.0\ \text{kNm/m}\)</div>
+        <div class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 200 - 30 - 15 = 155\ \text{mm}\)</div>
+        <div class="formel-line">\(z_y = d_y - 6.90 = 148.1\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,y} = \dfrac{523.6\cdot 435\cdot 148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
+      </div>
+      <div class="herleitung-block">
+        <h4>P2 · Fundamente</h4>
+        <div class="formel-line">\(d_x = h - c_v - 0.5\cdot\Phi = 300 - 30 - 6 = 264\ \text{mm}\)</div>
+        <div class="formel-line">\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot 100\cdot f_{yd}}{1000\cdot f_{cd}} = 264 - 0.5\cdot\dfrac{754.0\cdot 435}{1000\cdot 20.0} = 255.8\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,x} = \dfrac{754.0\cdot 435\cdot 255.8}{10^6} = 83.9\ \text{kNm/m}\)</div>
+        <div class="formel-line">\(d_y = h - c_v - 1.5\cdot\Phi = 300 - 30 - 18 = 252\ \text{mm}\)</div>
+        <div class="formel-line">\(z_y = d_y - 8.20 = 243.8\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,y} = \dfrac{754.0\cdot 435\cdot 243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
+      </div>
     </div>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · pro Richtung m_Rd,GZG = σ_s,adm · a_s,vorh · z (M-K-Beziehung, Demo: z = 0.9·d)</div></div></div>
-    <div class="table-wrap">
-      <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
-        <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span class="hover-wrap">489.7<span class="hover-tooltip">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9·E<sub>s</sub>·f<sub>ctm</sub>·w<sub>nom</sub>/Φ)) = <b>489.7 MPa</b></span></span></td><td class="highlight"><span class="hover-wrap">38.1<span class="hover-tooltip">m<sub>Rd,GZG,x</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>x</sub>/10⁶ = 489.7·523.6·148.5/10⁶ = <b>38.1 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">35.8<span class="hover-tooltip">m<sub>Rd,GZG,y</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>y</sub>/10⁶ = 489.7·523.6·139.5/10⁶ = <b>35.8 kNm/m</b></span></span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span class="hover-wrap">472.2<span class="hover-tooltip">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9·E<sub>s</sub>·f<sub>ctm</sub>·w<sub>nom</sub>/Φ)) = <b>472.2 MPa</b></span></span></td><td class="highlight"><span class="hover-wrap">84.6<span class="hover-tooltip">m<sub>Rd,GZG,x</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>x</sub>/10⁶ = 472.2·754.0·237.6/10⁶ = <b>84.6 kNm/m</b></span></span></td><td class="highlight"><span class="hover-wrap">80.7<span class="hover-tooltip">m<sub>Rd,GZG,y</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>y</sub>/10⁶ = 472.2·754.0·226.8/10⁶ = <b>80.7 kNm/m</b></span></span></td></tr>
-        </tbody>
-      </table>
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · Momente aus der M-K-Beziehung (Demo: z = 0.9·d)</div></div></div>
+    <div class="panel-body">
+      <div class="herleitung-block">
+        <h4>P1 · Decke EG</h4>
+        <div class="formel-line">\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.6\cdot 0.5/10}\right) = 489.7\ \text{MPa}\)</div>
+        <div class="formel-line">\(d_x = 165\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 148.5\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z_x}{10^6} = \dfrac{489.7\cdot 523.6\cdot 148.5}{10^6} = 38.1\ \text{kNm/m}\)</div>
+        <div class="formel-line">\(d_y = 155\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 139.5\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,GZG,y} = \dfrac{489.7\cdot 523.6\cdot 139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
+      </div>
+      <div class="herleitung-block">
+        <h4>P2 · Fundamente</h4>
+        <div class="formel-line">\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot 205'000\cdot 2.9\cdot 0.5/12}\right) = 472.2\ \text{MPa}\)</div>
+        <div class="formel-line">\(d_x = 264\ \text{mm}\,;\ z_x = 0.9\cdot d_x = 237.6\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,GZG,x} = \dfrac{472.2\cdot 754.0\cdot 237.6}{10^6} = 84.6\ \text{kNm/m}\)</div>
+        <div class="formel-line">\(d_y = 252\ \text{mm}\,;\ z_y = 0.9\cdot d_y = 226.8\ \text{mm}\)</div>
+        <div class="formel-line">\(m_{Rd,GZG,y} = \dfrac{472.2\cdot 754.0\cdot 226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
+      </div>
     </div>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Lokale Parameter φ_w (Bügel-Durchmesser) und s_w pro Position · Beispielwerte wie in der Originalvorlage</div></div></div>
-    <div class="table-wrap">
-      <table class="calc">
-        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ_w [mm]</th><th>s_w [mm]</th><th>v_Rd,Platte [kN/m]</th><th>1/3 v_Rd,c [kN/m]</th><th>v_Rd,s [kN/m]</th><th>v_Rd,c [kN/m]</th></tr></thead>
-        <tbody id="buegelRows">
-          <tr><td class="left">P1 - 200</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span class="hover-wrap">111.1<span class="hover-tooltip">v<sub>Rd,Platte</sub> = k<sub>d</sub>·τ<sub>cd</sub>·d = 0.717·1.0·155 = <b>111.1 kN/m</b></span></span></td><td><span class="hover-wrap">268.9<span class="hover-tooltip">1/3·v<sub>Rd,c</sub> = 806.7/3 = <b>268.9 kN/m</b></span></span></td><td><span class="hover-wrap">119.1<span class="hover-tooltip">v<sub>Rd,s</sub> = a<sub>sw</sub>·100·z·f<sub>yd</sub>·cotα/10⁶ = 1963.5·139.5·435/10⁶ = <b>119.1 kN/m</b></span></span></td><td><span class="hover-wrap">806.7<span class="hover-tooltip">v<sub>Rd,c</sub> = k<sub>c</sub>·f<sub>cd</sub>·z·sinα·cosα = 0.701·16.5·139.5·0.5 = <b>806.7 kN/m</b></span></span></td></tr>
-          <tr><td class="left">P2 - 300</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span class="hover-wrap">153.5<span class="hover-tooltip">v<sub>Rd,Platte</sub> = k<sub>d</sub>·τ<sub>cd</sub>·d = 0.609·1.0·252 = <b>153.5 kN/m</b></span></span></td><td><span class="hover-wrap">437.2<span class="hover-tooltip">1/3·v<sub>Rd,c</sub> = 1'311.5/3 = <b>437.2 kN/m</b></span></span></td><td><span class="hover-wrap">193.7<span class="hover-tooltip">v<sub>Rd,s</sub> = a<sub>sw</sub>·100·z·f<sub>yd</sub>·cotα/10⁶ = 1963.5·226.8·435/10⁶ = <b>193.7 kN/m</b></span></span></td><td><span class="hover-wrap">1'311.5<span class="hover-tooltip">v<sub>Rd,c</sub> = k<sub>c</sub>·f<sub>cd</sub>·z·sinα·cosα = 0.701·16.5·226.8·0.5 = <b>1'311.5 kN/m</b></span></span></td></tr>
-        </tbody>
-      </table>
+    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Lokale Parameter φ_w und s_w pro Position · Schritt für Schritt mit vollständigen Formeln</div></div></div>
+    <div class="panel-body">
+      <div class="herleitung-block">
+        <h4>P1 · Decke EG</h4>
+        <div class="param-grid" style="margin-bottom:10px;">
+          <div class="param-group"><label>φ_w (Bügel-Ø) [mm]</label><input type="number" value="10" /></div>
+          <div class="param-group"><label>s_w (Bügelabstand) [mm]</label><input type="number" value="200" /></div>
+        </div>
+        <div class="formel-line">\(d = d_y = 155\ \text{mm}\,;\ z = 0.9\cdot d = 139.5\ \text{mm}\)</div>
+        <div class="formel-line">\(k_g = \max\left(1.2\,;\,\dfrac{48}{16 + D_{max}\cdot(60/f_{ck})^2}\right) = \max\left(1.2\,;\,\dfrac{48}{16 + 32\cdot(60/25)^2}\right) = 1.2\)</div>
+        <div class="formel-line">\(k_d = \dfrac{1}{1 + (f_{yd}/E_s)\cdot d\cdot k_g} = \dfrac{1}{1 + (435/205'000)\cdot 155\cdot 1.2} = 0.717\)</div>
+        <div class="formel-line">\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = 0.717\cdot 1.0\cdot 155 = 111.1\ \text{kN/m}\)</div>
+        <div class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = \dfrac{1}{1.2 + 55\cdot\varepsilon_1} = 0.701\)</div>
+        <div class="formel-line">\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = 0.701\cdot 16.5\cdot 139.5\cdot 0.5 = 806.7\ \text{kN/m}\)</div>
+        <div class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)</div>
+        <div class="formel-line">\(a_{sw} = 19.63\ \text{cm}^2/\text{m}^2\)</div>
+        <div class="formel-line">\(v_{Rd,s} = \dfrac{a_{sw}\cdot 100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = \dfrac{1963.5\cdot 139.5\cdot 435}{10^6} = 119.1\ \text{kN/m}\)</div>
+      </div>
+      <div class="herleitung-block">
+        <h4>P2 · Fundamente</h4>
+        <div class="param-grid" style="margin-bottom:10px;">
+          <div class="param-group"><label>φ_w (Bügel-Ø) [mm]</label><input type="number" value="10" /></div>
+          <div class="param-group"><label>s_w (Bügelabstand) [mm]</label><input type="number" value="200" /></div>
+        </div>
+        <div class="formel-line">\(d = d_y = 252\ \text{mm}\,;\ z = 0.9\cdot d = 226.8\ \text{mm}\)</div>
+        <div class="formel-line">\(k_g = 1.2\,;\ k_d = \dfrac{1}{1 + (435/205'000)\cdot 252\cdot 1.2} = 0.609\)</div>
+        <div class="formel-line">\(v_{Rd,Platte} = 0.609\cdot 1.0\cdot 252 = 153.5\ \text{kN/m}\)</div>
+        <div class="formel-line">\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\) (wie P1, gleiche α)</div>
+        <div class="formel-line">\(v_{Rd,c} = 0.701\cdot 16.5\cdot 226.8\cdot 0.5 = 1'311.5\ \text{kN/m}\)</div>
+        <div class="formel-line">\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)</div>
+        <div class="formel-line">\(v_{Rd,s} = \dfrac{1963.5\cdot 226.8\cdot 435}{10^6} = 193.7\ \text{kN/m}\)</div>
+      </div>
     </div>
   </div>
 
@@ -406,11 +430,10 @@
   </div>
 </section>
 
-<!-- ============ SCHRITT 3: ZUSAMMENFASSUNG ============ -->
+<!-- ============ SCHRITT 3: MASSEN & MENGEN ============ -->
 <section class="screen" id="screen-ergebnisse">
   <div class="steps">Schritt <b>3 von 3</b> · Massen &amp; Mengen</div>
   <div class="proto-banner">PROTOTYP: Beispielwerte. Das Ausmass (Fläche) wird hier eingegeben – Betonkubatur und Tonnagen werden live nachgerechnet (Demo).</div>
-
   <div class="panel">
     <div class="panel-header">
       <div><h2>Massen &amp; Mengen</h2><div class="meta">Ausmass eingegeben · Betonkubatur = Fläche × Dicke · Tonnage = Bewehrungsgehalt × Kubatur</div></div>
@@ -445,7 +468,6 @@
       </table>
     </div>
   </div>
-
   <div class="actions">
     <button class="btn" type="button" onclick="showScreen('gzt')">← Zurück zu GZT</button>
     <span class="spacer"></span>
@@ -456,7 +478,7 @@
 
 <!-- ============ BERICHT ============ -->
 <section class="screen" id="screen-bericht">
-  <div class="proto-banner no-print">PROTOTYP: Beispielwerte. Bericht = Projekt- &amp; Mengenübersicht + Detailseite pro Position, inkl. Formeln und SIA-Referenzen.</div>
+  <div class="proto-banner no-print">PROTOTYP: Beispielwerte. Bericht mit Schritt-für-Schritt-Herleitungen und vollständigen Formeln.</div>
   <div class="actions no-print" style="margin-bottom:16px;">
     <button class="btn" type="button" onclick="showScreen('ergebnisse')">← Zurück</button>
     <span class="spacer"></span>
@@ -502,40 +524,20 @@
     <article class="a4-page">
       <div>
         <div class="a4-header">
-          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P1 · Decke EG (h = 200 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
-          <span class="badge badge-ok">Nachweis OK</span>
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P1 · Decke EG</h3><div class="sub">Nachweise &amp; Biegung · h = 200 mm · SIA 262:2025</div></div>
         </div>
-        <div class="a4-grid">
-          <div class="a4-block">
-            <div class="a4-block-title">1. Baustoffe &amp; Randbedingungen</div>
-            <div class="kv-row"><span class="kv-key">Betongüte</span><span class="kv-val">C25/30</span></div>
-            <div class="kv-row"><span class="kv-key">f_ck / f_cd / f_ctm</span><span class="kv-val">25 / 16.5 / 2.6 MPa</span></div>
-            <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B</span></div>
-            <div class="kv-row"><span class="kv-key">Fläche</span><span class="kv-val">50.0 m²</span></div>
-          </div>
-          <div class="a4-block">
-            <div class="a4-block-title">2. Mindestbewehrung &amp; Gehalt</div>
-            <div class="kv-row"><span class="kv-key">Bewehrung Φ / s</span><span class="kv-val">10 / 150 mm</span></div>
-            <div class="kv-row"><span class="kv-key">a<sub>s,vorh</sub></span><span class="kv-val">5,24 cm²/m</span></div>
-            <div class="kv-row"><span class="kv-key">a<sub>s,erf</sub> (massgebend)</span><span class="kv-val"><span class="highlight">4,83 cm²/m</span></span></div>
-            <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val">82,3 / 107,0 kg/m³</span></div>
-          </div>
-          <div class="a4-block">
-            <div class="a4-block-title">3. Biegewiderstand</div>
-            <div class="kv-row"><span class="kv-key">d_x / z_x / m_Rd,x</span><span class="kv-val">165 / 158.1 mm / 36.0 kNm/m</span></div>
-            <div class="kv-row"><span class="kv-key">d_y / z_y / m_Rd,y</span><span class="kv-val">155 / 148.1 mm / 33.7 kNm/m</span></div>
-            <div class="kv-row"><span class="kv-key">GZG: σ_s,adm</span><span class="kv-val">489.7 MPa</span></div>
-            <div class="kv-row"><span class="kv-key">GZG: z_x / m_Rd,GZG,x</span><span class="kv-val">148.5 mm / 38.1 kNm/m</span></div>
-            <div class="kv-row"><span class="kv-key">GZG: z_y / m_Rd,GZG,y</span><span class="kv-val">139.5 mm / 35.8 kNm/m</span></div>
-          </div>
-          <div class="a4-block">
-            <div class="a4-block-title">4. Querkraftwiderstand</div>
-            <div class="kv-row"><span class="kv-key">v_Rd,Platte / v_Rd,s</span><span class="kv-val">111.1 / 119.1 kN/m</span></div>
-            <div class="kv-row"><span class="kv-key">v_Rd,c</span><span class="kv-val">806.7 kN/m</span></div>
-          </div>
+        <div class="a4-block">
+          <div class="a4-block-title">1. Mindestbewehrung (GZG) – Schritt für Schritt</div>
+          <div class="a4-formula">\(f_{ct,eff} = f_{ctm}\cdot k_s\cdot\text{Reduktionsfaktor} = 2.6\cdot1.0\cdot1.0 = 2.60\ \text{MPa}\)<br>\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot205'000\cdot2.6\cdot0.5/10}\right) = 489.7\ \text{MPa}\)<br>\(k_{t,Rand} = \dfrac{1}{1+0.5\cdot200/1000} = 0.909\,;\ h_{eff,Seite} = \min(100\,;\,250) = 100\ \text{mm}\)<br>\(a_{s,Riss} = \left(\dfrac{0.909\cdot2.60}{489.7}\right)\cdot100\cdot10 = 4.83\ \text{cm}^2/\text{m}\)<br>\(k_{t,voll} = 0.909\,;\ a_{s,Fliess} = \left(\dfrac{0.909\cdot2.60}{500}\right)\cdot100\cdot10 = 4.73\ \text{cm}^2/\text{m}\)<br>\(a_{s,erf} = \max(4.83\,;\,4.73) = 4.83\ \text{cm}^2/\text{m}\)<br>\(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 5.24\ \text{cm}^2/\text{m}\)</div>
         </div>
-        <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> \(a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess}) = \max(4.83\,;\,4.73) = 4.83\ \text{cm}^2/\text{m}\) · \(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 5.24\ \text{cm}^2/\text{m}\) · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
-        <div class="a4-sketch" style="margin-top:8px;">[ Massstäbliche Querschnittsskizze: 1000 mm × 200 mm, Bewehrungslagen, Betondeckung, d_x / d_y ]</div>
+        <div class="a4-block">
+          <div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d_x = 200-30-5 = 165\ \text{mm}\)<br>\(z_x = 165 - 0.5\cdot\dfrac{523.6\cdot435}{1000\cdot16.5} = 158.1\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{523.6\cdot435\cdot158.1}{10^6} = 36.0\ \text{kNm/m}\)<br>\(d_y = 155\ \text{mm}\,;\ z_y = 148.1\ \text{mm}\)<br>\(m_{Rd,y} = \dfrac{523.6\cdot435\cdot148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">3. Biegung GZG – Schritt für Schritt</div>
+          <div class="a4-formula">\(z_x = 0.9\cdot165 = 148.5\ \text{mm}\)<br>\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z_x}{10^6} = \dfrac{489.7\cdot523.6\cdot148.5}{10^6} = 38.1\ \text{kNm/m}\)<br>\(z_y = 0.9\cdot155 = 139.5\ \text{mm}\)<br>\(m_{Rd,GZG,y} = \dfrac{489.7\cdot523.6\cdot139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
+        </div>
       </div>
       <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 2 von 5 (Prototyp)</span></div>
     </article>
@@ -543,40 +545,12 @@
     <article class="a4-page">
       <div>
         <div class="a4-header">
-          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P2 · Fundamente (h = 300 mm)</h3><div class="sub">Plattenstreifen (1.0 m) · SIA 262:2025</div></div>
-          <span class="badge badge-ok">Nachweis OK</span>
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P1 · Decke EG</h3><div class="sub">Querkraftwiderstand · Schritt für Schritt · SIA 262:2025</div></div>
         </div>
-        <div class="a4-grid">
-          <div class="a4-block">
-            <div class="a4-block-title">1. Baustoffe &amp; Randbedingungen</div>
-            <div class="kv-row"><span class="kv-key">Betongüte</span><span class="kv-val">C30/37</span></div>
-            <div class="kv-row"><span class="kv-key">f_ck / f_cd / f_ctm</span><span class="kv-val">30 / 20.0 / 2.9 MPa</span></div>
-            <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B</span></div>
-            <div class="kv-row"><span class="kv-key">Fläche</span><span class="kv-val">20.0 m²</span></div>
-          </div>
-          <div class="a4-block">
-            <div class="a4-block-title">2. Mindestbewehrung &amp; Gehalt</div>
-            <div class="kv-row"><span class="kv-key">Bewehrung Φ / s</span><span class="kv-val">12 / 150 mm</span></div>
-            <div class="kv-row"><span class="kv-key">a<sub>s,vorh</sub></span><span class="kv-val">7,54 cm²/m</span></div>
-            <div class="kv-row"><span class="kv-key">a<sub>s,erf</sub> (massgebend)</span><span class="kv-val"><span class="highlight">6,41 cm²/m</span></span></div>
-            <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val">98,7 / 128,3 kg/m³</span></div>
-          </div>
-          <div class="a4-block">
-            <div class="a4-block-title">3. Biegewiderstand</div>
-            <div class="kv-row"><span class="kv-key">d_x / z_x / m_Rd,x</span><span class="kv-val">264 / 255.8 mm / 83.9 kNm/m</span></div>
-            <div class="kv-row"><span class="kv-key">d_y / z_y / m_Rd,y</span><span class="kv-val">252 / 243.8 mm / 80.0 kNm/m</span></div>
-            <div class="kv-row"><span class="kv-key">GZG: σ_s,adm</span><span class="kv-val">472.2 MPa</span></div>
-            <div class="kv-row"><span class="kv-key">GZG: z_x / m_Rd,GZG,x</span><span class="kv-val">237.6 mm / 84.6 kNm/m</span></div>
-            <div class="kv-row"><span class="kv-key">GZG: z_y / m_Rd,GZG,y</span><span class="kv-val">226.8 mm / 80.7 kNm/m</span></div>
-          </div>
-          <div class="a4-block">
-            <div class="a4-block-title">4. Querkraftwiderstand</div>
-            <div class="kv-row"><span class="kv-key">v_Rd,Platte / v_Rd,s</span><span class="kv-val">153.5 / 193.7 kN/m</span></div>
-            <div class="kv-row"><span class="kv-key">v_Rd,c</span><span class="kv-val">1'311.5 kN/m</span></div>
-          </div>
+        <div class="a4-block">
+          <div class="a4-block-title">4. Querkraftwiderstand GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d = d_y = 155\ \text{mm}\,;\ z = 0.9\cdot d = 139.5\ \text{mm}\)<br>\(k_g = \max\left(1.2\,;\,\dfrac{48}{16+32\cdot(60/25)^2}\right) = 1.2\)<br>\(k_d = \dfrac{1}{1+(435/205'000)\cdot155\cdot1.2} = 0.717\)<br>\(v_{Rd,Platte} = 0.717\cdot1.0\cdot155 = 111.1\ \text{kN/m}\)<br>\(\varepsilon_1 = 0.004122\,;\ k_c = \dfrac{1}{1.2+55\cdot0.004122} = 0.701\)<br>\(v_{Rd,c} = 0.701\cdot16.5\cdot139.5\cdot0.5 = 806.7\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)<br>\(a_{sw} = 19.63\ \text{cm}^2/\text{m}^2\)<br>\(v_{Rd,s} = \dfrac{1963.5\cdot139.5\cdot435}{10^6} = 119.1\ \text{kN/m}\)</div>
         </div>
-        <div class="a4-formula"><strong>Formeln (Nachvollziehbarkeit):</strong> \(a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess}) = \max(6.41\,;\,6.05) = 6.41\ \text{cm}^2/\text{m}\) · \(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 7.54\ \text{cm}^2/\text{m}\) · Norm: SIA 262:2025 (Fundstellen werden in der Implementierung exakt ergänzt).</div>
-        <div class="a4-sketch" style="margin-top:8px;">[ Massstäbliche Querschnittsskizze: 1000 mm × 300 mm, Bewehrungslagen, Betondeckung, d_x / d_y ]</div>
       </div>
       <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 3 von 5 (Prototyp)</span></div>
     </article>
@@ -584,23 +558,19 @@
     <article class="a4-page">
       <div>
         <div class="a4-header">
-          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Anhang A – Herleitung Biegung</h3><div class="sub">GZT &amp; GZG · Beispielwerte P1/P2 · SIA 262:2025</div></div>
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P2 · Fundamente</h3><div class="sub">Nachweise &amp; Biegung · h = 300 mm · SIA 262:2025</div></div>
         </div>
         <div class="a4-block">
-          <div class="a4-block-title">P1 · Decke EG – Biegung GZT</div>
-          <div class="a4-formula">\(d_x = 165\ \text{mm}\,;\ z_x = 158.1\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{523.6\cdot435\cdot158.1}{10^6} = 36.0\ \text{kNm/m}\)<br>\(d_y = 155\ \text{mm}\,;\ z_y = 148.1\ \text{mm}\,;\ m_{Rd,y} = \dfrac{523.6\cdot435\cdot148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
+          <div class="a4-block-title">1. Mindestbewehrung (GZG) – Schritt für Schritt</div>
+          <div class="a4-formula">\(f_{ct,eff} = 2.9\cdot1.0\cdot0.8 = 2.32\ \text{MPa}\)<br>\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot205'000\cdot2.9\cdot0.5/12}\right) = 472.2\ \text{MPa}\)<br>\(k_{t,Rand} = \dfrac{1}{1+0.5\cdot300/1000} = 0.870\,;\ h_{eff,Seite} = \min(150\,;\,250) = 150\ \text{mm}\)<br>\(a_{s,Riss} = \left(\dfrac{0.870\cdot2.32}{472.2}\right)\cdot150\cdot10 = 6.41\ \text{cm}^2/\text{m}\)<br>\(k_{t,voll} = 0.870\,;\ a_{s,Fliess} = \left(\dfrac{0.870\cdot2.32}{500}\right)\cdot150\cdot10 = 6.05\ \text{cm}^2/\text{m}\)<br>\(a_{s,erf} = \max(6.41\,;\,6.05) = 6.41\ \text{cm}^2/\text{m}\)<br>\(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 7.54\ \text{cm}^2/\text{m}\)</div>
         </div>
         <div class="a4-block">
-          <div class="a4-block-title">P1 · Decke EG – Biegung GZG</div>
-          <div class="a4-formula">\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot205'000\cdot2.6\cdot0.5/10}\right) = 489.7\ \text{MPa}\)<br>\(z_x = 148.5\ \text{mm}\,;\ m_{Rd,GZG,x} = \dfrac{489.7\cdot523.6\cdot148.5}{10^6} = 38.1\ \text{kNm/m}\)<br>\(z_y = 139.5\ \text{mm}\,;\ m_{Rd,GZG,y} = \dfrac{489.7\cdot523.6\cdot139.5}{10^6} = 35.8\ \text{kNm/m}\)</div>
+          <div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d_x = 264\ \text{mm}\,;\ z_x = 255.8\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{754.0\cdot435\cdot255.8}{10^6} = 83.9\ \text{kNm/m}\)<br>\(d_y = 252\ \text{mm}\,;\ z_y = 243.8\ \text{mm}\)<br>\(m_{Rd,y} = \dfrac{754.0\cdot435\cdot243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
         </div>
         <div class="a4-block">
-          <div class="a4-block-title">P2 · Fundamente – Biegung GZT</div>
-          <div class="a4-formula">\(d_x = 264\ \text{mm}\,;\ z_x = 255.8\ \text{mm}\,;\ m_{Rd,x} = \dfrac{754.0\cdot435\cdot255.8}{10^6} = 83.9\ \text{kNm/m}\)<br>\(d_y = 252\ \text{mm}\,;\ z_y = 243.8\ \text{mm}\,;\ m_{Rd,y} = \dfrac{754.0\cdot435\cdot243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
-        </div>
-        <div class="a4-block">
-          <div class="a4-block-title">P2 · Fundamente – Biegung GZG</div>
-          <div class="a4-formula">\(\sigma_{s,adm} = 472.2\ \text{MPa}\)<br>\(z_x = 237.6\ \text{mm}\,;\ m_{Rd,GZG,x} = \dfrac{472.2\cdot754.0\cdot237.6}{10^6} = 84.6\ \text{kNm/m}\)<br>\(z_y = 226.8\ \text{mm}\,;\ m_{Rd,GZG,y} = \dfrac{472.2\cdot754.0\cdot226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
+          <div class="a4-block-title">3. Biegung GZG – Schritt für Schritt</div>
+          <div class="a4-formula">\(z_x = 237.6\ \text{mm}\,;\ m_{Rd,GZG,x} = \dfrac{472.2\cdot754.0\cdot237.6}{10^6} = 84.6\ \text{kNm/m}\)<br>\(z_y = 226.8\ \text{mm}\,;\ m_{Rd,GZG,y} = \dfrac{472.2\cdot754.0\cdot226.8}{10^6} = 80.7\ \text{kNm/m}\)</div>
         </div>
       </div>
       <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 4 von 5 (Prototyp)</span></div>
@@ -609,15 +579,11 @@
     <article class="a4-page">
       <div>
         <div class="a4-header">
-          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Anhang B – Herleitung Querkraft</h3><div class="sub">Beispielwerte P1/P2 · α = 45° · D_max = 32 mm · SIA 262:2025</div></div>
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P2 · Fundamente</h3><div class="sub">Querkraftwiderstand · Schritt für Schritt · SIA 262:2025</div></div>
         </div>
         <div class="a4-block">
-          <div class="a4-block-title">P1 · Querkraft (h = 200 mm, C25/30)</div>
-          <div class="a4-formula">\(d = 155\ \text{mm}\,;\ z = 139.5\ \text{mm}\,;\ k_g = 1.2\,;\ k_d = 0.717\)<br>\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = 0.717\cdot1.0\cdot155 = 111.1\ \text{kN/m}\)<br>\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\)<br>\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = 0.701\cdot16.5\cdot139.5\cdot0.5 = 806.7\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)<br>\(v_{Rd,s} = \dfrac{a_{sw}\cdot100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = \dfrac{1963.5\cdot139.5\cdot435}{10^6} = 119.1\ \text{kN/m}\)</div>
-        </div>
-        <div class="a4-block">
-          <div class="a4-block-title">P2 · Querkraft (h = 300 mm, C25/30)</div>
-          <div class="a4-formula">\(d = 252\ \text{mm}\,;\ z = 226.8\ \text{mm}\,;\ k_d = 0.609\,;\ k_c = 0.701\)<br>\(v_{Rd,Platte} = 0.609\cdot1.0\cdot252 = 153.5\ \text{kN/m}\)<br>\(v_{Rd,c} = 0.701\cdot16.5\cdot226.8\cdot0.5 = 1'311.5\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)<br>\(v_{Rd,s} = \dfrac{1963.5\cdot226.8\cdot435}{10^6} = 193.7\ \text{kN/m}\)</div>
+          <div class="a4-block-title">4. Querkraftwiderstand GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d = d_y = 252\ \text{mm}\,;\ z = 0.9\cdot d = 226.8\ \text{mm}\)<br>\(k_g = 1.2\,;\ k_d = \dfrac{1}{1+(435/205'000)\cdot252\cdot1.2} = 0.609\)<br>\(v_{Rd,Platte} = 0.609\cdot1.0\cdot252 = 153.5\ \text{kN/m}\)<br>\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\)<br>\(v_{Rd,c} = 0.701\cdot16.5\cdot226.8\cdot0.5 = 1'311.5\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)<br>\(v_{Rd,s} = \dfrac{1963.5\cdot226.8\cdot435}{10^6} = 193.7\ \text{kN/m}\)</div>
         </div>
       </div>
       <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 5 von 5 (Prototyp)</span></div>
@@ -706,7 +672,6 @@
 
   function addRow() {
     var tbody = document.getElementById('positionRows');
-    var buegel = document.getElementById('buegelRows');
     var n = tbody.children.length + 1;
     var tr = document.createElement('tr');
     tr.setAttribute('data-erf', '6.00');
@@ -718,9 +683,6 @@
       '<td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="k_s" step="0.05" disabled style="width:70px;" /></td>' +
       '<td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest(\'tr\').remove()">✕</button></td>';
     tbody.appendChild(tr);
-    var br = document.createElement('tr');
-    br.innerHTML = '<td class="left">P' + n + '</td><td class="center">–</td><td><input type="number" placeholder="φ_w" /></td><td><input type="number" placeholder="s_w" /></td><td>–</td><td>–</td><td>–</td><td>–</td>';
-    buegel.appendChild(br);
   }
 
   function toggleZug(cb) {
