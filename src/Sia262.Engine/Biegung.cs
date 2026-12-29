@@ -2,7 +2,7 @@ namespace Sia262.Engine;
 
 /// <summary>
 /// Biegewiderstand GZT: Nutzlängen d, Hebelarme z und Momente m_Rd der zwei Bewehrungslagen.
-/// Norm: SIA 262:2025 (exakte Fundstellen werden bei Implementierung ergänzt).
+/// Norm: SIA 262:2025 (Fundstellen: docs/normgrundlagen.md).
 /// </summary>
 public static class Biegung
 {

@@ -83,9 +83,17 @@
 
   // --- Biegung GZG aus der M-χ-Beziehung ---
   function biegungGzg(p, g, bw, st) {
-    var x = MChi.mrdGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, false, ES);
-    var y = MChi.mrdGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, true, ES);
-    return { sigmaSAds: x.SigmaS, x: x, y: y };
+    var ax = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, false, ES);
+    var ay = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, true, ES);
+    var f = 1000 / p.s;
+    function skaliert(res) {
+      return Object.assign({}, res, { M: res.M * f, MRd: res.MRd * f });
+    }
+    return {
+      sigmaSAds: ax.sigmaSAds,
+      x: skaliert(ax.gzg), y: skaliert(ay.gzg),
+      analyseX: ax, analyseY: ay
+    };
   }
 
   // --- Querkraftwiderstand GZT ---

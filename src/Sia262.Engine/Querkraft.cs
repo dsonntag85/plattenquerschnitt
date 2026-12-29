@@ -1,7 +1,7 @@
 namespace Sia262.Engine;
 
 /// <summary>
-/// Querkraftwiderstand GZT nach SIA 262:2025 (exakte Fundstellen werden bei Implementierung ergänzt).
+/// Querkraftwiderstand GZT nach SIA 262:2025 (Fundstellen: docs/normgrundlagen.md).
 /// </summary>
 public static class Querkraft
 {
