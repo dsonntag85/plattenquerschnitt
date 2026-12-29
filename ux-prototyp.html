@@ -116,7 +116,7 @@
   .mchi-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
   .mchi-controls label { font-size: 12px; color: var(--muted); font-weight: 600; }
   .mchi-controls select { height: 32px; }
-  #mchiDiagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
+  #mchiPanels svg { width: 100%; max-width: 720px; height: auto; display: block; }
   .mchi-kennwerte { font-size: 12.5px; margin-top: 10px; line-height: 1.8; }
   .a4-mchi { display: flex; gap: 8px; margin-top: 8px; }
   .a4-mchi > div { flex: 1 1 0; min-width: 0; }
@@ -274,19 +274,7 @@
     </div>
   </div>
 
-  <div class="panel" id="mchiPanel">
-    <div class="panel-header"><div><h2>M-χ-Beziehung</h2><div class="meta">Momenten-Krümmungs-Kurve aus dem M-χ-Modul (JS-Port der C#-Engine) · violetter Punkt = GZG-Arbeitspunkt bei σ<sub>s,adm</sub></div></div></div>
-    <div class="panel-body">
-      <div class="mchi-controls">
-        <label for="mchiPos">Position</label>
-        <select id="mchiPos"><option value="P1">P1 · Decke EG</option><option value="P2">P2 · Fundamente</option></select>
-        <label for="mchiRichtung">Richtung</label>
-        <select id="mchiRichtung"><option value="x">x (1. Lage)</option><option value="y">y (2. Lage)</option></select>
-      </div>
-      <div id="mchiDiagram"></div>
-      <div class="mchi-kennwerte" id="mchiKennwerte"></div>
-    </div>
-  </div>
+  <div id="mchiPanels"></div>
 
   <div class="panel">
     <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Globale Parameter α und D<sub>max</sub> sowie lokale Parameter φ<sub>w</sub> und s<sub>w</sub> pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>

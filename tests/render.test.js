@@ -48,13 +48,19 @@ includes(mengen, '10,00', 'Mengen Kubatur P1');
 includes(mengen, '82,3', 'Mengen Gehalt P1');
 includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
 
+const panels = Render.mchiPanels(erg, {});
+includes(panels, 'id="mchiBody-0"', 'M-χ-Panel P1');
+includes(panels, 'id="mchiBody-1"', 'M-χ-Panel P2');
+includes(panels, 'toggleMchi(1)', 'M-χ Toggle P2');
+
 const bericht = Render.bericht('Test', erg, proj.total, proj.global);
 ok((bericht.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
 includes(bericht, 'Seite 1 von 7', 'Bericht Footer 1');
 includes(bericht, 'Seite 7 von 7', 'Bericht Footer 5');
-ok(!bericht.includes('data-mchi'), 'Bericht ohne M-χ-Diagramme bei mehreren Positionen');
+includes(bericht, 'data-mchi="0"', 'Bericht Diagramm P1');
+includes(bericht, 'data-mchi="1"', 'Bericht Diagramm P2');
 includes(bericht, '\\(', 'Bericht MathJax');
-includes(bericht, 'Biegung GZG', 'Bericht GZG Titel');
+includes(bericht, 'M-χ-Beziehung', 'Bericht GZG Titel');
 includes(bericht, 'a_{s,Riss}', 'Bericht detaillierte Herleitung');
 includes(bericht, 'M_{cr}', 'Bericht Kontrollwerte M_cr');
 includes(bericht, 'Test', 'Bericht Projektname');

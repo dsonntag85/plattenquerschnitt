@@ -14,7 +14,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand, M-χ-Kurve mit Tension Stiffening und m_Rd,GZG bei σ_s,adm (Stahl bis f_sk, γ_s = 1.0)
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; informativ nur für Einzelquerschnitte (Plausibilisierung), im Prototyp und im Statikbericht/PDF eingebettet
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; pro Querschnitt als auf-/zuklappbares Panel in der Ergebnisübersicht und im Statikbericht/PDF eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -40,7 +40,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 ## Statikbericht und Normgrundlagen
 
 - Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (M-χ) und Querkraft sowie die Mengenberechnung.
-- Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG, Querkraft) → insgesamt 1 + 3·N Seiten; M-χ-Diagramme nur im Bericht eines Einzelquerschnitts.
+- Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft) → insgesamt 1 + 3·N Seiten.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
 
 ## Validierung und UX
@@ -54,7 +54,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Stabdurchmesser Φ und φ_w als Dropdown mit Schweizer Standardmassen (8, 10, 12, 14, 16, 18, 20, 22, 26, 30 mm).
 - Einheitlicher Katalog: „Neue Berechnung“ und „Neues Projekt“ sind ein Flow – beliebig viele Positionen, eine Einzelberechnung = eine Position.
 - Druckfeldneigung α und Grösstkorn D_max stehen beim Querkraftwiderstand GZT; Spaltenreihenfolge in der Positionstabelle: h vor Betongüte.
-- M-χ-Kurve und Bericht-Diagramme nur für Einzelquerschnitte (Plausibilisierung); gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
+- M-χ-Beziehung für **jeden** Querschnitt als auf-/zuklappbares Panel (Klick auf den Panel-Header) in den Ergebnissen und als Diagramm im Statikbericht; gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
 - Betonstahl fest B500B (kein Dropdown, auch beim JSON-Laden erzwungen); Verfestigung im Stahl auch in der M-χ-Beziehung nicht berücksichtigt (Plateau bei f_sd, f_td = f_sd).
 - Formel-Notation in der UI durchgehend mit Tiefstellung statt Underscore (HTML `<sub>`, SVG-`tspan`; in Plain-Text-Meldungen Unicode-Tiefstellung wie kₛ, wₙₒₘ). LaTeX-Formeln im Bericht bleiben unverändert.
 - JSON-Export verwendet einen bereinigten Dateinamen aus dem Projektnamen (`Calc.dateinameFuerProjekt`).

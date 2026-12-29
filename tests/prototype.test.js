@@ -25,9 +25,6 @@ function el(id) {
   }
   return elements[id];
 }
-el('mchiPos').value = '0';
-el('mchiRichtung').value = 'x';
-
 let loadCb = null;
 global.window = {
   addEventListener(ev, cb) { if (ev === 'load') loadCb = cb; },
@@ -49,7 +46,7 @@ global.MChi = require(path.join(root, 'assets/m-chi.js'));
 global.MChiDiagram = require(path.join(root, 'assets/m-chi-diagram.js'));
 
 const appCode = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
-vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, state };', { filename: 'app.js' });
+vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, toggleMchi, appMchiRichtung, state };', { filename: 'app.js' });
 
 ok(typeof loadCb === 'function', 'load-Handler registriert');
 loadCb();
@@ -66,9 +63,12 @@ includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
 includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
 includes(el('reportPages').innerHTML, '<article', 'Bericht gerendert');
 ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
-ok(el('mchiPanel').style.display === 'none', 'M-χ-Panel bei mehreren Positionen versteckt');
-ok(el('mchiDiagram').innerHTML === '', 'M-χ-Diagramm bei mehreren Positionen nicht gerendert');
-ok(!el('reportPages').innerHTML.includes('data-mchi'), 'Bericht ohne M-χ-Diagramme bei mehreren Positionen');
+includes(el('mchiPanels').innerHTML, 'id="mchiBody-0"', 'M-χ-Panel P1 vorhanden');
+includes(el('mchiPanels').innerHTML, 'id="mchiBody-1"', 'M-χ-Panel P2 vorhanden');
+includes(el('mchiDiagram-0').innerHTML, '<svg', 'M-χ-Diagramm P1 gerendert');
+includes(el('mchiDiagram-1').innerHTML, '<svg', 'M-χ-Diagramm P2 gerendert');
+includes(el('reportPages').innerHTML, 'data-mchi="0"', 'Bericht mit M-χ-Diagramm P1');
+includes(el('reportPages').innerHTML, 'data-mchi="1"', 'Bericht mit M-χ-Diagramm P2');
 
 // --- Einheitlicher Katalog: "Neue Berechnung" behält alle Positionen ---
 app.goEditor('neu');
@@ -86,16 +86,25 @@ includes(el('gztRows').innerHTML, 'Decke EG', 'Ergebnisse nach Update');
 app.appDeleteRow(1);
 ok(app.state.positionen.length === 1, 'Position gelöscht');
 ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 4, 'Bericht nach Löschung 4 Seiten');
-ok(el('mchiPanel').style.display === '', 'M-χ-Panel bei einer Position sichtbar');
-includes(el('mchiDiagram').innerHTML, '<svg', 'M-χ-Diagramm bei Einzelquerschnitt');
+ok(!el('mchiPanels').innerHTML.includes('mchiBody-1'), 'M-χ-Panel P2 nach Löschung entfernt');
+includes(el('mchiDiagram-0').innerHTML, '<svg', 'M-χ-Diagramm nach Löschung');
 includes(el('reportPages').innerHTML, 'data-mchi="0"', 'Einzelbericht mit M-χ-Diagramm');
+
+// --- M-χ Auf-/Zuklappen per Klick und Richtungswahl ---
+app.toggleMchi(0);
+ok(el('mchiBody-0').style.display === 'none', 'M-χ-Panel einklappbar');
+ok(el('mchiChevron-0').textContent === '▶', 'Chevron nach Einklappen');
+app.toggleMchi(0);
+ok(el('mchiBody-0').style.display === '', 'M-χ-Panel wieder ausklappbar');
+app.appMchiRichtung(0, 'y');
+includes(el('mchiDiagram-0').innerHTML, 'Richtung y', 'M-χ Richtung y gerendert');
 
 // --- HTML-Struktur ---
 const html = fs.readFileSync(path.join(root, 'ux-prototyp.html'), 'utf8');
 ['assets/m-chi.js', 'assets/m-chi-diagram.js', 'assets/calc.js', 'assets/render.js', 'assets/app.js'].forEach(function (src) {
   includes(html, src, 'HTML bindet ' + src);
 });
-['positionRows', 'herleitungRows', 'gztRows', 'gzgRows', 'qkRows', 'mengeRows', 'reportPages', 'fileInput', 'mchiPanel'].forEach(function (id) {
+['positionRows', 'herleitungRows', 'gztRows', 'gzgRows', 'qkRows', 'mengeRows', 'reportPages', 'fileInput', 'mchiPanels'].forEach(function (id) {
   includes(html, 'id="' + id + '"', 'HTML Container #' + id);
 });
 includes(html, "goEditor('neu')", 'HTML Neue Berechnung (einheitlicher Katalog)');
