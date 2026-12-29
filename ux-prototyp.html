@@ -362,13 +362,13 @@
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm wird aus w_nom und Φ berechnet · m_Rd,GZG = σ_s,adm · a_s,vorh · z aus der M-K-Beziehung (Demo: z = 0.9·d)</div></div></div>
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · pro Richtung m_Rd,GZG = σ_s,adm · a_s,vorh · z (M-K-Beziehung, Demo: z = 0.9·d)</div></div></div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG</sub> [kNm/m]</th></tr></thead>
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>z_x [mm]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>z_y [mm]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
         <tbody>
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-0')">489.7</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">38.1</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-1')">472.2</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">84.6</span></td></tr>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-0')">489.7</span></td><td><span class="erf-open" onclick="showDerivation('gzg-0')">148.5</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">38.1</span></td><td><span class="erf-open" onclick="showDerivation('gzg-0')">139.5</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-0')">35.8</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span class="erf-open" onclick="showDerivation('gzg-1')">472.2</span></td><td><span class="erf-open" onclick="showDerivation('gzg-1')">237.6</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">84.6</span></td><td><span class="erf-open" onclick="showDerivation('gzg-1')">226.8</span></td><td class="highlight"><span class="erf-open" onclick="showDerivation('gzg-1')">80.7</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -668,20 +668,30 @@
     </div>
 
     <div id="derivation-gzg-0" style="display:none;">
-      <div class="herleitung-block"><h4>P1 · Decke EG – Biegung GZG</h4><div class="formel-line">σ<sub>s,adm</sub> = 489.7 MPa (Herleitung wie a<sub>s,erf) · a<sub>s,vorh</sub> = 523.6 mm²/m · h = 200 mm · c<sub>v</sub> = 30 mm · Φ = 10 mm</div></div>
-      <div class="herleitung-block">
-        <div class="formel-line">d = h - c<sub>v</sub> - 0.5·Φ = 200 - 30 - 5 = <span class="result">165 mm</span></div>
-        <div class="formel-line">z = 0.9·d = 0.9·165 = <span class="result">148.5 mm</span> (Demo der M-K-Beziehung)</div>
-        <div class="formel-line">m<sub>Rd,GZG</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z/1e6 = 489.7·523.6·148.5/1e6 = <span class="result">38.1 kNm/m</span></div>
+      <div class="herleitung-block"><h4>P1 · Decke EG – Biegung GZG</h4><div class="formel-line">σ<sub>s,adm</sub> = 489.7 MPa (Herleitung wie a<sub>s,erf</sub>) · a<sub>s,vorh</sub> = 523.6 mm²/m · h = 200 mm · c<sub>v</sub> = 30 mm · Φ = 10 mm</div></div>
+      <div class="herleitung-block"><h4>Richtung x (1. Lage)</h4>
+        <div class="formel-line">d<sub>x</sub> = h - c<sub>v</sub> - 0.5·Φ = 200 - 30 - 5 = <span class="result">165 mm</span></div>
+        <div class="formel-line">z<sub>x</sub> = 0.9·d<sub>x</sub> = <span class="result">148.5 mm</span> (Demo der M-K-Beziehung)</div>
+        <div class="formel-line">m<sub>Rd,GZG,x</sub> = σ<sub>s,adm</sub>·a<sub>s,vorh</sub>·z<sub>x</sub>/1e6 = 489.7·523.6·148.5/1e6 = <span class="result">38.1 kNm/m</span></div>
+      </div>
+      <div class="herleitung-block"><h4>Richtung y (2. Lage)</h4>
+        <div class="formel-line">d<sub>y</sub> = h - c<sub>v</sub> - 1.5·Φ = 200 - 30 - 15 = <span class="result">155 mm</span></div>
+        <div class="formel-line">z<sub>y</sub> = 0.9·d<sub>y</sub> = <span class="result">139.5 mm</span></div>
+        <div class="formel-line">m<sub>Rd,GZG,y</sub> = 489.7·523.6·139.5/1e6 = <span class="result">35.8 kNm/m</span></div>
       </div>
     </div>
 
     <div id="derivation-gzg-1" style="display:none;">
       <div class="herleitung-block"><h4>P2 · Fundamente – Biegung GZG</h4><div class="formel-line">σ<sub>s,adm</sub> = 472.2 MPa · a<sub>s,vorh</sub> = 754.0 mm²/m · h = 300 mm · c<sub>v</sub> = 30 mm · Φ = 12 mm</div></div>
-      <div class="herleitung-block">
-        <div class="formel-line">d = h - c<sub>v</sub> - 0.5·Φ = 300 - 30 - 6 = <span class="result">264 mm</span></div>
-        <div class="formel-line">z = 0.9·d = 0.9·264 = <span class="result">237.6 mm</span> (Demo der M-K-Beziehung)</div>
-        <div class="formel-line">m<sub>Rd,GZG</sub> = 472.2·754.0·237.6/1e6 = <span class="result">84.6 kNm/m</span></div>
+      <div class="herleitung-block"><h4>Richtung x (1. Lage)</h4>
+        <div class="formel-line">d<sub>x</sub> = h - c<sub>v</sub> - 0.5·Φ = 300 - 30 - 6 = <span class="result">264 mm</span></div>
+        <div class="formel-line">z<sub>x</sub> = 0.9·d<sub>x</sub> = <span class="result">237.6 mm</span> (Demo der M-K-Beziehung)</div>
+        <div class="formel-line">m<sub>Rd,GZG,x</sub> = 472.2·754.0·237.6/1e6 = <span class="result">84.6 kNm/m</span></div>
+      </div>
+      <div class="herleitung-block"><h4>Richtung y (2. Lage)</h4>
+        <div class="formel-line">d<sub>y</sub> = h - c<sub>v</sub> - 1.5·Φ = 300 - 30 - 18 = <span class="result">252 mm</span></div>
+        <div class="formel-line">z<sub>y</sub> = 0.9·d<sub>y</sub> = <span class="result">226.8 mm</span></div>
+        <div class="formel-line">m<sub>Rd,GZG,y</sub> = 472.2·754.0·226.8/1e6 = <span class="result">80.7 kNm/m</span></div>
       </div>
     </div>
 
