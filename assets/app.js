@@ -10,9 +10,7 @@ var state = {
   positionen: Calc.defaultPositionen()
 };
 
-// --- Navigation (unverändert aus dem Prototyp) ---
-var editorMode = 'projekt';
-
+// --- Navigation ---
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
   document.getElementById('screen-' + id).classList.add('active');
@@ -20,24 +18,20 @@ function showScreen(id) {
 }
 
 function goEditor(mode) {
-  editorMode = mode;
   var badge = document.getElementById('editorMode');
   var meta = document.getElementById('editorMeta');
   var addBtn = document.getElementById('btnAddRow');
-  if (mode === 'einzel') {
-    badge.textContent = 'Neue Berechnung';
-    meta.textContent = 'Einzelquerschnitt – genau eine Position';
-    state.positionen = state.positionen.slice(0, 1);
-    addBtn.style.display = 'none';
-  } else if (mode === 'projekt') {
-    badge.textContent = 'Neues Projekt';
-    meta.textContent = 'Mehrere Positionen mit gemeinsamen Parametern';
-    addBtn.style.display = '';
-  } else {
+  if (mode === 'load') {
     badge.textContent = 'Datei öffnen';
-    meta.textContent = 'JSON-Datei laden – entweder eine Einzelberechnung oder ein komplettes Projekt';
+    meta.textContent = 'JSON-Datei laden – Projektkatalog weiterbearbeiten';
     addBtn.style.display = '';
     document.getElementById('fileInput').click();
+  } else {
+    // Einheitlicher Katalog: "Neue Berechnung" und "Neues Projekt" sind dasselbe –
+    // eine einzelne Berechnung ist ein Katalog mit genau einer Position.
+    badge.textContent = 'Neue Berechnung';
+    meta.textContent = 'Katalog mit beliebig vielen Positionen – eine einzelne Berechnung hat genau eine Position';
+    addBtn.style.display = '';
   }
   appRender();
   showScreen('editor');
@@ -76,6 +70,8 @@ function fillReportDiagrams(ergebnisse) {
 }
 
 function appMchiDiagram() {
+  // M-χ-Kurve nur informativ für Einzelquerschnitte (Plausibilisierung)
+  if (state.positionen.length !== 1) return;
   var sel = document.getElementById('mchiPos');
   var i = parseInt(sel.value, 10);
   var richtung = document.getElementById('mchiRichtung').value;
@@ -91,6 +87,9 @@ function appMchiDiagram() {
 }
 
 function appRenderResults(projekt) {
+  // M-χ-Panel nur bei genau einer Position anzeigen
+  var mchiPanel = document.getElementById('mchiPanel');
+  if (mchiPanel) mchiPanel.style.display = projekt.ergebnisse.length === 1 ? '' : 'none';
   document.getElementById('herleitungRows').innerHTML = Render.herleitung(projekt.ergebnisse);
   document.getElementById('gztRows').innerHTML = Render.gztRows(projekt.ergebnisse);
   document.getElementById('gzgRows').innerHTML = Render.gzgRows(projekt.ergebnisse);
@@ -143,9 +142,9 @@ function appRenderLight() {
 // --- Events ---
 var FELDREGELN = {
   h: function (v) { return v > 0; },
-  ds: function (v) { return v > 0; },
+  ds: function (v) { return Calc.STABDUESCHMESSER.includes(v); },
   s: function (v) { return v > 0; },
-  phiW: function (v) { return v > 0; },
+  phiW: function (v) { return Calc.STABDUESCHMESSER.includes(v); },
   sw: function (v) { return v > 0; },
   flaeche: function (v) { return v >= 0; },
   ks: function (v) { return v > 0 && v <= 1; }
@@ -204,11 +203,6 @@ var GLOBALREGELN = {
 };
 
 function appUpdateGlobal(field, value) {
-  if (field === 'stahl') {
-    state.global.stahl = value;
-    appRenderLight();
-    return;
-  }
   var v = parseFloat(value);
   if (!isFinite(v)) return;
   if (GLOBALREGELN[field] && !GLOBALREGELN[field](v)) return;
@@ -220,7 +214,6 @@ function syncGlobalInputs() {
   document.getElementById('globCvO').value = state.global.cvO;
   document.getElementById('globCvU').value = state.global.cvU;
   document.getElementById('globWNom').value = String(state.global.wNom);
-  document.getElementById('globStahl').value = state.global.stahl;
   document.getElementById('globAlpha').value = state.global.alpha;
   document.getElementById('globDMax').value = state.global.dMax;
   document.getElementById('projectName').value = state.name;
@@ -252,6 +245,7 @@ function loadJson(input) {
       var data = Calc.projektAusJson(reader.result);
       state.name = data.name;
       state.global = data.global;
+      state.global.stahl = 'B500B'; // Betonstahl ist fest auf B500B (keine Auswahl)
       state.positionen = data.positionen;
       syncGlobalInputs();
       appRender();
@@ -289,7 +283,7 @@ function validiereZahlFeld(el) {
   } else if (el.id === 'globAlpha') {
     if (v <= 0 || v > 90) msg = 'Druckfeldneigung α muss zwischen 0 und 90° liegen.';
   } else if (el.classList.contains('zug-faktor')) {
-    if (v <= 0 || v > 1) msg = 'Reduktionsfaktor k_s muss zwischen 0 und 1 liegen.';
+    if (v <= 0 || v > 1) msg = 'Reduktionsfaktor kₛ muss zwischen 0 und 1 liegen.'; // Browser-Validierung: kein HTML, daher Unicode-Tiefstellung
   } else if (el.classList.contains('inp-flaeche')) {
     if (v < 0) msg = 'Fläche darf nicht negativ sein.';
   } else if (el.id === 'globCvO' || el.id === 'globCvU') {
@@ -325,7 +319,6 @@ window.addEventListener('load', function () {
   [['globCvO', 'cvO'], ['globCvU', 'cvU'], ['globWNom', 'wNom'], ['globAlpha', 'alpha'], ['globDMax', 'dMax']].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener('input', function (e) { appUpdateGlobal(pair[1], e.target.value); });
   });
-  document.getElementById('globStahl').addEventListener('change', function (e) { appUpdateGlobal('stahl', e.target.value); });
   syncGlobalInputs();
   appRender();
   // MathJax wird asynchron geladen: nach dem Laden erneut typesetten

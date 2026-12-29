@@ -54,11 +54,11 @@ for (const r of ref) {
 
   const svg = MChiDiagram.svg(a, { s: r.s, titel: r.pos });
   ok(svg.includes('<svg') && svg.includes('</svg>'), tag + ' SVG gueltig');
-  ['M_cr', 'M_y', 'M_Rd', 'm_Rd,GZG', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
+  ['>cr</tspan>', '>y</tspan>', '>Rd</tspan>', 'Rd,GZG</tspan>', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
     ok(svg.includes(l), tag + ' SVG enthaelt ' + l);
   });
   ok(svg.split('<circle').length - 1 === 4, tag + ' SVG 4 Marker');
-  ok(MChiDiagram.kennwerte(a, r.s).includes('m_Rd,GZG'), tag + ' Kennwerte');
+  ok(MChiDiagram.kennwerte(a, r.s).includes('m<sub>Rd,GZG</sub>'), tag + ' Kennwerte');
 }
 console.log(`${count - failed}/${count} Pruefungen bestanden`);
 process.exit(failed ? 1 : 0);

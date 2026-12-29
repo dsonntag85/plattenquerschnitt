@@ -15,11 +15,6 @@
   function ecm(m) { return 10000 * Math.pow(fcm(m), 1 / 3); }
   function eceff(m) { return ecm(m) / (1 + m.Phi); }
   function epsSd(m) { return m.Fsd / m.Es; }
-  function ftd(m) {
-    if (m.Duktilitaet === 'B') return 1.08 * m.Fsd;
-    if (m.Duktilitaet === 'C') return 1.15 * m.Fsd;
-    return m.Fsd;
-  }
   function epsUd(m) {
     if (m.Duktilitaet === 'A') return 0.025;
     if (m.Duktilitaet === 'C') return 0.065;
@@ -63,9 +58,8 @@
   function sigmaStahl(epsS, m) {
     var esd = epsSd(m);
     if (Math.abs(epsS) <= esd) return m.Es * epsS;
-    if (epsS < -esd) return -m.Fsd;
-    if (epsS >= epsUd(m)) return ftd(m);
-    return m.Fsd + (ftd(m) - m.Fsd) * (epsS - esd) / (epsUd(m) - esd);
+    // Keine Verfestigung (auch in der M-χ-Beziehung): Plateau bei ±f_sd nach der Fliessgrenze.
+    return epsS < 0 ? -m.Fsd : m.Fsd;
   }
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }

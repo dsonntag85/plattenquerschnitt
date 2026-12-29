@@ -3,9 +3,9 @@
  * Wird von assets/app.js verwendet; Tests: tests/render.test.js.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.Render = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./calc.js'));
+  else root.Render = factory(root.Calc);
+})(typeof self !== 'undefined' ? self : this, function (Calc) {
   'use strict';
 
   function fmt(v, d) {
@@ -22,6 +22,12 @@
     return BETON_OPTIONEN.map(b => `<option${b === auswahl ? ' selected' : ''}>${b}</option>`).join('');
   }
 
+  function durchmesserOptions(auswahl) {
+    const liste = Calc.STABDUESCHMESSER.slice();
+    if (!liste.includes(auswahl)) liste.unshift(auswahl);
+    return liste.map(d => `<option value="${d}"${d === auswahl ? ' selected' : ''}>${d}</option>`).join('');
+  }
+
   // --- Editor: Positionszeilen ---
   function editorRows(ergebnisse) {
     return ergebnisse.map((r, i) => {
@@ -30,13 +36,13 @@
       const level = ratio < 100 ? 'badge-ok' : (ratio <= 110 ? 'badge-warn' : 'badge-err');
       return `<tr>
         <td class="left"><input type="text" value="${esc(p.name)}" style="width:140px;" oninput="appUpdate(${i},'name',this.value)" /></td>
-        <td><select oninput="appUpdate(${i},'beton',this.value)">${betonOptions(p.beton)}</select></td>
-        <td><input type="number" value="${p.ds}" oninput="appUpdate(${i},'ds',this.value)" /></td>
-        <td><input type="number" value="${p.s}" oninput="appUpdate(${i},'s',this.value)" /></td>
         <td><input type="number" value="${p.h}" oninput="appUpdate(${i},'h',this.value)" /></td>
-        <td class="cell-vorh" data-hover="a_s,vorh = (π·Φ²/4)·(1000/s) = ${num(mb.asVorh, 2)} cm²/m">${fmt(mb.asVorh, 2)}</td>
-        <td class="cell-erf"><span class="erf-value erf-open" onclick="appHerleitung(${i})" data-hover="a_s,erf = max(a_s,Riss ; a_s,Fliess) = ${num(mb.asErf, 2)} cm²/m">${fmt(mb.asErf, 2)}</span></td>
-        <td class="center cell-badge" data-hover="Ausnutzung = a_s,erf / a_s,vorh = ${num(mb.asErf, 2)} / ${num(mb.asVorh, 2)} = ${ratio} %"><span class="badge ${level}">${ratio} %</span></td>
+        <td><select oninput="appUpdate(${i},'beton',this.value)">${betonOptions(p.beton)}</select></td>
+        <td><select oninput="appUpdate(${i},'ds',this.value)">${durchmesserOptions(p.ds)}</select></td>
+        <td><input type="number" value="${p.s}" oninput="appUpdate(${i},'s',this.value)" /></td>
+        <td class="cell-vorh" data-hover="a<sub>s,vorh</sub> = (π·Φ²/4)·(1000/s) = ${num(mb.asVorh, 2)} cm²/m">${fmt(mb.asVorh, 2)}</td>
+        <td class="cell-erf"><span class="erf-value erf-open" onclick="appHerleitung(${i})" data-hover="a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = ${num(mb.asErf, 2)} cm²/m">${fmt(mb.asErf, 2)}</span></td>
+        <td class="center cell-badge" data-hover="Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub> = ${num(mb.asErf, 2)} / ${num(mb.asVorh, 2)} = ${ratio} %"><span class="badge ${level}">${ratio} %</span></td>
         <td class="center"><input type="checkbox" ${p.ksAktiv ? 'checked' : ''} onchange="appToggleKs(${i},this)" /> <input type="number" class="zug-faktor" value="${p.ks}" step="0.05" ${p.ksAktiv ? '' : 'disabled'} oninput="appUpdate(${i},'ks',this.value)" style="width:70px;" /></td>
         <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="appDeleteRow(${i})">✕</button></td>
       </tr>`;
@@ -49,10 +55,10 @@
       const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl;
       return `<div class="herleitung-block" id="herleitung-${i}">
         <h4>${esc(p.name)} – Eingabewerte</h4>
-        <div class="formel-line">h = ${p.h} mm · Beton ${p.beton} (f<sub>ctm</sub> = ${num(bw.fctm, 1)} MPa, f<sub>cd</sub> = ${num(bw.fcd, 1)} MPa) · Stahl ${r.global.stahl} (f<sub>yk</sub> = ${st.fyk} MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = ${num(r.global.wNom, 2)} mm · Φ = ${p.ds} mm · Reduktionsfaktor k_s = ${num(mb.ks, 2)}</div>
+        <div class="formel-line">h = ${p.h} mm · Beton ${p.beton} (f<sub>ctm</sub> = ${num(bw.fctm, 1)} MPa, f<sub>cd</sub> = ${num(bw.fcd, 1)} MPa) · Stahl ${r.global.stahl} (f<sub>yk</sub> = ${st.fyk} MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = ${num(r.global.wNom, 2)} mm · Φ = ${p.ds} mm · Reduktionsfaktor k<sub>s</sub> = ${num(mb.ks, 2)}</div>
       </div>
       <div class="herleitung-block"><h4>Werkstoff- und Geometriewerte</h4>
-        <div class="formel-line">f<sub>ct,eff</sub> = f<sub>ctm</sub> · k_s = ${num(bw.fctm, 1)} · ${num(mb.ks, 2)} = <span class="result">${num(mb.fctEff, 2)} MPa</span></div>
+        <div class="formel-line">f<sub>ct,eff</sub> = f<sub>ctm</sub> · k<sub>s</sub> = ${num(bw.fctm, 1)} · ${num(mb.ks, 2)} = <span class="result">${num(mb.fctEff, 2)} MPa</span></div>
         <div class="formel-line">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9 · E<sub>s</sub> · f<sub>ctm</sub> · w<sub>nom</sub> / Φ)) = min(${st.fyk} ; √(9 · 205'000 · ${num(bw.fctm, 1)} · ${num(r.global.wNom, 2)} / ${p.ds})) = <span class="result">${num(mb.sigmaSAds, 1)} MPa</span></div>
         <div class="formel-line">k<sub>t,Rand</sub> = ${num(mb.ktRand, 3)} · h<sub>eff,Seite</sub> = ${num(mb.heff, 0)} mm</div>
       </div>
@@ -71,8 +77,8 @@
     return ergebnisse.map(r => {
       const p = r.position, g = r.gzt;
       return `<tr><td class="left">${esc(p.name)}</td><td>${p.h}</td><td class="center">${p.beton}</td><td class="center">${p.ds} / ${p.s}</td>
-        <td class="highlight"><span data-hover="Herleitung m_Rd,x: d_x = ${num(g.dx, 0)} mm, z_x = ${num(g.zx, 1)} mm, m_Rd,x = a_s,vorh·100·f_yd·z_x/10⁶ = ${num(g.mRdX, 1)} kNm/m">${num(g.mRdX, 1)}</span></td>
-        <td class="highlight"><span data-hover="Herleitung m_Rd,y: d_y = ${num(g.dy, 0)} mm, z_y = ${num(g.zy, 1)} mm, m_Rd,y = ${num(g.mRdY, 1)} kNm/m">${num(g.mRdY, 1)}</span></td></tr>`;
+        <td class="highlight"><span data-hover="Herleitung m<sub>Rd,x</sub>: d<sub>x</sub> = ${num(g.dx, 0)} mm, z<sub>x</sub> = ${num(g.zx, 1)} mm, m<sub>Rd,x</sub> = a<sub>s,vorh</sub>·100·f<sub>yd</sub>·z<sub>x</sub>/10⁶ = ${num(g.mRdX, 1)} kNm/m">${num(g.mRdX, 1)}</span></td>
+        <td class="highlight"><span data-hover="Herleitung m<sub>Rd,y</sub>: d<sub>y</sub> = ${num(g.dy, 0)} mm, z<sub>y</sub> = ${num(g.zy, 1)} mm, m<sub>Rd,y</sub> = ${num(g.mRdY, 1)} kNm/m">${num(g.mRdY, 1)}</span></td></tr>`;
     }).join('');
   }
 
@@ -80,10 +86,10 @@
   function gzgRows(ergebnisse) {
     return ergebnisse.map(r => {
       const p = r.position, g = r.gzg;
-      const zelle = (richtung, res) => `<td class="highlight"><span data-hover="m_Rd,GZG,${richtung} aus der M-χ-Kurve: ε_s = χ·(d−x) = ${num(res.EpsS, 6)}; χ = ${num(res.ChiProMeter, 4)} 1/m, Nulllinie x = ${num(res.X, 1)} mm, z = M/T = ${num(res.Z, 1)} mm; m_Rd,GZG,${richtung} = ${num(res.M, 1)} kNm/m">${num(res.M, 1)}</span></td>`;
+      const zelle = (richtung, res) => `<td class="highlight"><span data-hover="m<sub>Rd,GZG,${richtung}</sub> aus der M-χ-Kurve: ε<sub>s</sub> = χ·(d−x) = ${num(res.EpsS, 6)}; χ = ${num(res.ChiProMeter, 4)} 1/m, Nulllinie x = ${num(res.X, 1)} mm, z = M/T = ${num(res.Z, 1)} mm; m<sub>Rd,GZG,${richtung}</sub> = ${num(res.M, 1)} kNm/m">${num(res.M, 1)}</span></td>`;
       return `<tr><td class="left">${esc(p.name)}</td><td>${p.h}</td><td class="center">${p.beton}</td><td class="center">${p.ds} / ${p.s}</td>
         <td>${num(r.global.wNom, 2)}</td>
-        <td><span data-hover="σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) = ${num(g.sigmaSAds, 1)} MPa">${num(g.sigmaSAds, 1)}</span></td>
+        <td><span data-hover="σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9·E<sub>s</sub>·f<sub>ctm</sub>·w<sub>nom</sub>/Φ)) = ${num(g.sigmaSAds, 1)} MPa">${num(g.sigmaSAds, 1)}</span></td>
         ${zelle('x', g.x)}${zelle('y', g.y)}</tr>`;
     }).join('');
   }
@@ -93,12 +99,12 @@
     return ergebnisse.map((r, i) => {
       const p = r.position, q = r.querkraft;
       return `<tr><td class="left">${esc(p.name)} - ${p.h}</td><td class="center">${p.beton}</td>
-        <td><input type="number" value="${p.phiW}" oninput="appUpdate(${i},'phiW',this.value)" /></td>
+        <td><select oninput="appUpdate(${i},'phiW',this.value)">${durchmesserOptions(p.phiW)}</select></td>
         <td><input type="number" value="${p.sw}" oninput="appUpdate(${i},'sw',this.value)" /></td>
-        <td><span data-hover="v_Rd,Platte = k_d·τ_cd·d = ${num(q.kd, 3)}·1.0·${num(q.d, 0)} = ${num(q.vRdPlatte, 1)} kN/m">${num(q.vRdPlatte, 1)}</span></td>
-        <td><span data-hover="1/3·v_Rd,c = ${num(q.vRdc, 1)}/3 = ${num(q.thirdVRdc, 1)} kN/m">${num(q.thirdVRdc, 1)}</span></td>
-        <td><span data-hover="v_Rd,s = a_sw·100·z·f_yd·cotα/10⁶ = ${num(q.vRds, 1)} kN/m">${num(q.vRds, 1)}</span></td>
-        <td><span data-hover="v_Rd,c = k_c·f_cd·z·sinα·cosα = ${num(q.vRdc, 1)} kN/m">${num(q.vRdc, 1)}</span></td></tr>`;
+        <td><span data-hover="v<sub>Rd,Platte</sub> = k<sub>d</sub>·τ<sub>cd</sub>·d = ${num(q.kd, 3)}·1.0·${num(q.d, 0)} = ${num(q.vRdPlatte, 1)} kN/m">${num(q.vRdPlatte, 1)}</span></td>
+        <td><span data-hover="1/3·v<sub>Rd,c</sub> = ${num(q.vRdc, 1)}/3 = ${num(q.thirdVRdc, 1)} kN/m">${num(q.thirdVRdc, 1)}</span></td>
+        <td><span data-hover="v<sub>Rd,s</sub> = a<sub>sw</sub>·100·z·f<sub>yd</sub>·cotα/10⁶ = ${num(q.vRds, 1)} kN/m">${num(q.vRds, 1)}</span></td>
+        <td><span data-hover="v<sub>Rd,c</sub> = k<sub>c</sub>·f<sub>cd</sub>·z·sinα·cosα = ${num(q.vRdc, 1)} kN/m">${num(q.vRdc, 1)}</span></td></tr>`;
     }).join('');
   }
 
@@ -158,7 +164,7 @@
     }
     return [
       String.raw`\(\sigma_{s,adm} = ${sigma}\ \text{MPa}\,;\ \text{Stahl im GZG mit } f_{sk} = f_{yk} = ${st.fyk}\ \text{MPa}\ (\gamma_s = 1{,}0)\)`,
-      String.raw`\(\varepsilon_s = \dfrac{\sigma_{s,adm}}{E_s} = \dfrac{${sigma}}{205'000} = ${num(ex.EpsS, 6)}\) (elastisch bis f_sk)`,
+      String.raw`\(\varepsilon_s = \dfrac{\sigma_{s,adm}}{E_s} = \dfrac{${sigma}}{205'000} = ${num(ex.EpsS, 6)}\) (elastisch bis f<sub>sk</sub>)`,
       String.raw`\(\varepsilon(z) = \chi\cdot(z-x)\,;\ \varepsilon_s = \chi\cdot(d-x)\,;\ x\) aus \(N_{int} = 0\)`,
       'Richtung x: ' + String.raw`\(d_x = ${num(r.gzt.dx, 0)}\ \text{mm}\,;\ \chi = ${num(ex.ChiProMeter, 4)}\ \text{1/m}\,;\ x = ${num(ex.X, 1)}\ \text{mm}\,;\ z = M/T = ${num(ex.Z, 1)}\ \text{mm}\)` + '<br>' +
         String.raw`\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z}{10^6} = \dfrac{${sigma}\cdot${as100}\cdot${num(ex.Z, 1)}}{10^6} = ${num(ex.M, 1)}\ \text{kNm/m}\)` + '<br>' + kontroll(ax),
@@ -205,12 +211,12 @@
     }).join('');
     seiten.push(`<article class="a4-page"><div>${header('Statikbericht – Projektübersicht & Mengen', (projektName || 'Projekt') + ' · Nachweise nach SIA 262:2025')}
       <div class="a4-grid"><div class="a4-block"><div class="a4-block-title">1. Globale Parameter</div>
-        <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">${esc(global.stahl)} (500/435 MPa)</span></div>
-        <div class="kv-row"><span class="kv-key">Betondeckung c_v,o / c_v,u</span><span class="kv-val">${global.cvO} / ${global.cvU} mm</span></div>
-        <div class="kv-row"><span class="kv-key">Rissbreite w_nom</span><span class="kv-val">${num(global.wNom, 2)} mm</span></div></div>
-      <div class="a4-block"><div class="a4-block-title">2. GZT-Parameter</div>
+        <div class="kv-row"><span class="kv-key">Betonstahl</span><span class="kv-val">${esc(global.stahl)} (500/435 MPa)</span></div>
+        <div class="kv-row"><span class="kv-key">Betondeckung c<sub>v,o</sub> / c<sub>v,u</sub></span><span class="kv-val">${global.cvO} / ${global.cvU} mm</span></div>
+        <div class="kv-row"><span class="kv-key">Rissbreite w<sub>nom</sub></span><span class="kv-val">${num(global.wNom, 2)} mm</span></div></div>
+      <div class="a4-block"><div class="a4-block-title">2. Querkraft-Parameter (GZT)</div>
         <div class="kv-row"><span class="kv-key">Druckfeldneigung α</span><span class="kv-val">${global.alpha}°</span></div>
-        <div class="kv-row"><span class="kv-key">Grösstkorn D_max</span><span class="kv-val">${global.dMax} mm</span></div>
+        <div class="kv-row"><span class="kv-key">Grösstkorn D<sub>max</sub></span><span class="kv-val">${global.dMax} mm</span></div>
         <div class="kv-row"><span class="kv-key">Norm</span><span class="kv-val">SIA 262:2025</span></div></div></div>
       <div class="a4-block"><div class="a4-block-title">3. Mengentabelle</div><table class="calc" style="font-size:8.5pt;"><thead><tr><th class="left">Position</th><th>h</th><th>Beton</th><th>Bewehrung</th><th>Fläche [m²]</th><th>Beton [m³]</th><th>Gehalt [kg/m³]</th><th>Stahl 1.0 [kg]</th><th>Stahl ×1.3 [kg]</th></tr></thead><tbody>${mengenZeilen}</tbody>
       <tfoot><tr><td class="left" colspan="6">Total</td><td>${fmt(total.kubatur, 2)}</td><td></td><td>${fmt(Math.round(total.tonnage1), 0)}</td><td>${fmt(Math.round(total.tonnage13), 0)}</td></tr></tfoot></table></div>
@@ -226,9 +232,11 @@
         <div class="a4-block"><div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div><div class="a4-formula">${biegungGztFormeln(r)}</div></div>
         </div>${footer()}</article>`);
       seite++;
-      // Seite B: Biegung GZG mit M-χ-Diagrammen
-      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Biegung GZG – M-χ-Beziehung · SIA 262:2025')}
-        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div><div class="a4-formula">${biegungGzgFormeln(r)}</div><div class="a4-mchi" data-mchi="${i}"></div></div>
+      // Seite B: Biegung GZG – M-χ-Diagramme nur für Einzelquerschnitte (Plausibilisierung)
+      const einzel = ergebnisse.length === 1;
+      const mchiDiagramm = einzel ? `<div class="a4-mchi" data-mchi="${i}"></div>` : '';
+      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, einzel ? 'Biegung GZG – M-χ-Beziehung · SIA 262:2025' : 'Biegung GZG · SIA 262:2025')}
+        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG${einzel ? ' – M-χ-Beziehung' : ''}</div><div class="a4-formula">${biegungGzgFormeln(r)}</div>${mchiDiagramm}</div>
         </div>${footer()}</article>`);
       seite++;
       // Seite C: Querkraft

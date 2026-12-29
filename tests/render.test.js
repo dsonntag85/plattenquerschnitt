@@ -16,6 +16,9 @@ includes(editor, 'Decke EG', 'Editor Name');
 includes(editor, 'appUpdate(0,', 'Editor Event');
 includes(editor, '5,24', 'Editor asVorh');
 includes(editor, 'appDeleteRow(1)', 'Editor Löschen');
+includes(editor, "appUpdate(0,'ds'", 'Editor Φ als Select');
+includes(editor, '>14</option>', 'Editor Standardmasse 14');
+ok(editor.indexOf("appUpdate(0,'h'") < editor.indexOf("appUpdate(0,'beton'"), 'Editor: h vor Betongüte');
 
 const her = Render.herleitung(erg);
 includes(her, 'id="herleitung-0"', 'Herleitung P1');
@@ -32,12 +35,13 @@ includes(gzg, '38.5', 'GZG x P1');
 includes(gzg, '36.0', 'GZG y P1');
 includes(gzg, '86.7', 'GZG x P2');
 includes(gzg, '82.6', 'GZG y P2');
-includes(gzg, 'm_Rd,GZG,x', 'GZG Hover x');
+includes(gzg, 'm<sub>Rd,GZG,x</sub>', 'GZG Hover x');
 
 const qk = Render.qkRows(erg);
 includes(qk, '111.1', 'QK P1 vRdPlatte');
 includes(qk, '153.5', 'QK P2 vRdPlatte');
 includes(qk, "appUpdate(0,'phiW'", 'QK Input phiW');
+includes(qk, '<select oninput="appUpdate(0,\'phiW\',this.value)">', 'QK φ_w als Select');
 
 const mengen = Render.mengenRows(erg);
 includes(mengen, '10,00', 'Mengen Kubatur P1');
@@ -48,10 +52,9 @@ const bericht = Render.bericht('Test', erg, proj.total, proj.global);
 ok((bericht.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
 includes(bericht, 'Seite 1 von 7', 'Bericht Footer 1');
 includes(bericht, 'Seite 7 von 7', 'Bericht Footer 5');
-includes(bericht, 'data-mchi="0"', 'Bericht Diagramm P1');
-includes(bericht, 'data-mchi="1"', 'Bericht Diagramm P2');
+ok(!bericht.includes('data-mchi'), 'Bericht ohne M-χ-Diagramme bei mehreren Positionen');
 includes(bericht, '\\(', 'Bericht MathJax');
-includes(bericht, 'M-χ-Beziehung', 'Bericht GZG Titel');
+includes(bericht, 'Biegung GZG', 'Bericht GZG Titel');
 includes(bericht, 'a_{s,Riss}', 'Bericht detaillierte Herleitung');
 includes(bericht, 'M_{cr}', 'Bericht Kontrollwerte M_cr');
 includes(bericht, 'Test', 'Bericht Projektname');
@@ -60,6 +63,8 @@ const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});
 const berichtEinzel = Render.bericht('', einzel.ergebnisse, einzel.total, einzel.global);
 ok((berichtEinzel.match(/<article/g) || []).length === 4, 'Einzelbericht 4 Seiten');
 includes(berichtEinzel, 'Seite 1 von 4', 'Einzelbericht Footer');
+includes(berichtEinzel, 'data-mchi="0"', 'Einzelbericht mit M-χ-Diagramm');
+includes(berichtEinzel, 'M-χ-Beziehung', 'Einzelbericht GZG Titel');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);

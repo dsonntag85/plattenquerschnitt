@@ -34,7 +34,6 @@
   .screen { display: none; max-width: 1680px; margin: 0 auto; padding: 18px 20px 40px; }
   .screen.active { display: block; }
 
-  .proto-banner { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fde047; border-radius: var(--radius); padding: 8px 14px; font-size: 12.5px; font-weight: 600; margin-bottom: 16px; }
   .steps { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
   .steps b { color: var(--primary); }
 
@@ -126,7 +125,7 @@
   @media print {
     @page { size: A4 portrait; margin: 8mm; }
     body { background: #fff; }
-    .topbar, .no-print, .proto-banner { display: none !important; }
+    .topbar, .no-print { display: none !important; }
     .screen { display: none !important; padding: 0; max-width: none; }
     .screen.active { display: block !important; }
     .report-pages { display: block; }
@@ -148,34 +147,28 @@
 <div class="topbar no-print">
   <div class="brand">
     <img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" />
-    <div class="title">plattenquerschnitt <small>UX/UI-Prototyp · nicht funktional · Beispielwerte</small></div>
+    <div class="title">plattenquerschnitt <small>Bemessung nach SIA 262:2025</small></div>
   </div>
   <button class="btn btn-sm" id="btnHome" type="button">⌂ Startseite</button>
 </div>
 
 <!-- ============ LANDING ============ -->
 <section class="screen active" id="screen-landing">
-  <div class="proto-banner">Berechnung nach SIA 262:2025 mit Live-Ergebnissen, M-χ-Diagrammen und Statikbericht als PDF – JSON lokal beim Benutzer.</div>
   <div class="landing-hero">
     <img src="assets/zpf_logo.svg" class="hero-logo" alt="ZPF Ingenieure Basel" />
     <h1>Plattenbemessung nach SIA 262:2025</h1>
     <p>Wie möchtest du fortfahren?</p>
   </div>
   <div class="cards">
-    <div class="card" onclick="goEditor('einzel')">
+    <div class="card" onclick="goEditor('neu')">
       <span class="num">1</span>
       <h2>Neue Berechnung</h2>
-      <p>Unabhängige Einzelberechnung für einen einzelnen Querschnitt. Ergebnis und Bericht für genau eine Position.</p>
-    </div>
-    <div class="card" onclick="goEditor('projekt')">
-      <span class="num">2</span>
-      <h2>Neues Projekt</h2>
-      <p>Mehrere Positionen/Querschnitte mit gemeinsamen Parametern, inkl. Mengenermittlung (Beton &amp; Stahl) und Projektbericht.</p>
+      <p>Katalog mit beliebig vielen Positionen/Querschnitten anlegen – eine einzelne Berechnung ist ein Katalog mit einer Position.</p>
     </div>
     <div class="card" onclick="goEditor('load')">
-      <span class="num">3</span>
+      <span class="num">2</span>
       <h2>Datei öffnen</h2>
-      <p>Bestehende JSON-Datei laden – entweder eine Einzelberechnung oder ein komplettes Projekt weiterbearbeiten.</p>
+      <p>Bestehende JSON-Datei laden – Projektkatalog weiterbearbeiten.</p>
     </div>
   </div>
 </section>
@@ -183,7 +176,6 @@
 <!-- ============ SCHRITT 1: EDITOR ============ -->
 <section class="screen" id="screen-editor">
   <div class="steps">Schritt <b>1 von 3</b> · Positionen &amp; Bewehrung</div>
-  <div class="proto-banner">Alle Resultate, Herleitungen, der Statikbericht und die M-χ-Diagramme werden live aus den Eingaben nachgerechnet. JSON lokal speichern und laden.</div>
   <div class="panel">
     <div class="panel-header">
       <div>
@@ -199,10 +191,10 @@
       <span class="collapse-toggle" onclick="toggleParams()">⚙ Globale Parameter <span id="paramChevron">▼</span></span>
       <div class="collapsible open" id="globalParams" style="margin-top:12px;">
         <div class="param-grid">
-          <div class="param-group"><label>Betondeckung oben c_v,o [mm]</label><input type="number" id="globCvO" value="30" /></div>
-          <div class="param-group"><label>Betondeckung unten c_v,u [mm]</label><input type="number" id="globCvU" value="30" /></div>
+          <div class="param-group"><label>Betondeckung oben c<sub>v,o</sub> [mm]</label><input type="number" id="globCvO" value="30" /></div>
+          <div class="param-group"><label>Betondeckung unten c<sub>v,u</sub> [mm]</label><input type="number" id="globCvU" value="30" /></div>
           <div class="param-group"><label>Anforderung Rissbreite</label><select id="globWNom"><option value="0.7">Normale Anforderungen (0.70 mm)</option><option value="0.5" selected>Erhöhte Anforderungen (0.50 mm)</option><option value="0.2">Hohe Anforderungen (0.20 mm)</option></select></div>
-          <div class="param-group"><label>Bewehrungsstahl</label><select id="globStahl"><option>B500A</option><option selected>B500B</option><option>B500C</option></select></div>
+          <div class="param-group"><label>Betonstahl</label><span>B500B</span></div>
         </div>
       </div>
     </div>
@@ -212,7 +204,7 @@
     <div class="panel-header">
       <div>
         <h2>Positionen / Querschnitte</h2>
-        <div class="meta">a_s,erf = erforderliche Mindestbewehrung · a_s,vorh = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a_s,erf öffnet die vollständige Herleitung</div>
+        <div class="meta">a<sub>s,erf</sub> = erforderliche Mindestbewehrung · a<sub>s,vorh</sub> = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a<sub>s,erf</sub> öffnet die vollständige Herleitung</div>
       </div>
       <button class="btn btn-primary btn-sm" id="btnAddRow" type="button">+ Position hinzufügen</button>
     </div>
@@ -220,9 +212,9 @@
       <table class="calc">
         <thead>
           <tr>
-            <th class="left">Pos. / Bauteil</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th><th>h [mm]</th>
-            <th>a_s,vorh<br>[cm²/m]</th><th>a_s,erf<br>[cm²/m]</th><th class="center">Ausnutzung</th>
-            <th class="center">Zugfestigkeit reduzieren (k_s)</th><th class="center">Aktion</th>
+            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th>
+            <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Ausnutzung</th>
+            <th class="center">Zugfestigkeit reduzieren (k<sub>s</sub>)</th><th class="center">Aktion</th>
           </tr>
         </thead>
         <tbody id="positionRows"></tbody>
@@ -240,7 +232,7 @@
     <div class="panel-header"><h2>So funktioniert das Tool</h2></div>
     <div class="panel-body info-text">
       <ol>
-        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a_s,erf bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a_s,vorh interaktiv ein und vergleichst beide Werte sofort.</li>
+        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a<sub>s,erf</sub> bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a<sub>s,vorh</sub> interaktiv ein und vergleichst beide Werte sofort.</li>
         <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn. Alle Resultate werden Schritt für Schritt mit vollständigen Formeln dargestellt.</li>
         <li><strong>Zusammenfassung:</strong> Mengenermittlung von Beton und Stahl aus der Fläche und dem Bewehrungsgehalt, mit Projekt-Totals.</li>
         <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Schritt-für-Schritt-Herleitungen, Formeln und SIA-262-Referenzen.</li>
@@ -261,46 +253,29 @@
 <!-- ============ SCHRITT 2: ERGEBNISSE SCHRITT FÜR SCHRITT ============ -->
 <section class="screen" id="screen-gzt">
   <div class="steps">Schritt <b>2 von 3</b> · Querschnittswiderstände</div>
-  <div class="proto-banner">PROTOTYP: Ergebnisse Schritt für Schritt mit vollständigen Formeln (Zeichen = Zahlenwerte = Resultat), mathematisch mit MathJax dargestellt.</div>
-
-  <div class="panel">
-    <div class="panel-header"><div><h2>Globale Parameter (GZT)</h2><div class="meta">Gelten für alle Positionen</div></div></div>
-    <div class="panel-body">
-      <div class="param-grid">
-        <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" id="globAlpha" value="45" /></div>
-        <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" id="globDMax" value="32" /></div>
-      </div>
-    </div>
-  </div>
 
   <div class="panel">
     <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Biegewiderstand der zwei Lagen pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m_Rd,x [kNm/m]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
-        <tbody id="gztRows">
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td class="highlight"><span data-hover="Herleitung m_Rd,x: d_x = 165 mm, z_x = 158.1 mm, m_Rd,x = a_s,vorh·100·f_yd·z_x/10⁶ = 523.6·435·158.1/10⁶ = 36.0 kNm/m">36.0</span></td><td class="highlight"><span data-hover="Herleitung m_Rd,y: d_y = 155 mm, z_y = 148.1 mm, m_Rd,y = 523.6·435·148.1/10⁶ = 33.7 kNm/m">33.7</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td class="highlight"><span data-hover="Herleitung m_Rd,x: d_x = 264 mm, z_x = 255.8 mm, m_Rd,x = 754.0·435·255.8/10⁶ = 83.9 kNm/m">83.9</span></td><td class="highlight"><span data-hover="Herleitung m_Rd,y: d_y = 252 mm, z_y = 243.8 mm, m_Rd,y = 754.0·435·243.8/10⁶ = 80.0 kNm/m">80.0</span></td></tr>
-        </tbody>
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m<sub>Rd,x</sub> [kNm/m]</th><th>m<sub>Rd,y</sub> [kNm/m]</th></tr></thead>
+        <tbody id="gztRows"></tbody>
       </table>
     </div>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · m_Rd,GZG aus der M-χ-Beziehung (Stahl bis σ_s,adm, f_sk = f_yk) · Hover zeigt die Herleitung</div></div></div>
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ<sub>s,adm</sub> aus w<sub>nom</sub> und Φ · m<sub>Rd,GZG</sub> aus der M-χ-Beziehung (Stahl bis σ<sub>s,adm</sub>, f<sub>sk</sub> = f<sub>yk</sub>) · Hover zeigt die Herleitung</div></div></div>
     <div class="table-wrap">
       <table class="calc">
         <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
-        <tbody id="gzgRows">
-          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) = min(500 ; √(9·205'000·2.6·0.5/10)) = 489.7 MPa">489.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x aus der M-χ-Kurve: σ_s,adm = 489.7 MPa → ε_s = 489.7/205'000 = 0.002389; χ·(d_x−x) = ε_s mit d_x = 165 mm und Nulllinie x = 43.0 mm → χ = 0.0196 1/m; z = M/T = 150.1 mm; m_Rd,GZG,x = 489.7·523.6·150.1/10⁶ = 38.5 kNm/m (M_y = 39.5, M_Rd = 41.0 kNm/m)">38.5</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y aus der M-χ-Kurve: d_y = 155 mm, Nulllinie x = 41.6 mm → χ = 0.0211 1/m; z = M/T = 140.5 mm; m_Rd,GZG,y = 489.7·523.6·140.5/10⁶ = 36.0 kNm/m (M_y = 36.8, M_Rd = 38.4 kNm/m)">36.0</span></td></tr>
-          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(500 ; √(9·205'000·2.9·0.5/12)) = 472.2 MPa">472.2</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x aus der M-χ-Kurve: σ_s,adm = 472.2 MPa → ε_s = 0.002303; d_x = 264 mm, Nulllinie x = 59.6 mm → χ = 0.0113 1/m; z = M/T = 243.5 mm; m_Rd,GZG,x = 472.2·754.0·243.5/10⁶ = 86.7 kNm/m (M_y = 92.0, M_Rd = 95.7 kNm/m)">86.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y aus der M-χ-Kurve: d_y = 252 mm, Nulllinie x = 58.2 mm → χ = 0.0119 1/m; z = M/T = 232.0 mm; m_Rd,GZG,y = 472.2·754.0·232.0/10⁶ = 82.6 kNm/m (M_y = 87.4, M_Rd = 91.2 kNm/m)">82.6</span></td></tr>
-        </tbody>
+        <tbody id="gzgRows"></tbody>
       </table>
     </div>
   </div>
 
-  <div class="panel">
-    <div class="panel-header"><div><h2>M-χ-Beziehung</h2><div class="meta">Momenten-Krümmungs-Kurve aus dem M-χ-Modul (JS-Port der C#-Engine) · violetter Punkt = GZG-Arbeitspunkt bei σ_s,adm</div></div></div>
+  <div class="panel" id="mchiPanel">
+    <div class="panel-header"><div><h2>M-χ-Beziehung</h2><div class="meta">Momenten-Krümmungs-Kurve aus dem M-χ-Modul (JS-Port der C#-Engine) · violetter Punkt = GZG-Arbeitspunkt bei σ<sub>s,adm</sub></div></div></div>
     <div class="panel-body">
       <div class="mchi-controls">
         <label for="mchiPos">Position</label>
@@ -314,14 +289,17 @@
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Lokale Parameter φ_w und s_w pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
+    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Globale Parameter α und D<sub>max</sub> sowie lokale Parameter φ<sub>w</sub> und s<sub>w</sub> pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
+    <div class="panel-body">
+      <div class="param-grid">
+        <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" id="globAlpha" value="45" /></div>
+        <div class="param-group"><label>Grösstkorn D<sub>max</sub> [mm]</label><input type="number" id="globDMax" value="32" /></div>
+      </div>
+    </div>
     <div class="table-wrap">
       <table class="calc">
-        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ_w [mm]</th><th>s_w [mm]</th><th>v_Rd,Platte [kN/m]</th><th>1/3 v_Rd,c [kN/m]</th><th>v_Rd,s [kN/m]</th><th>v_Rd,c [kN/m]</th></tr></thead>
-        <tbody id="qkRows">
-          <tr><td class="left">P1 - 200</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span data-hover="v_Rd,Platte = k_d·τ_cd·d = 0.717·1.0·155 = 111.1 kN/m (k_d = 0.717, d = 155 mm)">111.1</span></td><td><span data-hover="1/3·v_Rd,c = 806.7/3 = 268.9 kN/m">268.9</span></td><td><span data-hover="v_Rd,s = a_sw·100·z·f_yd·cotα/10⁶ = 1963.5·139.5·435/10⁶ = 119.1 kN/m">119.1</span></td><td><span data-hover="v_Rd,c = k_c·f_cd·z·sinα·cosα = 0.701·16.5·139.5·0.5 = 806.7 kN/m">806.7</span></td></tr>
-          <tr><td class="left">P2 - 300</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span data-hover="v_Rd,Platte = 0.609·1.0·252 = 153.5 kN/m (k_d = 0.609, d = 252 mm)">153.5</span></td><td><span data-hover="1/3·v_Rd,c = 1'311.5/3 = 437.2 kN/m">437.2</span></td><td><span data-hover="v_Rd,s = 1963.5·226.8·435/10⁶ = 193.7 kN/m">193.7</span></td><td><span data-hover="v_Rd,c = 0.701·16.5·226.8·0.5 = 1'311.5 kN/m">1'311.5</span></td></tr>
-        </tbody>
+        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ<sub>w</sub> [mm]</th><th>s<sub>w</sub> [mm]</th><th>v<sub>Rd,Platte</sub> [kN/m]</th><th>1/3 v<sub>Rd,c</sub> [kN/m]</th><th>v<sub>Rd,s</sub> [kN/m]</th><th>v<sub>Rd,c</sub> [kN/m]</th></tr></thead>
+        <tbody id="qkRows"></tbody>
       </table>
     </div>
   </div>
@@ -336,7 +314,6 @@
 <!-- ============ SCHRITT 3: MASSEN & MENGEN ============ -->
 <section class="screen" id="screen-ergebnisse">
   <div class="steps">Schritt <b>3 von 3</b> · Massen &amp; Mengen</div>
-  <div class="proto-banner">PROTOTYP: Beispielwerte. Das Ausmass (Fläche) wird hier eingegeben – Betonkubatur und Tonnagen werden live nachgerechnet (Demo).</div>
   <div class="panel">
     <div class="panel-header">
       <div><h2>Massen &amp; Mengen</h2><div class="meta">Ausmass eingegeben · Betonkubatur = Fläche × Dicke · Tonnage = Bewehrungsgehalt × Kubatur</div></div>
@@ -370,7 +347,6 @@
 
 <!-- ============ BERICHT ============ -->
 <section class="screen" id="screen-bericht">
-  <div class="proto-banner no-print">PROTOTYP: Beispielwerte. Bericht mit Schritt-für-Schritt-Herleitungen und vollständigen Formeln.</div>
   <div class="actions no-print" style="margin-bottom:16px;">
     <button class="btn" type="button" onclick="showScreen('ergebnisse')">← Zurück</button>
     <span class="spacer"></span>

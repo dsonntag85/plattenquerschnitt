@@ -18,6 +18,9 @@ public static class MChiSvg
 
     private static string Escape(string s) => s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
+    /// <summary>SVG-Tiefstellung: Basis + tspan mit relativer Basislinienverschiebung.</summary>
+    private static string Sub(string basis, string tief) => basis + "<tspan dy=\"3\" font-size=\"9\">" + tief + "</tspan>";
+
     /// <summary>
     /// Erzeugt ein SVG-Diagramm der M-χ-Kurve (χ [1/m] über M) mit markierten Kennpunkten:
     /// Rissmoment M_cr, Fliesspunkt M_y (falls vorhanden) und Bruchpunkt M_Rd.
@@ -94,7 +97,7 @@ public static class MChiSvg
         {
             double ly = legendY + 18;
             sb.AppendLine($"<line x1=\"{F(legendX)}\" y1=\"{F(ly)}\" x2=\"{F(legendX + 24)}\" y2=\"{F(ly)}\" stroke=\"#999\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>");
-            sb.AppendLine($"<text x=\"{F(legendX + 30)}\" y=\"{F(ly + 4)}\" font-size=\"12\">χ_II (nackt)</text>");
+            sb.AppendLine($"<text x=\"{F(legendX + 30)}\" y=\"{F(ly + 4)}\" font-size=\"12\">χ<tspan dy=\"3\" font-size=\"9\">II</tspan><tspan dy=\"-3\"> (nackt)</tspan></text>");
         }
 
         void Marker(double chi, double m, string label, string farbe)
@@ -103,10 +106,10 @@ public static class MChiSvg
             sb.AppendLine($"<text x=\"{F(X(chi) + 8)}\" y=\"{F(Y(m) - 10)}\" font-size=\"12\" fill=\"{farbe}\">{label}</text>");
         }
 
-        Marker(ergebnis.ChiCr, ergebnis.Mcr, "M_cr", "#2ca02c");
+        Marker(ergebnis.ChiCr, ergebnis.Mcr, Sub("M", "cr"), "#2ca02c");
         if (ergebnis.Fliesspunkt is not null && !double.IsNaN(ergebnis.My))
-            Marker(ergebnis.ChiY, ergebnis.My, "M_y", "#ff7f0e");
-        Marker(ergebnis.ChiU, ergebnis.MRd, "M_Rd", "#d62728");
+            Marker(ergebnis.ChiY, ergebnis.My, Sub("M", "y"), "#ff7f0e");
+        Marker(ergebnis.ChiU, ergebnis.MRd, Sub("M", "Rd"), "#d62728");
 
         sb.AppendLine("</svg>");
         return sb.ToString();

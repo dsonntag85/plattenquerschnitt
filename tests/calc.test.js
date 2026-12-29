@@ -110,10 +110,10 @@ ok(check.errors.some(e => e.includes('Teilung')), 'Validierung: Fehlermeldung Te
 const posKs = JSON.parse(JSON.stringify(pos));
 posKs[1].ks = 1.5;
 check = Calc.validiereProjekt('Test', posKs, g);
-ok(check.ok === false && check.errors.some(e => e.includes('k_s')), 'Validierung: k_s > 1 ungültig');
+ok(check.ok === false && check.errors.some(e => e.includes('kₛ')), 'Validierung: kₛ > 1 ungültig');
 
 check = Calc.validiereProjekt('Test', pos, Object.assign({}, g, { wNom: 0 }));
-ok(check.ok === false && check.errors.some(e => e.includes('w_nom')), 'Validierung: w_nom = 0 ungültig');
+ok(check.ok === false && check.errors.some(e => e.includes('wₙₒₘ')), 'Validierung: wₙₒₘ = 0 ungültig');
 
 check = Calc.validiereProjekt('Test', pos, Object.assign({}, g, { alpha: 120 }));
 ok(check.ok === false && check.errors.some(e => e.includes('α')), 'Validierung: alpha > 90 ungültig');
@@ -128,6 +128,16 @@ ok(!/[\\/:*?"<>|]/.test(Calc.dateinameFuerProjekt('a/b:c')), 'Dateiname bereinig
 let threw2 = false, msg2 = '';
 try { Calc.projektAusJson(Calc.projektToJson('X', posUngueltig, g)); } catch (e) { threw2 = true; msg2 = e.message; }
 ok(threw2 && msg2.includes('Teilung'), 'JSON-Laden: ungültige Werte mit Meldung abgelehnt');
+
+// --- Schweizer Standard-Stabdurchmesser ---
+const posDs = JSON.parse(JSON.stringify(pos));
+posDs[0].ds = 15;
+check = Calc.validiereProjekt('Test', posDs, g);
+ok(check.ok === false && check.errors.some(e => e.includes('Standardmasse')), 'Validierung: Nicht-Standard-Φ ungültig');
+posDs[0].ds = 14;
+check = Calc.validiereProjekt('Test', posDs, g);
+ok(check.ok === true, 'Validierung: Φ = 14 (Standard) gültig');
+ok(Calc.STABDUESCHMESSER.join(',') === '8,10,12,14,16,18,20,22,26,30', 'Standardmasse Liste');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);
