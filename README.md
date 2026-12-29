@@ -29,3 +29,10 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
 - Tests: `node tests/calc.test.js` (75 Prüfungen), `node tests/render.test.js` (31), `node tests/prototype.test.js` (28 Integration mit DOM-Stub).
+
+## Rechen-Engine: Entscheidung
+
+- **Führende Browser-Implementierung: JavaScript** (`assets/m-chi.js`). Begründung: statisches Hosting (GitHub Pages), offline-fähig und gegen die C#-Engine validiert (944/944 Referenzprüfungen).
+- **C#-Engine** (`src/Sia262.Engine`) bleibt als referenzierte, getestete Implementation (142 Tests, CI) und kann später als WebAssembly (Blazor) angebunden werden, falls ein optimierter Backend-Lauf gewünscht ist. Der NuGet-Restore für Blazor/WASM war in der Entwicklungs-Sandbox nicht möglich.
+- **Offline:** MathJax ist lokal gebündelt (`assets/mathjax/tex-mml-svg.js`, SVG-Output ohne externe Font-Dateien).
+- **CI:** `.github/workflows/js.yml` führt die JS-Tests bei Push und Pull Request aus.

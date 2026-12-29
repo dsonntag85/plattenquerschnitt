@@ -1,0 +1,18 @@
+name: JS-Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: M-chi-Modul gegen C#-Referenz testen
+        run: node tests/m-chi.test.js
+      - name: Prototyp-Integration testen
+        run: node tests/prototype.test.js

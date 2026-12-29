@@ -134,14 +134,14 @@
     .a4-page:last-child { page-break-after: auto; }
   }
 </style>
-  <!-- MathJax fuer schoene Formeldarstellung (Prototype via CDN; Produktion lokal buendeln fuer Offline) -->
+  <!-- MathJax lokal buendelt (SVG-Output, offline-faehig, keine externen Font-Dateien noetig) -->
   <script>
     window.MathJax = {
       tex: { inlineMath: [['\\(', '\\)']] },
       svg: { fontCache: 'global' }
     };
   </script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script id="MathJax-script" async src="assets/mathjax/tex-mml-svg.js"></script>
 </head>
 <body>
 
