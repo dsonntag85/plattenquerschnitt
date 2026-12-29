@@ -81,6 +81,7 @@
   table.calc tr.clickable:hover td { background: var(--primary-soft); }
   table.calc input, table.calc select { width: 90px; }
   table.calc tfoot td { font-weight: 700; background: var(--surface-alt); }
+  table.calc th.group-ausmass { background: #dbeafe; color: #1e3a8a; }
   td.cell-vorh, td.cell-vol, td.cell-st1, td.cell-st13 { font-weight: 600; }
 
   .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
@@ -407,8 +408,11 @@
       <table class="calc">
         <thead>
           <tr>
+            <th colspan="6"></th><th colspan="4" class="group-ausmass">Ausmass</th>
+          </tr>
+          <tr>
             <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Betongüte</th><th>Bewehrung</th>
-            <th>Bewehrungsgehalt 1.0-fach<br>[kg/m³]</th><th>Bewehrungsgehalt 1.3-fach<br>[kg/m³]</th><th>Ausmass: Fläche [m²]</th>
+            <th>Bewehrungsgehalt 1.0-fach<br>[kg/m³]</th><th>Bewehrungsgehalt 1.3-fach<br>[kg/m³]</th><th>Fläche [m²]</th>
             <th>Betonkubatur<br>[m³]</th><th>Tonnage 1.0-fach<br>[kg]</th><th>Tonnage 1.3-fach<br>[kg]</th>
           </tr>
         </thead>
