@@ -86,6 +86,7 @@
   .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
   .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
   .badge-err { background: var(--err-bg); color: var(--err-text); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
   .mode-badge { background: var(--primary-soft); color: var(--primary); }
   .highlight { background: var(--warn-bg); color: var(--warn-text); font-weight: 700; padding: 0 4px; border-radius: 3px; }
 
@@ -180,8 +181,8 @@
       </div>
     </div>
     <div class="panel-body">
-      <span class="collapse-toggle" onclick="toggleParams()">⚙ Globale Parameter <span id="paramChevron">▶</span> <span style="font-weight:400; color:var(--muted); font-size:11px;">(standardmäßig geschlossen)</span></span>
-      <div class="collapsible" id="globalParams" style="margin-top:12px;">
+      <span class="collapse-toggle" onclick="toggleParams()">⚙ Globale Parameter <span id="paramChevron">▼</span></span>
+      <div class="collapsible open" id="globalParams" style="margin-top:12px;">
         <div class="param-grid">
           <div class="param-group"><label>Betondeckung oben c_v,o [mm]</label><input type="number" value="30" /></div>
           <div class="param-group"><label>Betondeckung unten c_v,u [mm]</label><input type="number" value="30" /></div>
@@ -217,7 +218,7 @@
             <td><select><option selected>C25/30</option><option>C20/25</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
             <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
             <td class="cell-vorh">5,24</td><td class="cell-erf">6,10</td>
-            <td class="center cell-badge"><span class="badge badge-err">Ungenügend</span></td>
+            <td class="center cell-badge"><span class="badge badge-err">116 %</span></td>
             <td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="Faktor" step="0.05" disabled style="width:70px;" /></td>
             <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
           </tr>
@@ -227,7 +228,7 @@
             <td><select><option>C20/25</option><option>C25/30</option><option selected>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
             <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
             <td class="cell-vorh">7,54</td><td class="cell-erf">6,85</td>
-            <td class="center cell-badge"><span class="badge badge-ok">OK</span></td>
+            <td class="center cell-badge"><span class="badge badge-ok">91 %</span></td>
             <td class="center"><input type="checkbox" checked onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" value="0.8" step="0.05" style="width:70px;" /></td>
             <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
           </tr>
@@ -574,8 +575,9 @@
     if (!isFinite(ds) || !isFinite(s) || s <= 0 || !isFinite(erf)) { vorhCell.textContent = '–'; badgeCell.innerHTML = ''; return; }
     var vorh = (Math.PI * Math.pow(ds / 2, 2) / 100) * (1000 / s);
     vorhCell.textContent = fmt2(vorh);
-    var ok = vorh >= erf;
-    badgeCell.innerHTML = '<span class="badge ' + (ok ? 'badge-ok' : 'badge-err') + '">' + (ok ? 'OK' : 'Ungenügend') + '</span>';
+    var ratio = (erf / vorh) * 100;
+    var level = ratio < 100 ? 'badge-ok' : (ratio <= 110 ? 'badge-warn' : 'badge-err');
+    badgeCell.innerHTML = '<span class="badge ' + level + '">' + Math.round(ratio) + ' %</span>';
   }
 
   function recalcMenge(tr) {
