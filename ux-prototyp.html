@@ -396,107 +396,36 @@
 
 <!-- ============ SCHRITT 3: ZUSAMMENFASSUNG ============ -->
 <section class="screen" id="screen-ergebnisse">
-  <div class="steps">Schritt <b>3 von 3</b> · Zusammenfassung &amp; Mengenermittlung</div>
-  <div class="proto-banner">PROTOTYP: Beispielwerte. Die Fläche wird hier eingegeben – Betonvolumen und Stahlmengen werden live nachgerechnet (Demo). Klick auf eine Ergebnis-Zeile öffnet die Detailansicht.</div>
-
-  <div class="panel" id="resultsOverview">
-    <div class="panel-header">
-      <div><h2>Zusammenfassung – Ergebnisse je Position</h2><div class="meta">Vergleich a<sub>s,vorh</sub> / a<sub>s,erf</sub> sowie Biege- und Querkraftwiderstand</div></div>
-    </div>
-    <div class="table-wrap">
-      <table class="calc">
-        <thead>
-          <tr>
-            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Bewehrung</th>
-            <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Nachweis</th>
-            <th>m_Rd,x<br>[kNm/m]</th><th>m_Rd,y<br>[kNm/m]</th><th>v_Rd,s<br>[kN/m]</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="clickable" onclick="showDetail(0)">
-            <td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">Φ10 / 150</td>
-            <td>5,24</td><td class="highlight">4,83</td><td class="center"><span class="badge badge-ok">OK</span></td>
-            <td>36,0</td><td>33,7</td><td>119,1</td>
-          </tr>
-          <tr class="clickable" onclick="showDetail(1)">
-            <td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">Φ12 / 150</td>
-            <td>7,54</td><td class="highlight">6,41</td><td class="center"><span class="badge badge-ok">OK</span></td>
-            <td>83,9</td><td>80,0</td><td>193,7</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="panel" id="resultDetail" style="display:none;">
-    <div class="panel-header">
-      <div><h2 id="detailTitle">Detailansicht Position</h2><div class="meta">Alle Nachweise mit Zwischenwerten</div></div>
-      <button class="btn btn-sm" type="button" onclick="hideDetail()">← Zurück zur Übersicht</button>
-    </div>
-    <div class="panel-body">
-      <div class="kv-grid">
-        <div class="kv-block"><h3>1. Baustoffe &amp; Randbedingungen</h3>
-          <div class="kv-row"><span class="kv-key">Betongüte</span><span class="kv-val" id="dBeton">C25/30</span></div>
-          <div class="kv-row"><span class="kv-key">f_ck / f_cd</span><span class="kv-val" id="dFck">25 / 16.5 MPa</span></div>
-          <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B (500/435 MPa)</span></div>
-          <div class="kv-row"><span class="kv-key">Rissbreite w_nom</span><span class="kv-val">0.50 mm</span></div>
-          <div class="kv-row"><span class="kv-key">Betondeckung c_v</span><span class="kv-val">30 mm</span></div>
-        </div>
-        <div class="kv-block"><h3>2. Mindestbewehrung &amp; Gehalt</h3>
-          <div class="kv-row"><span class="kv-key">Vorhanden a<sub>s,vorh</sub></span><span class="kv-val" id="dVorh">5,24 cm²/m</span></div>
-          <div class="kv-row"><span class="kv-key">Erforderlich a<sub>s,erf</sub></span><span class="kv-val" id="dErf">4,83 cm²/m</span></div>
-          <div class="kv-row"><span class="kv-key">davon a<sub>s,Riss</sub> / a<sub>s,Fliess</sub></span><span class="kv-val">4,83 / 4,73 cm²/m</span></div>
-          <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val" id="dGehalt">82,3 / 107,0 kg/m³</span></div>
-          <div class="kv-row"><span class="kv-key">Zugfestigkeit reduziert</span><span class="kv-val" id="dZug">nein</span></div>
-        </div>
-        <div class="kv-block"><h3>3. Biegewiderstand</h3>
-          <div class="kv-row"><span class="kv-key">d_x / z_x</span><span class="kv-val" id="dDx">165 / 158.1 mm</span></div>
-          <div class="kv-row"><span class="kv-key">m_Rd,x</span><span class="kv-val"><span class="highlight" id="dMrdx">36.0 kNm/m</span></span></div>
-          <div class="kv-row"><span class="kv-key">d_y / z_y</span><span class="kv-val" id="dDy">155 / 148.1 mm</span></div>
-          <div class="kv-row"><span class="kv-key">m_Rd,y</span><span class="kv-val"><span class="highlight" id="dMrdy">33.7 kNm/m</span></span></div>
-        </div>
-        <div class="kv-block"><h3>Biegung GZG</h3>
-          <div class="kv-row"><span class="kv-key">σ_s,adm</span><span class="kv-val">489.7 MPa</span></div>
-          <div class="kv-row"><span class="kv-key">z_x / m_Rd,GZG,x</span><span class="kv-val">148.5 mm / 38.1 kNm/m</span></div>
-          <div class="kv-row"><span class="kv-key">z_y / m_Rd,GZG,y</span><span class="kv-val">139.5 mm / 35.8 kNm/m</span></div>
-        </div>
-        <div class="kv-block"><h3>4. Querkraftwiderstand</h3>
-          <div class="kv-row"><span class="kv-key">v_Rd,Platte</span><span class="kv-val" id="dVpl">111.1 kN/m</span></div>
-          <div class="kv-row"><span class="kv-key">Bügel Ø / Abstand</span><span class="kv-val">Ø10 / 200</span></div>
-          <div class="kv-row"><span class="kv-key">v_Rd,s</span><span class="kv-val" id="dVs">119.1 kN/m</span></div>
-          <div class="kv-row"><span class="kv-key">v_Rd,c</span><span class="kv-val" id="dVc">806.7 kN/m</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div class="steps">Schritt <b>3 von 3</b> · Massen &amp; Mengen</div>
+  <div class="proto-banner">PROTOTYP: Beispielwerte. Das Ausmass (Fläche) wird hier eingegeben – Betonkubatur und Tonnagen werden live nachgerechnet (Demo).</div>
 
   <div class="panel">
     <div class="panel-header">
-      <div><h2>Mengenermittlung</h2><div class="meta">Fläche eingegeben · Betonvolumen = Fläche × Dicke · Stahl = Gehalt × Volumen</div></div>
+      <div><h2>Massen &amp; Mengen</h2><div class="meta">Ausmass eingegeben · Betonkubatur = Fläche × Dicke · Tonnage = Bewehrungsgehalt × Kubatur</div></div>
     </div>
     <div class="table-wrap">
       <table class="calc">
         <thead>
           <tr>
-            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Bewehrung</th><th>a<sub>s,erf</sub><br>[cm²/m]</th>
-            <th>Gehalt 1.0<br>[kg/m³]</th><th>Gehalt ×1.3<br>[kg/m³]</th><th>Fläche [m²]</th>
-            <th>Beton<br>[m³]</th><th>Stahl 1.0<br>[kg]</th><th>Stahl ×1.3<br>[kg]</th>
+            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Betongüte</th><th>Bewehrung</th>
+            <th>Bewehrungsgehalt 1.0-fach<br>[kg/m³]</th><th>Bewehrungsgehalt 1.3-fach<br>[kg/m³]</th><th>Ausmass: Fläche [m²]</th>
+            <th>Betonkubatur<br>[m³]</th><th>Tonnage 1.0-fach<br>[kg]</th><th>Tonnage 1.3-fach<br>[kg]</th>
           </tr>
         </thead>
         <tbody id="mengeRows">
           <tr data-h="200" data-gehalt="82.3" data-gehalt13="107.0">
-            <td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">Φ10/150</td><td>4,83</td><td>82,3</td><td>107,0</td>
+            <td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">Φ10/150</td><td>82,3</td><td>107,0</td>
             <td><input type="number" class="inp-flaeche" value="50" step="0.1" style="width:80px;" oninput="recalcMenge(this.closest('tr'))" /></td>
             <td class="cell-vol">10,00</td><td class="cell-st1">823</td><td class="cell-st13">1'070</td>
           </tr>
           <tr data-h="300" data-gehalt="98.7" data-gehalt13="128.3">
-            <td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">Φ12/150</td><td>6,41</td><td>98,7</td><td>128,3</td>
+            <td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">Φ12/150</td><td>98,7</td><td>128,3</td>
             <td><input type="number" class="inp-flaeche" value="20" step="0.1" style="width:80px;" oninput="recalcMenge(this.closest('tr'))" /></td>
             <td class="cell-vol">6,00</td><td class="cell-st1">592</td><td class="cell-st13">770</td>
           </tr>
         </tbody>
         <tfoot>
-          <tr><td class="left" colspan="8">Total</td><td id="totalVol">16,00</td><td id="totalSt1">1'415</td><td id="totalSt13">1'840</td></tr>
+          <tr><td class="left" colspan="7">Total</td><td id="totalVol">16,00</td><td id="totalSt1">1'415</td><td id="totalSt13">1'840</td></tr>
         </tfoot>
       </table>
     </div>
@@ -867,17 +796,6 @@
 
   function hideHerleitung() {
     document.getElementById('herleitungPanel').style.display = 'none';
-  }
-
-  function showDetail(idx) {
-    document.getElementById('resultsOverview').style.display = 'none';
-    document.getElementById('resultDetail').style.display = '';
-    document.getElementById('detailTitle').textContent = idx === 0 ? 'Detailansicht – P1 · Decke EG' : 'Detailansicht – P2 · Fundamente';
-  }
-
-  function hideDetail() {
-    document.getElementById('resultDetail').style.display = 'none';
-    document.getElementById('resultsOverview').style.display = '';
   }
 
   function protoAlert() {
