@@ -150,6 +150,15 @@ Test("Integration Biegung x = 100 mm", () => Near(100, sgBiegung.X, 0.001));
 Test("Integration Biegung N_int < 0", () => { if (!(sgBiegung.Nint < 0)) throw new Exception("N_int nicht negativ"); });
 Test("Integration Biegung M_int > 0", () => { if (!(sgBiegung.Mint > 0)) throw new Exception("M_int nicht positiv"); });
 
+// --- M-chi Schritt 3: Bruchzustand (ULS) ---
+var bruch = MChi.Bruchzustand(1000, 200, new List<Bewehrungslage> { lageUnten }, matKurz);
+Test("MChi Bruch N_int = 0", () => Near(0, bruch.Nint, 0.1));
+Test("MChi Bruch M_Rd > 0", () => { if (!(bruch.MRd > 0)) throw new Exception("M_Rd <= 0"); });
+Test("MChi Bruch M_Rd > M_cr", () => { if (!(bruch.MRd > r1.Mcr)) throw new Exception("M_Rd <= M_cr"); });
+Test("MChi Bruch x_u in [0,h]", () => { if (!(bruch.Xu >= 0 && bruch.Xu <= 200)) throw new Exception("x_u ausserhalb [0,h]"); });
+Test("MChi Bruch Chi_II,u > 0", () => { if (!(bruch.ChiIIu > 0)) throw new Exception("Chi_II,u <= 0"); });
+Test("MChi Bruch t in (0,1)", () => { if (!(bruch.T > 0 && bruch.T < 1)) throw new Exception("t ausserhalb (0,1)"); });
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)

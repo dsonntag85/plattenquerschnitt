@@ -158,4 +158,58 @@ public static class MChi
 
         return new Schnittgroessen(nInt / 1000.0, mInt / 1e6, chi, x);
     }
+
+    /// <summary>Ergebnis des Bruchzustands (ULS): M_Rd [kNm], x_u [mm], χ_II,u [1/mm] (intern), t und Restgrössen.</summary>
+    public record BruchzustandResultat(double MRd, double Xu, double ChiIIu, double T, double Nint, double Mint);
+
+    /// <summary>
+    /// Dehnungen am parametriierten Grenzdehnungsbereich t ∈ [0,1]:
+    /// t = 0 reines Zugversagen (ε_oben = ε_unten = ε_ud),
+    /// t = 0.5 Biegezug (ε_oben = ε_c2d, ε_unten = ε_ud),
+    /// t = 1 reines Druckversagen (ε_oben = ε_unten = ε_c1,eff).
+    /// </summary>
+    private static void Dehnungen(double t, BetonMaterialien material, out double epsOben, out double epsUnten)
+    {
+        const double tMitte = 0.5;
+        if (t <= tMitte)
+        {
+            double s = t / tMitte;
+            epsUnten = material.EpsUd;
+            epsOben = material.EpsUd + (material.EpsC2d - material.EpsUd) * s;
+        }
+        else
+        {
+            double s = (t - tMitte) / (1.0 - tMitte);
+            epsOben = material.EpsC2d + (material.EpsC1eff - material.EpsC2d) * s;
+            epsUnten = material.EpsUd + (material.EpsC1eff - material.EpsUd) * s;
+        }
+    }
+
+    /// <summary>
+    /// Schritt 3: Bruchzustand (ULS). Bisektion (60 Iterationen) über t ∈ [0,1], bis N_int(t) = N_Ed = 0.
+    /// Daraus folgen Bruchmoment M_Rd, Bruchnulllinie x_u und nackte Bruchkrümmung χ_II,u.
+    /// </summary>
+    public static BruchzustandResultat Bruchzustand(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, int iterationen = 60)
+    {
+        Dehnungen(0.0, material, out double eo0, out double eu0);
+        var sg0 = SchnittgroessenIntegration(b, h, lagen, material, eo0, eu0);
+        Dehnungen(1.0, material, out double eo1, out double eu1);
+        var sg1 = SchnittgroessenIntegration(b, h, lagen, material, eo1, eu1);
+        if (sg0.Nint < 0.0 || sg1.Nint > 0.0)
+            throw new InvalidOperationException("N_Ed = 0 liegt ausserhalb des parametriierten Grenzdehnungsbereichs.");
+
+        double tLow = 0.0, tHigh = 1.0;
+        for (int i = 0; i < iterationen; i++)
+        {
+            double t = (tLow + tHigh) / 2.0;
+            Dehnungen(t, material, out double epsOben, out double epsUnten);
+            var sg = SchnittgroessenIntegration(b, h, lagen, material, epsOben, epsUnten);
+            if (sg.Nint > 0.0) tLow = t; else tHigh = t;
+        }
+
+        double tLoesung = (tLow + tHigh) / 2.0;
+        Dehnungen(tLoesung, material, out double eo, out double eu);
+        var ergebnis = SchnittgroessenIntegration(b, h, lagen, material, eo, eu);
+        return new BruchzustandResultat(ergebnis.Mint, ergebnis.X, ergebnis.Chi, tLoesung, ergebnis.Nint, ergebnis.Mint);
+    }
 }
