@@ -160,7 +160,7 @@
 
 <!-- ============ EDITOR ============ -->
 <section class="screen" id="screen-editor">
-  <div class="proto-banner">PROTOTYP: Leere Eingabefelder – keine Defaultwerte. Alle Felder müssen aktiv gesetzt werden (Validierung folgt in der Implementierung).</div>
+  <div class="proto-banner">PROTOTYP: 2 Beispiel-Positionen zum Durchklicken. Voreinstellungen: k_s = 1.0, Stahl = B500B, Betondeckung = 30 mm.</div>
   <div class="panel">
     <div class="panel-header">
       <div>
@@ -176,13 +176,11 @@
       <span class="collapse-toggle" onclick="toggleParams()">⚙ Globale Parameter <span id="paramChevron">▶</span> <span style="font-weight:400; color:var(--muted); font-size:11px;">(standardmäßig geschlossen)</span></span>
       <div class="collapsible" id="globalParams" style="margin-top:12px;">
         <div class="param-grid">
-          <div class="param-group"><label>Betondeckung oben c_v,o [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
-          <div class="param-group"><label>Betondeckung unten c_v,u [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
+          <div class="param-group"><label>Betondeckung oben c_v,o [mm]</label><input type="number" value="30" /></div>
+          <div class="param-group"><label>Betondeckung unten c_v,u [mm]</label><input type="number" value="30" /></div>
           <div class="param-group"><label>Anforderung Rissbreite</label><select><option value="">bitte wählen</option><option>Normale Anforderungen (0.70 mm)</option><option>Erhöhte Anforderungen (0.50 mm)</option><option>Hohe Anforderungen (0.20 mm)</option></select></div>
-          <div class="param-group"><label>Bewehrungsstahl</label><select><option value="">bitte wählen</option><option>B500B</option><option>B500C</option></select></div>
-          <div class="param-group"><label>Zwangbeiwert k_s [-]</label><input type="number" placeholder="bitte eingeben" /></div>
-          <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" placeholder="bitte eingeben" /></div>
-          <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
+          <div class="param-group"><label>Bewehrungsstahl</label><select><option>B500A</option><option selected>B500B</option><option>B500C</option></select></div>
+          <div class="param-group"><label>Zwangbeiwert k_s [-]</label><input type="number" value="1.0" step="0.05" /></div>
         </div>
       </div>
     </div>
@@ -191,7 +189,7 @@
   <div class="panel">
     <div class="panel-header">
       <div>
-        <h2>Positionen / Querschnitte</h2>
+        <h2>Positionen / Querschnitte (GZG)</h2>
         <div class="meta">Jede Position = ein Bauteil = ein Querschnitt (1:1), inkl. eigener Fläche für die Mengenermittlung</div>
       </div>
       <button class="btn btn-primary btn-sm" id="btnAddRow" type="button" onclick="addRow()">+ Position hinzufügen</button>
@@ -201,12 +199,57 @@
         <thead>
           <tr>
             <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th>
-            <th>Ø d_s [mm]</th><th>s [mm]</th><th>Ø d_s,w [mm]</th><th>s_w [mm]</th>
-            <th>Fläche [m²]</th><th class="center">Aktion</th>
+            <th>Ø d_s [mm]</th><th>s [mm]</th><th>Fläche [m²]</th>
+            <th class="center">Zugfestigkeit reduzieren</th><th class="center">Aktion</th>
           </tr>
         </thead>
-        <tbody id="positionRows"></tbody>
+        <tbody id="positionRows">
+          <tr>
+            <td class="left"><input type="text" value="Decke EG" style="width:140px;" /></td>
+            <td><input type="number" value="200" /></td>
+            <td><select><option selected>C25/30</option><option>C20/25</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
+            <td><input type="number" value="10" /></td>
+            <td><input type="number" value="150" /></td>
+            <td><input type="number" value="50" /></td>
+            <td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="Faktor" step="0.05" disabled style="width:70px;" /></td>
+            <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
+          </tr>
+          <tr>
+            <td class="left"><input type="text" value="Fundamente" style="width:140px;" /></td>
+            <td><input type="number" value="300" /></td>
+            <td><select><option>C20/25</option><option>C25/30</option><option selected>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
+            <td><input type="number" value="12" /></td>
+            <td><input type="number" value="150" /></td>
+            <td><input type="number" value="20" /></td>
+            <td class="center"><input type="checkbox" checked onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" value="0.8" step="0.05" style="width:70px;" /></td>
+            <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
+          </tr>
+        </tbody>
       </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>GZT – Biegung &amp; Querkraft</h2>
+        <div class="meta">Druckfeldneigung, Grösstkorn und Bügelbewehrung werden erst hier (GZT) eingegeben</div>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="param-grid">
+        <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" placeholder="bitte eingeben" /></div>
+        <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" placeholder="bitte eingeben" /></div>
+      </div>
+      <div class="table-wrap" style="margin-top:14px;">
+        <table class="calc">
+          <thead><tr><th class="left">Pos. / Bauteil</th><th>Ø d_s,w (Bügel) [mm]</th><th>s_w (Bügelabstand) [mm]</th></tr></thead>
+          <tbody id="buegelRows">
+            <tr><td class="left">P1 · Decke EG</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td></tr>
+            <tr><td class="left">P2 · Fundamente</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -270,6 +313,7 @@
           <div class="kv-row"><span class="kv-key">a_s,Fliess (voll)</span><span class="kv-val" id="dFliess">6,10 cm²/m</span></div>
           <div class="kv-row"><span class="kv-key">Massgebend a_s,min</span><span class="kv-val"><span class="highlight" id="dMin">6,10 cm²/m</span></span></div>
           <div class="kv-row"><span class="kv-key">Gehalt (1.0 / ×1.3)</span><span class="kv-val" id="dGehalt">82,3 / 107,0 kg/m³</span></div>
+          <div class="kv-row"><span class="kv-key">Zugfestigkeit reduziert</span><span class="kv-val" id="dZug">nein</span></div>
         </div>
         <div class="kv-block"><h3>3. Biegewiderstand (GZT)</h3>
           <div class="kv-row"><span class="kv-key">d_x / z_x</span><span class="kv-val" id="dDx">160 / 150 mm</span></div>
@@ -496,15 +540,25 @@
 
   function addRow() {
     var tbody = document.getElementById('positionRows');
+    var buegel = document.getElementById('buegelRows');
     var n = tbody.children.length + 1;
     var tr = document.createElement('tr');
     tr.innerHTML = '<td class="left"><input type="text" placeholder="z. B. Decke OG" style="width:140px;" /></td>' +
-      '<td><input type="number" placeholder="h" /></td><td><select><option value="">Bitten wählen</option><option>C20/25</option><option>C25/30</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>' +
+      '<td><input type="number" placeholder="h" /></td><td><select><option value="">bitte wählen</option><option>C20/25</option><option>C25/30</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>' +
       '<td><input type="number" placeholder="d_s" /></td><td><input type="number" placeholder="s" /></td>' +
-      '<td><input type="number" placeholder="d_s,w" /></td><td><input type="number" placeholder="s_w" /></td>' +
       '<td><input type="number" placeholder="m²" /></td>' +
+      '<td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="Faktor" step="0.05" disabled style="width:70px;" /></td>' +
       '<td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest(\'tr\').remove()">✕</button></td>';
     tbody.appendChild(tr);
+    var br = document.createElement('tr');
+    br.innerHTML = '<td class="left">P' + n + '</td><td><input type="number" placeholder="d_s,w" /></td><td><input type="number" placeholder="s_w" /></td>';
+    buegel.appendChild(br);
+  }
+
+  function toggleZug(cb) {
+    var factor = cb.closest('td').querySelector('.zug-faktor');
+    factor.disabled = !cb.checked;
+    if (cb.checked && !factor.value) factor.value = '1.0';
   }
 
   function showDetail(idx) {
