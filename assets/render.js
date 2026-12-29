@@ -3,9 +3,9 @@
  * Wird von assets/app.js verwendet; Tests: tests/render.test.js.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.Render = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./calc.js'));
+  else root.Render = factory(root.Calc);
+})(typeof self !== 'undefined' ? self : this, function (Calc) {
   'use strict';
 
   function fmt(v, d) {
@@ -22,6 +22,12 @@
     return BETON_OPTIONEN.map(b => `<option${b === auswahl ? ' selected' : ''}>${b}</option>`).join('');
   }
 
+  function durchmesserOptions(auswahl) {
+    const liste = Calc.STABDUESCHMESSER.slice();
+    if (!liste.includes(auswahl)) liste.unshift(auswahl);
+    return liste.map(d => `<option value="${d}"${d === auswahl ? ' selected' : ''}>${d}</option>`).join('');
+  }
+
   // --- Editor: Positionszeilen ---
   function editorRows(ergebnisse) {
     return ergebnisse.map((r, i) => {
@@ -31,7 +37,7 @@
       return `<tr>
         <td class="left"><input type="text" value="${esc(p.name)}" style="width:140px;" oninput="appUpdate(${i},'name',this.value)" /></td>
         <td><select oninput="appUpdate(${i},'beton',this.value)">${betonOptions(p.beton)}</select></td>
-        <td><input type="number" value="${p.ds}" oninput="appUpdate(${i},'ds',this.value)" /></td>
+        <td><select oninput="appUpdate(${i},'ds',this.value)">${durchmesserOptions(p.ds)}</select></td>
         <td><input type="number" value="${p.s}" oninput="appUpdate(${i},'s',this.value)" /></td>
         <td><input type="number" value="${p.h}" oninput="appUpdate(${i},'h',this.value)" /></td>
         <td class="cell-vorh" data-hover="a_s,vorh = (π·Φ²/4)·(1000/s) = ${num(mb.asVorh, 2)} cm²/m">${fmt(mb.asVorh, 2)}</td>
@@ -93,7 +99,7 @@
     return ergebnisse.map((r, i) => {
       const p = r.position, q = r.querkraft;
       return `<tr><td class="left">${esc(p.name)} - ${p.h}</td><td class="center">${p.beton}</td>
-        <td><input type="number" value="${p.phiW}" oninput="appUpdate(${i},'phiW',this.value)" /></td>
+        <td><select oninput="appUpdate(${i},'phiW',this.value)">${durchmesserOptions(p.phiW)}</select></td>
         <td><input type="number" value="${p.sw}" oninput="appUpdate(${i},'sw',this.value)" /></td>
         <td><span data-hover="v_Rd,Platte = k_d·τ_cd·d = ${num(q.kd, 3)}·1.0·${num(q.d, 0)} = ${num(q.vRdPlatte, 1)} kN/m">${num(q.vRdPlatte, 1)}</span></td>
         <td><span data-hover="1/3·v_Rd,c = ${num(q.vRdc, 1)}/3 = ${num(q.thirdVRdc, 1)} kN/m">${num(q.thirdVRdc, 1)}</span></td>

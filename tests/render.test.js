@@ -16,6 +16,8 @@ includes(editor, 'Decke EG', 'Editor Name');
 includes(editor, 'appUpdate(0,', 'Editor Event');
 includes(editor, '5,24', 'Editor asVorh');
 includes(editor, 'appDeleteRow(1)', 'Editor Löschen');
+includes(editor, "appUpdate(0,'ds'", 'Editor Φ als Select');
+includes(editor, '>14</option>', 'Editor Standardmasse 14');
 
 const her = Render.herleitung(erg);
 includes(her, 'id="herleitung-0"', 'Herleitung P1');
@@ -38,6 +40,7 @@ const qk = Render.qkRows(erg);
 includes(qk, '111.1', 'QK P1 vRdPlatte');
 includes(qk, '153.5', 'QK P2 vRdPlatte');
 includes(qk, "appUpdate(0,'phiW'", 'QK Input phiW');
+includes(qk, '<select oninput="appUpdate(0,\'phiW\',this.value)">', 'QK φ_w als Select');
 
 const mengen = Render.mengenRows(erg);
 includes(mengen, '10,00', 'Mengen Kubatur P1');

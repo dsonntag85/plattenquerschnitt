@@ -49,3 +49,8 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - `Calc.projektAusJson(...)` validiert beim Laden und wirft verständliche Fehlermeldungen.
 - Numerische Eingabefelder zeigen Browser-Meldungen bei ungültigen Werten (z. B. Teilung s > 0, k_s zwischen 0 und 1, α zwischen 0 und 90°); das Datenmodell bleibt bei ungültigen Werten unverändert.
 - JSON-Export verwendet einen bereinigten Dateinamen aus dem Projektnamen (`Calc.dateinameFuerProjekt`).
+
+## Stabdurchmesser und Header
+
+- Φ und φ_w werden als Dropdown nur mit den schweizer Standardmassen angeboten: **8, 10, 12, 14, 16, 18, 20, 22, 26, 30 mm** (`Calc.STABDUESCHMESSER`); Validierung und `appUpdate` prüfen dieselbe Liste.
+- Header-Untertitel: „Bemessung nach SIA 262:2025" (ersetzt „UX/UI-Prototyp · nicht funktional · Beispielwerte").

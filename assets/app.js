@@ -143,9 +143,9 @@ function appRenderLight() {
 // --- Events ---
 var FELDREGELN = {
   h: function (v) { return v > 0; },
-  ds: function (v) { return v > 0; },
+  ds: function (v) { return Calc.STABDUESCHMESSER.includes(v); },
   s: function (v) { return v > 0; },
-  phiW: function (v) { return v > 0; },
+  phiW: function (v) { return Calc.STABDUESCHMESSER.includes(v); },
   sw: function (v) { return v > 0; },
   flaeche: function (v) { return v >= 0; },
   ks: function (v) { return v > 0 && v <= 1; }
