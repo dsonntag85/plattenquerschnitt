@@ -96,6 +96,34 @@ Test("BetonKubatur P1 = 10.00 m³", () => Near(10.0, Mengen.BetonKubatur(50, 200
 Test("Tonnage 1.0-fach P1 = 823 kg", () => Near(823, Mengen.Tonnage(82.3, 10)));
 Test("Tonnage 1.3-fach P1 = 1070 kg", () => Near(1070, Mengen.Tonnage(107.0, 10)));
 
+// --- M-chi Schritt 1: Zustand I & Rissmoment ---
+var matKurz = new BetonMaterialien(Fcd: 16.5, Fct: 2.6, Fsd: 435, Es: 205000, Phi: 0, EpsCs: 0);
+Test("MChi E_cm = 10000·f_cm^(1/3)", () => Near(10000.0 * Math.Pow(32.75, 1.0 / 3.0), matKurz.Ecm, 0.001));
+
+var r0 = MChi.ZustandI(1000, 200, Array.Empty<Bewehrungslage>(), matKurz);
+Test("MChi Ai unbewehrt = b·h", () => Near(200000, r0.Ai, 0.001));
+Test("MChi Zsi unbewehrt = h/2", () => Near(100, r0.Zsi, 0.000001));
+Test("MChi Ii unbewehrt = b·h³/12", () => Near(1000.0 * Math.Pow(200, 3) / 12.0, r0.Ii, 1000));
+Test("MChi Wiu unbewehrt = b·h²/6", () => Near(1000.0 * 200.0 * 200.0 / 6.0, r0.Wiu, 1000));
+Test("MChi Mcr unbewehrt = 17.333 kNm", () => Near(17.3333, r0.Mcr, 0.001));
+Test("MChi ChiIcr unbewehrt > 0", () => { if (!(r0.ChiIcr > 0)) throw new Exception("ChiIcr <= 0"); });
+
+var lageUnten = new Bewehrungslage(7, 10, 30, false);
+Test("Lage d unten = h - a", () => Near(170, lageUnten.D(200)));
+Test("Lage As = n·π·d_s²/4", () => Near(7 * Math.PI * 100 / 4.0, lageUnten.As, 0.001));
+var lageOben = new Bewehrungslage(2, 10, 30, true);
+Test("Lage d oben = a", () => Near(30, lageOben.D(200)));
+
+var r1 = MChi.ZustandI(1000, 200, new List<Bewehrungslage> { lageUnten }, matKurz);
+Test("MChi Ai bewehrt > unbewehrt", () => { if (!(r1.Ai > r0.Ai)) throw new Exception("Ai nicht groesser"); });
+Test("MChi Zsi bewehrt > h/2", () => { if (!(r1.Zsi > 100)) throw new Exception("Zsi nicht > h/2"); });
+Test("MChi Mcr bewehrt > unbewehrt", () => { if (!(r1.Mcr > r0.Mcr)) throw new Exception("Mcr nicht groesser"); });
+Test("MChi ChiIcr bewehrt > 0", () => { if (!(r1.ChiIcr > 0)) throw new Exception("ChiIcr <= 0"); });
+
+var matLang = new BetonMaterialien(Fcd: 16.5, Fct: 2.6, Fsd: 435, Es: 205000, Phi: 2.0, EpsCs: -0.0002);
+var rLang = MChi.ZustandI(1000, 200, Array.Empty<Bewehrungslage>(), matLang);
+Test("MChi E_c,eff Langzeit = E_cm/(1+φ)", () => Near(matLang.Ecm / 3.0, rLang.Eceff, 0.001));
+
 // --- Test-Runner ---
 int failed = 0;
 foreach (var (name, run) in tests)
