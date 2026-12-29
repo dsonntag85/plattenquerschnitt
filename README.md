@@ -42,3 +42,10 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (M-χ) und Querkraft sowie die Mengenberechnung.
 - Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagrammen, Querkraft) → insgesamt 1 + 3·N Seiten.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
+
+## Validierung und UX
+
+- `Calc.validiereProjekt(...)` prüft alle Eingaben (Wertebereiche und Pflichtfelder); nur gültige Projekte können als JSON gespeichert werden.
+- `Calc.projektAusJson(...)` validiert beim Laden und wirft verständliche Fehlermeldungen.
+- Numerische Eingabefelder zeigen Browser-Meldungen bei ungültigen Werten (z. B. Teilung s > 0, k_s zwischen 0 und 1, α zwischen 0 und 90°); das Datenmodell bleibt bei ungültigen Werten unverändert.
+- JSON-Export verwendet einen bereinigten Dateinamen aus dem Projektnamen (`Calc.dateinameFuerProjekt`).

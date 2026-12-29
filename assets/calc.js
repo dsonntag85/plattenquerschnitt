@@ -164,6 +164,54 @@
     ];
   }
 
+  // --- Validierung: nur vollständige und gültige Eingaben ---
+  function validierePosition(p, index) {
+    var fehler = [];
+    var praefix = 'Position ' + (index + 1) + (p && p.name ? ' (' + p.name + ')' : '') + ': ';
+    if (!p || typeof p !== 'object') return [praefix + 'Ungültige Position.'];
+    if (!BETON[p.beton]) fehler.push(praefix + 'Beton ist ungültig.');
+    if (typeof p.h !== 'number' || !isFinite(p.h) || p.h <= 0) fehler.push(praefix + 'Dicke h muss grösser als 0 sein.');
+    if (typeof p.ds !== 'number' || !isFinite(p.ds) || p.ds <= 0) fehler.push(praefix + 'Stabdurchmesser Φ muss grösser als 0 sein.');
+    if (typeof p.s !== 'number' || !isFinite(p.s) || p.s <= 0) fehler.push(praefix + 'Teilung s muss grösser als 0 sein.');
+    if (typeof p.phiW !== 'number' || !isFinite(p.phiW) || p.phiW <= 0) fehler.push(praefix + 'Bügeldurchmesser φ_w muss grösser als 0 sein.');
+    if (typeof p.sw !== 'number' || !isFinite(p.sw) || p.sw <= 0) fehler.push(praefix + 'Bügelteilung s_w muss grösser als 0 sein.');
+    if (typeof p.flaeche !== 'number' || !isFinite(p.flaeche) || p.flaeche < 0) fehler.push(praefix + 'Fläche muss 0 oder grösser sein.');
+    if (p.ksAktiv && (typeof p.ks !== 'number' || !isFinite(p.ks) || p.ks <= 0 || p.ks > 1)) {
+      fehler.push(praefix + 'Reduktionsfaktor k_s muss zwischen 0 und 1 liegen.');
+    }
+    return fehler;
+  }
+
+  function validiereGlobal(g) {
+    var fehler = [];
+    if (typeof g.cvO !== 'number' || !isFinite(g.cvO) || g.cvO < 0) fehler.push('Betondeckung c_v,o muss 0 oder grösser sein.');
+    if (typeof g.cvU !== 'number' || !isFinite(g.cvU) || g.cvU < 0) fehler.push('Betondeckung c_v,u muss 0 oder grösser sein.');
+    if (typeof g.wNom !== 'number' || !isFinite(g.wNom) || g.wNom <= 0) fehler.push('Rissbreite w_nom muss grösser als 0 sein.');
+    if (!STAHL[g.stahl]) fehler.push('Bewehrungsstahl ist ungültig.');
+    if (typeof g.alpha !== 'number' || !isFinite(g.alpha) || g.alpha <= 0 || g.alpha > 90) fehler.push('Druckfeldneigung α muss zwischen 0 und 90° liegen.');
+    if (typeof g.dMax !== 'number' || !isFinite(g.dMax) || g.dMax <= 0) fehler.push('Grösstkorn D_max muss grösser als 0 sein.');
+    return fehler;
+  }
+
+  function validiereProjekt(name, positionen, global) {
+    var g = Object.assign({}, GLOBAL_DEFAULT, global || {});
+    var fehler = validiereGlobal(g);
+    if (!Array.isArray(positionen) || positionen.length === 0) {
+      fehler.push('Mindestens eine Position ist erforderlich.');
+    } else {
+      positionen.forEach(function (p, i) {
+        fehler = fehler.concat(validierePosition(p, i));
+      });
+    }
+    return { ok: fehler.length === 0, errors: fehler };
+  }
+
+  function dateinameFuerProjekt(name) {
+    var basis = String(name || '').trim().replace(/[\\/:*?"<>|]/g, '_');
+    if (!basis) basis = 'projekt';
+    return basis + '.json';
+  }
+
   function projektToJson(projektName, positionen, global) {
     return JSON.stringify({
       schema: 'plattenquerschnitt/projekt@1',
@@ -179,9 +227,7 @@
       throw new Error('Ungültige Projektdatei (Schema erwartet: plattenquerschnitt/projekt@1)');
     }
     var positionen = data.positionen.map(function (p) {
-      if (typeof p.h !== 'number' || typeof p.ds !== 'number' || typeof p.s !== 'number' || !BETON[p.beton]) {
-        throw new Error('Ungültige Position in Projektdatei: ' + JSON.stringify(p));
-      }
+      if (!p || typeof p !== 'object') throw new Error('Ungültige Position in Projektdatei.');
       return {
         name: String(p.name || ''), h: p.h, beton: p.beton, ds: p.ds, s: p.s,
         ksAktiv: !!p.ksAktiv, ks: typeof p.ks === 'number' ? p.ks : 1.0,
@@ -190,7 +236,10 @@
         sw: typeof p.sw === 'number' ? p.sw : 200
       };
     });
-    return { name: String(data.name || ''), global: Object.assign({}, GLOBAL_DEFAULT, data.global || {}), positionen: positionen };
+    var global = Object.assign({}, GLOBAL_DEFAULT, data.global || {});
+    var check = validiereProjekt(data.name, positionen, global);
+    if (!check.ok) throw new Error('Ungültige Projektdatei:\n' + check.errors.join('\n'));
+    return { name: String(data.name || ''), global: global, positionen: positionen };
   }
 
   return {
@@ -201,6 +250,8 @@
     berechnePosition: berechnePosition, berechneProjekt: berechneProjekt,
     defaultPositionen: defaultPositionen,
     projektToJson: projektToJson, projektAusJson: projektAusJson,
+    validierePosition: validierePosition, validiereGlobal: validiereGlobal,
+    validiereProjekt: validiereProjekt, dateinameFuerProjekt: dateinameFuerProjekt,
     round: round
   };
 });

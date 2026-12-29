@@ -97,5 +97,37 @@ let threw = false;
 try { Calc.projektAusJson('{"schema":"falsch"}'); } catch (e) { threw = true; }
 ok(threw, 'JSON ungültiges Schema wird abgelehnt');
 
+// --- Validierung ---
+let check = Calc.validiereProjekt('Test', pos, g);
+ok(check.ok === true && check.errors.length === 0, 'Validierung: Defaults gültig');
+
+const posUngueltig = JSON.parse(JSON.stringify(pos));
+posUngueltig[0].s = 0;
+check = Calc.validiereProjekt('Test', posUngueltig, g);
+ok(check.ok === false, 'Validierung: s = 0 ungültig');
+ok(check.errors.some(e => e.includes('Teilung')), 'Validierung: Fehlermeldung Teilung');
+
+const posKs = JSON.parse(JSON.stringify(pos));
+posKs[1].ks = 1.5;
+check = Calc.validiereProjekt('Test', posKs, g);
+ok(check.ok === false && check.errors.some(e => e.includes('k_s')), 'Validierung: k_s > 1 ungültig');
+
+check = Calc.validiereProjekt('Test', pos, Object.assign({}, g, { wNom: 0 }));
+ok(check.ok === false && check.errors.some(e => e.includes('w_nom')), 'Validierung: w_nom = 0 ungültig');
+
+check = Calc.validiereProjekt('Test', pos, Object.assign({}, g, { alpha: 120 }));
+ok(check.ok === false && check.errors.some(e => e.includes('α')), 'Validierung: alpha > 90 ungültig');
+
+check = Calc.validiereProjekt('Test', [], g);
+ok(check.ok === false, 'Validierung: keine Positionen ungültig');
+
+ok(Calc.dateinameFuerProjekt('Decke EG') === 'Decke EG.json', 'Dateiname mit Name');
+ok(Calc.dateinameFuerProjekt('') === 'projekt.json', 'Dateiname Fallback');
+ok(!/[\\/:*?"<>|]/.test(Calc.dateinameFuerProjekt('a/b:c')), 'Dateiname bereinigt');
+
+let threw2 = false, msg2 = '';
+try { Calc.projektAusJson(Calc.projektToJson('X', posUngueltig, g)); } catch (e) { threw2 = true; msg2 = e.message; }
+ok(threw2 && msg2.includes('Teilung'), 'JSON-Laden: ungültige Werte mit Meldung abgelehnt');
+
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);
