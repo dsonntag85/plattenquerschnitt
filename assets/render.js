@@ -36,10 +36,10 @@
       const level = ratio < 100 ? 'badge-ok' : (ratio <= 110 ? 'badge-warn' : 'badge-err');
       return `<tr>
         <td class="left"><input type="text" value="${esc(p.name)}" style="width:140px;" oninput="appUpdate(${i},'name',this.value)" /></td>
+        <td><input type="number" value="${p.h}" oninput="appUpdate(${i},'h',this.value)" /></td>
         <td><select oninput="appUpdate(${i},'beton',this.value)">${betonOptions(p.beton)}</select></td>
         <td><select oninput="appUpdate(${i},'ds',this.value)">${durchmesserOptions(p.ds)}</select></td>
         <td><input type="number" value="${p.s}" oninput="appUpdate(${i},'s',this.value)" /></td>
-        <td><input type="number" value="${p.h}" oninput="appUpdate(${i},'h',this.value)" /></td>
         <td class="cell-vorh" data-hover="a_s,vorh = (π·Φ²/4)·(1000/s) = ${num(mb.asVorh, 2)} cm²/m">${fmt(mb.asVorh, 2)}</td>
         <td class="cell-erf"><span class="erf-value erf-open" onclick="appHerleitung(${i})" data-hover="a_s,erf = max(a_s,Riss ; a_s,Fliess) = ${num(mb.asErf, 2)} cm²/m">${fmt(mb.asErf, 2)}</span></td>
         <td class="center cell-badge" data-hover="Ausnutzung = a_s,erf / a_s,vorh = ${num(mb.asErf, 2)} / ${num(mb.asVorh, 2)} = ${ratio} %"><span class="badge ${level}">${ratio} %</span></td>
@@ -214,7 +214,7 @@
         <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">${esc(global.stahl)} (500/435 MPa)</span></div>
         <div class="kv-row"><span class="kv-key">Betondeckung c_v,o / c_v,u</span><span class="kv-val">${global.cvO} / ${global.cvU} mm</span></div>
         <div class="kv-row"><span class="kv-key">Rissbreite w_nom</span><span class="kv-val">${num(global.wNom, 2)} mm</span></div></div>
-      <div class="a4-block"><div class="a4-block-title">2. GZT-Parameter</div>
+      <div class="a4-block"><div class="a4-block-title">2. Querkraft-Parameter (GZT)</div>
         <div class="kv-row"><span class="kv-key">Druckfeldneigung α</span><span class="kv-val">${global.alpha}°</span></div>
         <div class="kv-row"><span class="kv-key">Grösstkorn D_max</span><span class="kv-val">${global.dMax} mm</span></div>
         <div class="kv-row"><span class="kv-key">Norm</span><span class="kv-val">SIA 262:2025</span></div></div></div>
@@ -232,9 +232,11 @@
         <div class="a4-block"><div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div><div class="a4-formula">${biegungGztFormeln(r)}</div></div>
         </div>${footer()}</article>`);
       seite++;
-      // Seite B: Biegung GZG mit M-χ-Diagrammen
-      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Biegung GZG – M-χ-Beziehung · SIA 262:2025')}
-        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div><div class="a4-formula">${biegungGzgFormeln(r)}</div><div class="a4-mchi" data-mchi="${i}"></div></div>
+      // Seite B: Biegung GZG – M-χ-Diagramme nur für Einzelquerschnitte (Plausibilisierung)
+      const einzel = ergebnisse.length === 1;
+      const mchiDiagramm = einzel ? `<div class="a4-mchi" data-mchi="${i}"></div>` : '';
+      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, einzel ? 'Biegung GZG – M-χ-Beziehung · SIA 262:2025' : 'Biegung GZG · SIA 262:2025')}
+        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG${einzel ? ' – M-χ-Beziehung' : ''}</div><div class="a4-formula">${biegungGzgFormeln(r)}</div>${mchiDiagramm}</div>
         </div>${footer()}</article>`);
       seite++;
       // Seite C: Querkraft

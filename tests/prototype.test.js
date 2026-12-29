@@ -49,7 +49,7 @@ global.MChi = require(path.join(root, 'assets/m-chi.js'));
 global.MChiDiagram = require(path.join(root, 'assets/m-chi-diagram.js'));
 
 const appCode = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
-vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, state };', { filename: 'app.js' });
+vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, state };', { filename: 'app.js' });
 
 ok(typeof loadCb === 'function', 'load-Handler registriert');
 loadCb();
@@ -66,7 +66,14 @@ includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
 includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
 includes(el('reportPages').innerHTML, '<article', 'Bericht gerendert');
 ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
-includes(el('mchiDiagram').innerHTML, '<svg', 'M-χ-Diagramm gerendert');
+ok(el('mchiPanel').style.display === 'none', 'M-χ-Panel bei mehreren Positionen versteckt');
+ok(el('mchiDiagram').innerHTML === '', 'M-χ-Diagramm bei mehreren Positionen nicht gerendert');
+ok(!el('reportPages').innerHTML.includes('data-mchi'), 'Bericht ohne M-χ-Diagramme bei mehreren Positionen');
+
+// --- Einheitlicher Katalog: "Neue Berechnung" behält alle Positionen ---
+app.goEditor('neu');
+ok(app.state.positionen.length === 2, 'goEditor behält alle Positionen');
+ok(el('btnAddRow').style.display === '', 'Position hinzufügen weiterhin verfügbar');
 
 function includes(haystack, needle, label) { ok(haystack.includes(needle), label); }
 
@@ -79,15 +86,22 @@ includes(el('gztRows').innerHTML, 'Decke EG', 'Ergebnisse nach Update');
 app.appDeleteRow(1);
 ok(app.state.positionen.length === 1, 'Position gelöscht');
 ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 4, 'Bericht nach Löschung 4 Seiten');
+ok(el('mchiPanel').style.display === '', 'M-χ-Panel bei einer Position sichtbar');
+includes(el('mchiDiagram').innerHTML, '<svg', 'M-χ-Diagramm bei Einzelquerschnitt');
+includes(el('reportPages').innerHTML, 'data-mchi="0"', 'Einzelbericht mit M-χ-Diagramm');
 
 // --- HTML-Struktur ---
 const html = fs.readFileSync(path.join(root, 'ux-prototyp.html'), 'utf8');
 ['assets/m-chi.js', 'assets/m-chi-diagram.js', 'assets/calc.js', 'assets/render.js', 'assets/app.js'].forEach(function (src) {
   includes(html, src, 'HTML bindet ' + src);
 });
-['positionRows', 'herleitungRows', 'gztRows', 'gzgRows', 'qkRows', 'mengeRows', 'reportPages', 'fileInput'].forEach(function (id) {
+['positionRows', 'herleitungRows', 'gztRows', 'gzgRows', 'qkRows', 'mengeRows', 'reportPages', 'fileInput', 'mchiPanel'].forEach(function (id) {
   includes(html, 'id="' + id + '"', 'HTML Container #' + id);
 });
+includes(html, "goEditor('neu')", 'HTML Neue Berechnung (einheitlicher Katalog)');
+ok(!html.includes("goEditor('einzel')") && !html.includes("goEditor('projekt')"), 'HTML ohne alte Modus-Cards');
+ok(!html.includes('proto-banner'), 'HTML ohne gelbe Infoblätter');
+includes(html, '<th>h [mm]</th><th>Beton</th>', 'HTML Editor: h vor Betongüte');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);

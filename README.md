@@ -4,7 +4,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 ## Zielbild
 
-- **Landing Page:** Neue Berechnung (Einzelquerschnitt) · Neues Projekt (mehrere Querschnitte) · Datei öffnen
+- **Landing Page:** Neue Berechnung / Projektkatalog (beliebig viele Positionen – eine Einzelberechnung ist ein Katalog mit einer Position) · Datei öffnen
 - **Rechen-Engine:** C# mit kommentierten Formeln (Normreferenz, Herleitung, Zahlenbeispiel) und Unit-Test pro Formel, als WebAssembly im Browser (offline-fähig)
 - **Frontend:** JavaScript, Single-Page-Flow: Landing → Editor → Ergebnisse → Mengentabelle → Statikbericht
 - **Speicherung:** JSON-Dateien lokal beim Benutzer (nur vollständige Eingaben speicherbar)
@@ -14,7 +14,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand, M-χ-Kurve mit Tension Stiffening und m_Rd,GZG bei σ_s,adm (Stahl bis f_sk, γ_s = 1.0)
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; interaktiv im Prototyp (Position/Richtung wählbar) und im Statikbericht/PDF eingebettet
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; informativ nur für Einzelquerschnitte (Plausibilisierung), im Prototyp und im Statikbericht/PDF eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -40,7 +40,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 ## Statikbericht und Normgrundlagen
 
 - Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (M-χ) und Querkraft sowie die Mengenberechnung.
-- Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagrammen, Querkraft) → insgesamt 1 + 3·N Seiten.
+- Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG, Querkraft) → insgesamt 1 + 3·N Seiten; M-χ-Diagramme nur im Bericht eines Einzelquerschnitts.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
 
 ## Validierung und UX
@@ -48,6 +48,13 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - `Calc.validiereProjekt(...)` prüft alle Eingaben (Wertebereiche und Pflichtfelder); nur gültige Projekte können als JSON gespeichert werden.
 - `Calc.projektAusJson(...)` validiert beim Laden und wirft verständliche Fehlermeldungen.
 - Numerische Eingabefelder zeigen Browser-Meldungen bei ungültigen Werten (z. B. Teilung s > 0, k_s zwischen 0 und 1, α zwischen 0 und 90°); das Datenmodell bleibt bei ungültigen Werten unverändert.
+
+## UX-Feinschliff (Schweizer Standardmasse & Katalog)
+
+- Stabdurchmesser Φ und φ_w als Dropdown mit Schweizer Standardmassen (8, 10, 12, 14, 16, 18, 20, 22, 26, 30 mm).
+- Einheitlicher Katalog: „Neue Berechnung“ und „Neues Projekt“ sind ein Flow – beliebig viele Positionen, eine Einzelberechnung = eine Position.
+- Druckfeldneigung α und Grösstkorn D_max stehen beim Querkraftwiderstand GZT; Spaltenreihenfolge in der Positionstabelle: h vor Betongüte.
+- M-χ-Kurve und Bericht-Diagramme nur für Einzelquerschnitte (Plausibilisierung); gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
 - JSON-Export verwendet einen bereinigten Dateinamen aus dem Projektnamen (`Calc.dateinameFuerProjekt`).
 
 ## Stabdurchmesser und Header

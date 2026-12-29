@@ -10,9 +10,7 @@ var state = {
   positionen: Calc.defaultPositionen()
 };
 
-// --- Navigation (unverändert aus dem Prototyp) ---
-var editorMode = 'projekt';
-
+// --- Navigation ---
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
   document.getElementById('screen-' + id).classList.add('active');
@@ -20,24 +18,20 @@ function showScreen(id) {
 }
 
 function goEditor(mode) {
-  editorMode = mode;
   var badge = document.getElementById('editorMode');
   var meta = document.getElementById('editorMeta');
   var addBtn = document.getElementById('btnAddRow');
-  if (mode === 'einzel') {
-    badge.textContent = 'Neue Berechnung';
-    meta.textContent = 'Einzelquerschnitt – genau eine Position';
-    state.positionen = state.positionen.slice(0, 1);
-    addBtn.style.display = 'none';
-  } else if (mode === 'projekt') {
-    badge.textContent = 'Neues Projekt';
-    meta.textContent = 'Mehrere Positionen mit gemeinsamen Parametern';
-    addBtn.style.display = '';
-  } else {
+  if (mode === 'load') {
     badge.textContent = 'Datei öffnen';
-    meta.textContent = 'JSON-Datei laden – entweder eine Einzelberechnung oder ein komplettes Projekt';
+    meta.textContent = 'JSON-Datei laden – Projektkatalog weiterbearbeiten';
     addBtn.style.display = '';
     document.getElementById('fileInput').click();
+  } else {
+    // Einheitlicher Katalog: "Neue Berechnung" und "Neues Projekt" sind dasselbe –
+    // eine einzelne Berechnung ist ein Katalog mit genau einer Position.
+    badge.textContent = 'Neue Berechnung';
+    meta.textContent = 'Katalog mit beliebig vielen Positionen – eine einzelne Berechnung hat genau eine Position';
+    addBtn.style.display = '';
   }
   appRender();
   showScreen('editor');
@@ -76,6 +70,8 @@ function fillReportDiagrams(ergebnisse) {
 }
 
 function appMchiDiagram() {
+  // M-χ-Kurve nur informativ für Einzelquerschnitte (Plausibilisierung)
+  if (state.positionen.length !== 1) return;
   var sel = document.getElementById('mchiPos');
   var i = parseInt(sel.value, 10);
   var richtung = document.getElementById('mchiRichtung').value;
@@ -91,6 +87,9 @@ function appMchiDiagram() {
 }
 
 function appRenderResults(projekt) {
+  // M-χ-Panel nur bei genau einer Position anzeigen
+  var mchiPanel = document.getElementById('mchiPanel');
+  if (mchiPanel) mchiPanel.style.display = projekt.ergebnisse.length === 1 ? '' : 'none';
   document.getElementById('herleitungRows').innerHTML = Render.herleitung(projekt.ergebnisse);
   document.getElementById('gztRows').innerHTML = Render.gztRows(projekt.ergebnisse);
   document.getElementById('gzgRows').innerHTML = Render.gzgRows(projekt.ergebnisse);
