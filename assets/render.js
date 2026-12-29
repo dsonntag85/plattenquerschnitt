@@ -109,6 +109,31 @@
   }
 
   // --- Mengen ---
+  // Auf-/zuklappbare M-χ-Panels pro Querschnitt für die Ergebnisübersicht
+  function mchiPanels(ergebnisse, richtungen) {
+    return ergebnisse.map((r, i) => {
+      const p = r.position;
+      const richtung = (richtungen && richtungen[i]) || 'x';
+      return `<div class="panel mchi-panel">
+        <div class="panel-header" onclick="toggleMchi(${i})" style="cursor:pointer;">
+          <div><h2>M-χ-Beziehung – ${esc(p.name)}</h2><div class="meta">Momenten-Krümmungs-Kurve · violetter Punkt = GZG-Arbeitspunkt bei σ<sub>s,adm</sub> · Klick zum Ein-/Ausklappen</div></div>
+          <span class="collapse-toggle" id="mchiChevron-${i}">▼</span>
+        </div>
+        <div class="panel-body" id="mchiBody-${i}">
+          <div class="mchi-graphik" id="mchiGraphik-${i}"></div>
+          <div class="mchi-controls">
+            <label for="mchiRichtung-${i}">Richtung</label>
+            <select id="mchiRichtung-${i}" onchange="appMchiRichtung(${i},this.value)">
+              <option value="x"${richtung === 'x' ? ' selected' : ''}>x (1. Lage)</option>
+              <option value="y"${richtung === 'y' ? ' selected' : ''}>y (2. Lage)</option>
+            </select>
+          </div>
+          <div class="mchi-diagram" id="mchiDiagram-${i}"></div>
+          <div class="mchi-kennwerte" id="mchiKennwerte-${i}"></div>
+        </div>
+      </div>`;
+    }).join('\n');
+  }
   function mengenRows(ergebnisse) {
     return ergebnisse.map((r, i) => {
       const p = r.position, m = r.mengen;
@@ -232,11 +257,9 @@
         <div class="a4-block"><div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div><div class="a4-formula">${biegungGztFormeln(r)}</div></div>
         </div>${footer()}</article>`);
       seite++;
-      // Seite B: Biegung GZG – M-χ-Diagramme nur für Einzelquerschnitte (Plausibilisierung)
-      const einzel = ergebnisse.length === 1;
-      const mchiDiagramm = einzel ? `<div class="a4-mchi" data-mchi="${i}"></div>` : '';
-      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, einzel ? 'Biegung GZG – M-χ-Beziehung · SIA 262:2025' : 'Biegung GZG · SIA 262:2025')}
-        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG${einzel ? ' – M-χ-Beziehung' : ''}</div><div class="a4-formula">${biegungGzgFormeln(r)}</div>${mchiDiagramm}</div>
+      // Seite B: Biegung GZG mit M-χ-Diagrammen (für jeden Querschnitt)
+      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Biegung GZG – M-χ-Beziehung · SIA 262:2025')}
+        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div><div class="a4-formula">${biegungGzgFormeln(r)}</div><div class="a4-mchi" data-mchi="${i}"></div></div>
         </div>${footer()}</article>`);
       seite++;
       // Seite C: Querkraft
@@ -251,7 +274,7 @@
   return {
     fmt, num, esc,
     editorRows, herleitung,
-    gztRows, gzgRows, qkRows, mengenRows,
+    gztRows, gzgRows, qkRows, mengenRows, mchiPanels,
     bericht
   };
 });
