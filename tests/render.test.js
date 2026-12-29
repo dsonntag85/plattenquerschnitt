@@ -1,0 +1,63 @@
+// Tests für das Rendering-Modul assets/render.js (reine HTML-Builder).
+// Aufruf: node tests/render.test.js
+'use strict';
+const Calc = require('../assets/calc.js');
+const Render = require('../assets/render.js');
+
+let failed = 0, count = 0;
+function ok(cond, label) { count++; if (!cond) { failed++; console.log('FAIL ' + label); } }
+function includes(haystack, needle, label) { ok(haystack.includes(needle), label + ' (erwartet: ' + needle + ')'); }
+
+const proj = Calc.berechneProjekt(Calc.defaultPositionen(), {});
+const erg = proj.ergebnisse;
+
+const editor = Render.editorRows(erg);
+includes(editor, 'Decke EG', 'Editor Name');
+includes(editor, 'appUpdate(0,', 'Editor Event');
+includes(editor, '5,24', 'Editor asVorh');
+includes(editor, 'appDeleteRow(1)', 'Editor Löschen');
+
+const her = Render.herleitung(erg);
+includes(her, 'id="herleitung-0"', 'Herleitung P1');
+includes(her, 'id="herleitung-1"', 'Herleitung P2');
+includes(her, '489.7', 'Herleitung sigmaSAds');
+
+const gzt = Render.gztRows(erg);
+includes(gzt, '36.0', 'GZT mRdX P1');
+includes(gzt, '33.7', 'GZT mRdY P1');
+includes(gzt, '83.9', 'GZT mRdX P2');
+
+const gzg = Render.gzgRows(erg);
+includes(gzg, '38.5', 'GZG x P1');
+includes(gzg, '36.0', 'GZG y P1');
+includes(gzg, '86.7', 'GZG x P2');
+includes(gzg, '82.6', 'GZG y P2');
+includes(gzg, 'm_Rd,GZG,x', 'GZG Hover x');
+
+const qk = Render.qkRows(erg);
+includes(qk, '111.1', 'QK P1 vRdPlatte');
+includes(qk, '153.5', 'QK P2 vRdPlatte');
+includes(qk, "appUpdate(0,'phiW'", 'QK Input phiW');
+
+const mengen = Render.mengenRows(erg);
+includes(mengen, '10,00', 'Mengen Kubatur P1');
+includes(mengen, '82,3', 'Mengen Gehalt P1');
+includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
+
+const bericht = Render.bericht('Test', erg, proj.total, proj.global);
+ok((bericht.match(/<article/g) || []).length === 5, 'Bericht 5 Seiten');
+includes(bericht, 'Seite 1 von 5', 'Bericht Footer 1');
+includes(bericht, 'Seite 5 von 5', 'Bericht Footer 5');
+includes(bericht, 'data-mchi="0"', 'Bericht Diagramm P1');
+includes(bericht, 'data-mchi="1"', 'Bericht Diagramm P2');
+includes(bericht, '\\(', 'Bericht MathJax');
+includes(bericht, 'M-χ-Beziehung', 'Bericht GZG Titel');
+includes(bericht, 'Test', 'Bericht Projektname');
+
+const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});
+const berichtEinzel = Render.bericht('', einzel.ergebnisse, einzel.total, einzel.global);
+ok((berichtEinzel.match(/<article/g) || []).length === 3, 'Einzelbericht 3 Seiten');
+includes(berichtEinzel, 'Seite 1 von 3', 'Einzelbericht Footer');
+
+console.log(`${count - failed}/${count} Prüfungen bestanden`);
+process.exit(failed ? 1 : 0);

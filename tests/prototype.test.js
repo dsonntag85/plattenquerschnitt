@@ -1,26 +1,33 @@
-// Integrationstest für ux-prototyp.html: führt die Inline-Skripte mit einem DOM-Stub aus und prüft
-// M-χ-Diagramm (interaktiv) und Bericht-Einbettung (PDF).
+// Integrationstest für assets/app.js und ux-prototyp.html mit einem DOM-Stub (ohne jsdom).
+// Prüft: Initial-Rendering, Live-Update einer Eingabe, Positionslöschung und Bericht-Neugenerierung.
 // Aufruf: node tests/prototype.test.js
 'use strict';
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'ux-prototyp.html'), 'utf8');
 
+let failed = 0, count = 0;
+function ok(cond, label) { count++; if (!cond) { failed++; console.log('FAIL ' + label); } else console.log('PASS ' + label); }
+
+// --- DOM-Stub ---
 const elements = {};
 function el(id) {
   if (!elements[id]) {
     elements[id] = {
-      id: id, innerHTML: '', textContent: '',
-      value: id === 'mchiPos' ? 'P1' : id === 'mchiRichtung' ? 'x' : '',
-      style: {},
+      id, innerHTML: '', textContent: '', value: '',
+      style: {}, disabled: false,
       addEventListener() {}, setAttribute() {}, getAttribute() { return null; },
-      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }
+      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+      querySelector() { return null; }, querySelectorAll() { return []; },
+      closest() { return null; }, click() {}, remove() {}
     };
   }
   return elements[id];
 }
+el('mchiPos').value = '0';
+el('mchiRichtung').value = 'x';
+
 let loadCb = null;
 global.window = {
   addEventListener(ev, cb) { if (ev === 'load') loadCb = cb; },
@@ -28,27 +35,59 @@ global.window = {
 };
 global.document = {
   getElementById: el,
-  querySelectorAll() { return { forEach() {} }; },
-  createElement() { return { style: {}, setAttribute() {} }; },
+  querySelectorAll() { return { forEach() {} , length: 0 }; },
+  createElement() { return { style: {}, setAttribute() {}, click() {}, remove() {} }; },
   body: { appendChild() {} },
   addEventListener() {}
 };
+global.setInterval = function () { return 0; };
+global.clearInterval = function () {};
+
+global.Calc = require(path.join(root, 'assets/calc.js'));
+global.Render = require(path.join(root, 'assets/render.js'));
 global.MChi = require(path.join(root, 'assets/m-chi.js'));
 global.MChiDiagram = require(path.join(root, 'assets/m-chi-diagram.js'));
 
-const scripts = [...html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-console.log('Inline-Skripte gefunden: ' + scripts.length);
-for (const code of scripts) vm.runInThisContext(code, { filename: 'ux-prototyp.inline.js' });
-if (!loadCb) throw new Error('load-Handler nicht registriert');
+const appCode = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
+vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, state };', { filename: 'app.js' });
+
+ok(typeof loadCb === 'function', 'load-Handler registriert');
 loadCb();
 
-function assert(cond, msg) { if (!cond) { console.log('FAIL ' + msg); process.exitCode = 1; } else console.log('PASS ' + msg); }
-assert(elements['mchiDiagram'].innerHTML.includes('<svg'), 'Interaktives Diagramm gefüllt');
-assert(elements['mchiDiagram'].innerHTML.includes('m_Rd,GZG'), 'GZG-Punkt im Diagramm');
-assert(elements['mchiKennwerte'].innerHTML.includes('σ_s,adm'), 'Kennwerte gefüllt');
-for (const p of ['p1', 'p2']) {
-  const htmlBer = elements['bericht-mchi-' + p].innerHTML;
-  assert((htmlBer.match(/<svg/g) || []).length === 2, 'Bericht ' + p + ': 2 Diagramme');
-  assert(htmlBer.includes('Richtung y'), 'Bericht ' + p + ': Richtung y enthalten');
-}
-console.log('Prototype-Integration OK');
+const app = globalThis.__app;
+
+// --- Initial-Rendering ---
+includes(el('positionRows').innerHTML, 'Decke EG', 'Editor gerendert');
+includes(el('positionRows').innerHTML, 'appUpdate(0,', 'Editor Events');
+includes(el('gztRows').innerHTML, '36.0', 'GZT gerendert');
+includes(el('gzgRows').innerHTML, '38.5', 'GZG gerendert');
+includes(el('qkRows').innerHTML, '111.1', 'Querkraft gerendert');
+includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
+includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
+includes(el('reportPages').innerHTML, '<article', 'Bericht gerendert');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 5, 'Bericht 5 Seiten');
+includes(el('mchiDiagram').innerHTML, '<svg', 'M-χ-Diagramm gerendert');
+
+function includes(haystack, needle, label) { ok(haystack.includes(needle), label); }
+
+// --- Live-Update einer Eingabe ---
+app.appUpdate(0, 'ds', 12);
+ok(app.state.positionen[0].ds === 12, 'Live-Update ds = 12');
+includes(el('gztRows').innerHTML, 'Decke EG', 'Ergebnisse nach Update');
+
+// --- Positionslöschung und Bericht-Neugenerierung ---
+app.appDeleteRow(1);
+ok(app.state.positionen.length === 1, 'Position gelöscht');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 3, 'Bericht nach Löschung 3 Seiten');
+
+// --- HTML-Struktur ---
+const html = fs.readFileSync(path.join(root, 'ux-prototyp.html'), 'utf8');
+['assets/m-chi.js', 'assets/m-chi-diagram.js', 'assets/calc.js', 'assets/render.js', 'assets/app.js'].forEach(function (src) {
+  includes(html, src, 'HTML bindet ' + src);
+});
+['positionRows', 'herleitungRows', 'gztRows', 'gzgRows', 'qkRows', 'mengeRows', 'reportPages', 'fileInput'].forEach(function (id) {
+  includes(html, 'id="' + id + '"', 'HTML Container #' + id);
+});
+
+console.log(`${count - failed}/${count} Prüfungen bestanden`);
+process.exit(failed ? 1 : 0);
