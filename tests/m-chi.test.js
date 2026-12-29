@@ -1,0 +1,64 @@
+// Tests für den JS-Port des M-χ-Moduls (assets/m-chi.js) und die SVG-Darstellung (assets/m-chi-diagram.js).
+// Referenzwerte: tests/m-chi-reference.json, erzeugt mit der C#-Engine (Sia262.Engine, Branch vibe/engine-grundgeruest).
+// Aufruf: node tests/m-chi.test.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const MChi = require('../assets/m-chi.js');
+const MChiDiagram = require('../assets/m-chi-diagram.js');
+const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'm-chi-reference.json'), 'utf8'));
+
+let failed = 0, count = 0;
+function near(expected, actual, label, relTol = 1e-7) {
+  count++;
+  const tol = relTol * Math.max(1, Math.abs(expected));
+  if (Math.abs(expected - actual) > tol) { failed++; console.log(`FAIL ${label}: erwartet ${expected}, erhalten ${actual}`); }
+}
+function ok(cond, label) { count++; if (!cond) { failed++; console.log(`FAIL ${label}`); } }
+
+for (const r of ref) {
+  const a = MChi.analyseGzg(r.h, r.cv, r.ds, r.s, r.fcd, r.fctm, r.fyk, r.wNom, r.zweiteLage);
+  const f = 1000 / r.s;
+  const tag = r.pos;
+  near(r.sigmaSAds, a.sigmaSAds, tag + ' sigmaSAds');
+  near(r.d, a.d, tag + ' d');
+  near(r.asVorh, a.asVorh, tag + ' asVorh');
+  near(r.mcr, a.ergebnis.Mcr * f, tag + ' Mcr');
+  near(r.chiCr, a.ergebnis.ChiCr, tag + ' chiCr');
+  near(r.my, a.ergebnis.My * f, tag + ' My');
+  near(r.chiY, a.ergebnis.ChiY, tag + ' chiY');
+  near(r.mRd, a.ergebnis.MRd * f, tag + ' MRd');
+  near(r.chiU, a.ergebnis.ChiU, tag + ' chiU');
+  near(r.xu, a.ergebnis.Xu, tag + ' Xu');
+  near(r.gzgM, a.gzg.M * f, tag + ' gzgM');
+  near(r.gzgChi, a.gzg.ChiProMeter, tag + ' gzgChi');
+  near(r.gzgX, a.gzg.X, tag + ' gzgX');
+  near(r.gzgSigmaS, a.gzg.SigmaS, tag + ' gzgSigmaS');
+  near(r.gzgEpsS, a.gzg.EpsS, tag + ' gzgEpsS');
+  near(r.gzgZ, a.gzg.Z, tag + ' gzgZ');
+  near(r.gzgMRd, a.gzg.MRd * f, tag + ' gzgMRd');
+  ok(r.gzgZielErreicht === a.gzg.ZielErreicht, tag + ' ZielErreicht');
+  const nackt = a.kurveNackt.Punkte;
+  const gem = a.ergebnis.Punkte;
+  ok(nackt.length === r.kurveNackt.length, tag + ' nackt Laenge');
+  ok(gem.length === r.kurveGemaessigt.length, tag + ' gemaessigt Laenge');
+  for (let i = 0; i < r.kurveNackt.length; i++) {
+    near(r.kurveNackt[i][0], nackt[i].ChiProMeter, `${tag} nackt[${i}].chi`);
+    near(r.kurveNackt[i][1], nackt[i].M * f, `${tag} nackt[${i}].M`);
+    near(r.kurveGemaessigt[i][0], gem[i].ChiProMeter, `${tag} gemaessigt[${i}].chi`);
+    near(r.kurveGemaessigt[i][1], gem[i].M * f, `${tag} gemaessigt[${i}].M`);
+  }
+  const g = MChi.mrdGzg(r.h, r.cv, r.ds, r.s, r.fcd, r.fctm, r.fyk, r.wNom, r.zweiteLage);
+  near(r.gzgM, g.M, tag + ' mrdGzg.M');
+  near(r.gzgZ, g.Z, tag + ' mrdGzg.Z');
+
+  const svg = MChiDiagram.svg(a, { s: r.s, titel: r.pos });
+  ok(svg.includes('<svg') && svg.includes('</svg>'), tag + ' SVG gueltig');
+  ['M_cr', 'M_y', 'M_Rd', 'm_Rd,GZG', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
+    ok(svg.includes(l), tag + ' SVG enthaelt ' + l);
+  });
+  ok(svg.split('<circle').length - 1 === 4, tag + ' SVG 4 Marker');
+  ok(MChiDiagram.kennwerte(a, r.s).includes('m_Rd,GZG'), tag + ' Kennwerte');
+}
+console.log(`${count - failed}/${count} Pruefungen bestanden`);
+process.exit(failed ? 1 : 0);

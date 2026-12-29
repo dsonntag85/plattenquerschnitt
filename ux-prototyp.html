@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UX-Prototyp (nicht funktional) – plattenquerschnitt</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --surface: #ffffff; --surface-alt: #f8fafc;
+    --border: #d5dde6; --border-strong: #9fb0c3;
+    --text: #0f172a; --muted: #526071;
+    --primary: #0f4c81; --primary-hover: #0a3760; --primary-soft: #e6f0f8;
+    --ok-bg: #dcfce7; --ok-text: #166534; --err-bg: #fee2e2; --err-text: #991b1b;
+    --warn-bg: #fef08a; --warn-text: #854d0e;
+    --radius: 8px; --shadow: 0 1px 3px rgba(15,23,42,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+
+  .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .topbar .title { font-weight: 700; color: var(--primary); font-size: 15px; }
+  .topbar .title small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .topbar .brand { display: flex; align-items: center; gap: 12px; }
+  .topbar .brand img { height: 30px; }
+  .hero-logo { height: 54px; margin-bottom: 18px; }
+
+  .btn { appearance: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--surface-alt); border-color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+  .btn-danger { color: var(--err-text); border-color: #fca5a5; background: #fff5f5; }
+
+  .screen { display: none; max-width: 1680px; margin: 0 auto; padding: 18px 20px 40px; }
+  .screen.active { display: block; }
+
+  .proto-banner { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fde047; border-radius: var(--radius); padding: 8px 14px; font-size: 12.5px; font-weight: 600; margin-bottom: 16px; }
+  .steps { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .steps b { color: var(--primary); }
+
+  .landing-hero { text-align: center; padding: 48px 20px 32px; }
+  .landing-hero h1 { color: var(--primary); margin: 0 0 8px; font-size: 26px; }
+  .landing-hero p { color: var(--muted); margin: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; cursor: pointer; transition: all .15s ease; }
+  .card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(15,76,129,.12); transform: translateY(-2px); }
+  .card .num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 6px; font-size: 17px; color: var(--primary); }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+  .panel-header h2 { margin: 0; font-size: 14.5px; }
+  .panel-header .meta { font-size: 12px; color: var(--muted); }
+  .panel-body { padding: 16px; }
+  .info-text { font-size: 13px; color: var(--text); }
+  .info-text ol { margin: 6px 0 0; padding-left: 20px; }
+  .info-text li { margin-bottom: 4px; }
+
+  .param-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .param-group { display: flex; flex-direction: column; gap: 3px; }
+  .param-group label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .param-group input, .param-group select { height: 32px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 5px; font-size: 12.5px; background: #fff; }
+  .collapse-toggle { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--primary); }
+  .collapsible { display: none; }
+  .collapsible.open { display: block; }
+
+  input[type="text"], input[type="number"], select { padding: 4px 6px; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 12px; background: #fff; }
+
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table.calc { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.calc th, table.calc td { border: 1px solid var(--border); padding: 6px 7px; text-align: right; white-space: nowrap; }
+  table.calc th { background: #eef3f8; font-weight: 700; text-align: center; }
+  table.calc td.left, table.calc th.left { text-align: left; }
+  table.calc td.center, table.calc th.center { text-align: center; }
+  table.calc input, table.calc select { width: 90px; }
+  table.calc tfoot td { font-weight: 700; background: var(--surface-alt); }
+  table.calc th.group-ausmass { background: #dbeafe; color: #1e3a8a; }
+  td.cell-vorh, td.cell-vol, td.cell-st1, td.cell-st13 { font-weight: 600; }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .badge-err { background: var(--err-bg); color: var(--err-text); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .mode-badge { background: var(--primary-soft); color: var(--primary); }
+  .highlight { font-weight: 700; }
+  #hoverTooltip { display: none; position: fixed; z-index: 1000; max-width: 420px; background: #fff; border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: 0 6px 20px rgba(15,23,42,.2); padding: 8px 10px; font-size: 12px; line-height: 1.5; }
+  [data-hover] { cursor: help; }
+
+  .erf-open { cursor: pointer; color: var(--primary); border-bottom: 1px dotted var(--primary); font-weight: 600; }
+  .herleitung-block { border: 1px solid var(--border); border-radius: 5px; padding: 10px 14px; background: #fff; margin-bottom: 10px; }
+  .herleitung-block h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--primary); }
+  .formel-line { font-size: 12.5px; padding: 3px 0; border-bottom: 1px dotted #e2e8f0; }
+  .formel-line:last-child { border-bottom: none; }
+  .formel-line .result { font-weight: 700; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .actions .spacer { flex: 1; }
+
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .kv-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 12.5px; }
+  .kv-key { color: var(--muted); }
+  .kv-val { font-weight: 600; }
+
+  .report-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .a4-page { width: 210mm; min-height: 297mm; background: #fff; padding: 12mm 14mm; border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(15,23,42,.12); display: flex; flex-direction: column; justify-content: space-between; font-size: 10pt; }
+  .a4-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 10px; }
+  .a4-header h3 { margin: 0; font-size: 13pt; color: var(--primary); }
+  .a4-header .sub { font-size: 9.5pt; color: #475569; }
+  .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 10px; }
+  .a4-block { border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 10px; margin-bottom: 8px; }
+  .a4-block-title { font-size: 10pt; font-weight: 700; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-bottom: 5px; }
+  .a4-block .kv-row { font-size: 9.5pt; }
+  .a4-formula { font-size: 8.5pt; color: var(--muted); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 6px 10px; margin-top: 8px; line-height: 1.7; }
+  .a4-footer { display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 4px; margin-top: 6px; }
+
+  .mchi-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .mchi-controls label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .mchi-controls select { height: 32px; }
+  #mchiDiagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
+  .mchi-kennwerte { font-size: 12.5px; margin-top: 10px; line-height: 1.8; }
+  .a4-mchi { display: flex; gap: 8px; margin-top: 8px; }
+  .a4-mchi > div { flex: 1 1 0; min-width: 0; }
+  .a4-mchi svg { width: 100%; height: auto; display: block; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 8mm; }
+    body { background: #fff; }
+    .topbar, .no-print, .proto-banner { display: none !important; }
+    .screen { display: none !important; padding: 0; max-width: none; }
+    .screen.active { display: block !important; }
+    .report-pages { display: block; }
+    .a4-page { width: 100%; min-height: 277mm; border: none; box-shadow: none; padding: 2mm; page-break-after: always; }
+    .a4-page:last-child { page-break-after: auto; }
+  }
+</style>
+  <!-- MathJax fuer schoene Formeldarstellung (Prototype via CDN; Produktion lokal buendeln fuer Offline) -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="brand">
+    <img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" />
+    <div class="title">plattenquerschnitt <small>UX/UI-Prototyp · nicht funktional · Beispielwerte</small></div>
+  </div>
+  <button class="btn btn-sm" id="btnHome" type="button">⌂ Startseite</button>
+</div>
+
+<!-- ============ LANDING ============ -->
+<section class="screen active" id="screen-landing">
+  <div class="proto-banner">PROTOTYP: Navigation, Layout und Demo-Rechnungen – keine vollwertige Berechnungslogik, keine Speicherung.</div>
+  <div class="landing-hero">
+    <img src="assets/zpf_logo.svg" class="hero-logo" alt="ZPF Ingenieure Basel" />
+    <h1>Plattenbemessung nach SIA 262:2025</h1>
+    <p>Wie möchtest du fortfahren?</p>
+  </div>
+  <div class="cards">
+    <div class="card" onclick="goEditor('einzel')">
+      <span class="num">1</span>
+      <h2>Neue Berechnung</h2>
+      <p>Unabhängige Einzelberechnung für einen einzelnen Querschnitt. Ergebnis und Bericht für genau eine Position.</p>
+    </div>
+    <div class="card" onclick="goEditor('projekt')">
+      <span class="num">2</span>
+      <h2>Neues Projekt</h2>
+      <p>Mehrere Positionen/Querschnitte mit gemeinsamen Parametern, inkl. Mengenermittlung (Beton &amp; Stahl) und Projektbericht.</p>
+    </div>
+    <div class="card" onclick="goEditor('load')">
+      <span class="num">3</span>
+      <h2>Datei öffnen</h2>
+      <p>Bestehende JSON-Datei laden – entweder eine Einzelberechnung oder ein komplettes Projekt weiterbearbeiten.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCHRITT 1: EDITOR ============ -->
+<section class="screen" id="screen-editor">
+  <div class="steps">Schritt <b>1 von 3</b> · Positionen &amp; Bewehrung</div>
+  <div class="proto-banner">PROTOTYP: 2 Beispiel-Positionen. a_s,vorh wird live aus Φ und Teilung nachgerechnet (Demo); a_s,erf ist ein Beispielwert. Voreinstellungen: Stahl = B500B, Betondeckung = 30 mm.</div>
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Editor <span class="badge mode-badge" id="editorMode">Modus</span></h2>
+        <div class="meta" id="editorMeta"></div>
+      </div>
+      <div class="param-group" style="min-width:260px;">
+        <label for="projectName">Projekt-/Bauteilname</label>
+        <input type="text" id="projectName" placeholder="z. B. Decke EG – Projekt XY" style="width:100%;" />
+      </div>
+    </div>
+    <div class="panel-body">
+      <span class="collapse-toggle" onclick="toggleParams()">⚙ Globale Parameter <span id="paramChevron">▼</span></span>
+      <div class="collapsible open" id="globalParams" style="margin-top:12px;">
+        <div class="param-grid">
+          <div class="param-group"><label>Betondeckung oben c_v,o [mm]</label><input type="number" value="30" /></div>
+          <div class="param-group"><label>Betondeckung unten c_v,u [mm]</label><input type="number" value="30" /></div>
+          <div class="param-group"><label>Anforderung Rissbreite</label><select><option value="">bitte wählen</option><option>Normale Anforderungen (0.70 mm)</option><option>Erhöhte Anforderungen (0.50 mm)</option><option>Hohe Anforderungen (0.20 mm)</option></select></div>
+          <div class="param-group"><label>Bewehrungsstahl</label><select><option>B500A</option><option selected>B500B</option><option>B500C</option></select></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Positionen / Querschnitte</h2>
+        <div class="meta">a_s,erf = erforderliche Mindestbewehrung · a_s,vorh = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a_s,erf öffnet die vollständige Herleitung</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnAddRow" type="button" onclick="addRow()">+ Position hinzufügen</button>
+    </div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead>
+          <tr>
+            <th class="left">Pos. / Bauteil</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th>
+            <th>a_s,vorh<br>[cm²/m]</th><th>a_s,erf<br>[cm²/m]</th><th class="center">Ausnutzung</th>
+            <th class="center">Zugfestigkeit reduzieren (k_s)</th><th class="center">Aktion</th>
+          </tr>
+        </thead>
+        <tbody id="positionRows">
+          <tr data-erf="4.83">
+            <td class="left"><input type="text" value="Decke EG" style="width:140px;" /></td>
+            <td><select><option selected>C25/30</option><option>C20/25</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
+            <td><input type="number" class="inp-ds" value="10" oninput="recalcRow(this.closest('tr'))" /></td>
+            <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
+            <td class="cell-vorh" data-hover="a_s,vorh = (π·Φ²/4)·(1000/s) = (π·10²/4)·(1000/150) = 5.24 cm²/m">5,24</td><td class="cell-erf"><span class="erf-value erf-open" data-idx="0" onclick="showHerleitung(0)" data-hover="a_s,erf = max(a_s,Riss ; a_s,Fliess) = max(4.83 ; 4.73) = 4.83 cm²/m · Klick für vollständige Herleitung">4,83</span></td>
+            <td class="center cell-badge" data-hover="Ausnutzung = a_s,erf / a_s,vorh = 4.83 / 5.24 = 92 %"><span class="badge badge-ok">92 %</span></td>
+            <td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="k_s" step="0.05" disabled style="width:70px;" /></td>
+            <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
+          </tr>
+          <tr data-erf="6.41">
+            <td class="left"><input type="text" value="Fundamente" style="width:140px;" /></td>
+            <td><select><option>C20/25</option><option>C25/30</option><option selected>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>
+            <td><input type="number" class="inp-ds" value="12" oninput="recalcRow(this.closest('tr'))" /></td>
+            <td><input type="number" class="inp-s" value="150" oninput="recalcRow(this.closest('tr'))" /></td>
+            <td class="cell-vorh" data-hover="a_s,vorh = (π·Φ²/4)·(1000/s) = (π·12²/4)·(1000/150) = 7.54 cm²/m">7,54</td><td class="cell-erf"><span class="erf-value erf-open" data-idx="1" onclick="showHerleitung(1)" data-hover="a_s,erf = max(a_s,Riss ; a_s,Fliess) = max(6.41 ; 6.05) = 6.41 cm²/m · Klick für vollständige Herleitung">6,41</span></td>
+            <td class="center cell-badge" data-hover="Ausnutzung = a_s,erf / a_s,vorh = 6.41 / 7.54 = 85 %"><span class="badge badge-ok">85 %</span></td>
+            <td class="center"><input type="checkbox" checked onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" value="0.8" step="0.05" style="width:70px;" /></td>
+            <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove()">✕</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="herleitungPanel" style="display:none;">
+    <div class="panel-header">
+      <div>
+        <h2>Herleitung der Ergebnisse</h2>
+        <div class="meta">Formeln nach SIA 262:2025 · Schema: Resultat = Formel mit Zeichen = Formel mit Zahlenwerten = Resultat · exakte Norm-Fundstellen werden in der Implementierung ergänzt</div>
+      </div>
+      <button class="btn btn-sm" type="button" onclick="hideHerleitung()">Schliessen</button>
+    </div>
+    <div class="panel-body">
+      <div id="herleitung-0">
+        <div class="herleitung-block">
+          <h4>P1 · Decke EG – Eingabewerte</h4>
+          <div class="formel-line">h = 200 mm · Beton C25/30 (f<sub>ctm</sub> = 2.6 MPa) · Stahl B500B (f<sub>yk</sub> = 500 MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = 0.50 mm · Φ = 10 mm · Reduktionsfaktor k_s = 1.0</div>
+        </div>
+        <div class="herleitung-block">
+          <h4>Schritt 1–4: Werkstoff- und Geometriewerte</h4>
+          <div class="formel-line">f<sub>ct,eff</sub> = f<sub>ctm</sub> · k_s · Reduktionsfaktor = 2.6 · 1.0 · 1.0 = <span class="result">2.60 MPa</span></div>
+          <div class="formel-line">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9 · E<sub>s</sub> · f<sub>ctm</sub> · w<sub>nom</sub> / Φ)) = min(500 ; √(9 · 205'000 · 2.6 · 0.5 / 10)) = min(500 ; 489.7) = <span class="result">489.7 MPa</span></div>
+          <div class="formel-line">k<sub>t,Rand</sub> = 1 / (1 + 0.5 · min(h,500)/1000) = 1 / (1 + 0.5 · 200/1000) = <span class="result">0.909</span></div>
+          <div class="formel-line">h<sub>eff,Seite</sub> = min(h/2 ; 250) = min(100 ; 250) = <span class="result">100 mm</span></div>
+        </div>
+        <div class="herleitung-block">
+          <h4>Schritt 5–7: Teilnachweise Riss und Fliess</h4>
+          <div class="formel-line">a<sub>s,Riss</sub> = (k<sub>t,Rand</sub> · f<sub>ct,eff</sub> / σ<sub>s,adm</sub>) · h<sub>eff,Seite</sub> · 10 = (0.909 · 2.60 / 489.7) · 100 · 10 = <span class="result">4.83 cm²/m</span></div>
+          <div class="formel-line">k<sub>t,voll</sub> = 1 / (1 + 0.5 · h/1000) = 1 / (1 + 0.5 · 200/1000) = <span class="result">0.909</span></div>
+          <div class="formel-line">a<sub>s,Fliess</sub> = (k<sub>t,voll</sub> · f<sub>ct,eff</sub> / f<sub>yk</sub>) · (h/2) · 10 = (0.909 · 2.60 / 500) · 100 · 10 = <span class="result">4.73 cm²/m</span></div>
+        </div>
+        <div class="herleitung-block">
+          <h4>Schritt 8–9: Massgebender Wert und Ausnutzung</h4>
+          <div class="formel-line">a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = max(4.83 ; 4.73) = <span class="result">4.83 cm²/m</span></div>
+          <div class="formel-line">Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub> = 4.83 / 5.24 = <span class="result">92 %</span> (grün)</div>
+        </div>
+      </div>
+      <div id="herleitung-1" style="display:none;">
+        <div class="herleitung-block">
+          <h4>P2 · Fundamente – Eingabewerte</h4>
+          <div class="formel-line">h = 300 mm · Beton C30/37 (f<sub>ctm</sub> = 2.9 MPa) · Stahl B500B (f<sub>yk</sub> = 500 MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = 0.50 mm · Φ = 12 mm · Reduktionsfaktor k_s = 0.8</div>
+        </div>
+        <div class="herleitung-block">
+          <h4>Schritt 1–4: Werkstoff- und Geometriewerte</h4>
+          <div class="formel-line">f<sub>ct,eff</sub> = f<sub>ctm</sub> · k_s · Reduktionsfaktor = 2.9 · 1.0 · 0.8 = <span class="result">2.32 MPa</span></div>
+          <div class="formel-line">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9 · E<sub>s</sub> · f<sub>ctm</sub> · w<sub>nom</sub> / Φ)) = min(500 ; √(9 · 205'000 · 2.9 · 0.5 / 12)) = min(500 ; 472.2) = <span class="result">472.2 MPa</span></div>
+          <div class="formel-line">k<sub>t,Rand</sub> = 1 / (1 + 0.5 · min(h,500)/1000) = 1 / (1 + 0.5 · 300/1000) = <span class="result">0.870</span></div>
+          <div class="formel-line">h<sub>eff,Seite</sub> = min(h/2 ; 250) = min(150 ; 250) = <span class="result">150 mm</span></div>
+        </div>
+        <div class="herleitung-block">
+          <h4>Schritt 5–7: Teilnachweise Riss und Fliess</h4>
+          <div class="formel-line">a<sub>s,Riss</sub> = (k<sub>t,Rand</sub> · f<sub>ct,eff</sub> / σ<sub>s,adm</sub>) · h<sub>eff,Seite</sub> · 10 = (0.870 · 2.32 / 472.2) · 150 · 10 = <span class="result">6.41 cm²/m</span></div>
+          <div class="formel-line">k<sub>t,voll</sub> = 1 / (1 + 0.5 · h/1000) = 1 / (1 + 0.5 · 300/1000) = <span class="result">0.870</span></div>
+          <div class="formel-line">a<sub>s,Fliess</sub> = (k<sub>t,voll</sub> · f<sub>ct,eff</sub> / f<sub>yk</sub>) · (h/2) · 10 = (0.870 · 2.32 / 500) · 150 · 10 = <span class="result">6.05 cm²/m</span></div>
+        </div>
+        <div class="herleitung-block">
+          <h4>Schritt 8–9: Massgebender Wert und Ausnutzung</h4>
+          <div class="formel-line">a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = max(6.41 ; 6.05) = <span class="result">6.41 cm²/m</span></div>
+          <div class="formel-line">Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub> = 6.41 / 7.54 = <span class="result">85 %</span> (grün)</div>
+        </div>
+      </div>
+      <div id="herleitung-2" style="display:none;">
+        <div class="herleitung-block">
+          <h4>Neue Position (Demo)</h4>
+          <div class="formel-line">Für diese Beispiel-Position sind keine Zahlenwerte hinterlegt. Die Herleitung folgt demselben Schema: f<sub>ct,eff</sub> → σ<sub>s,adm</sub> → k<sub>t,Rand</sub> / h<sub>eff,Seite</sub> → a<sub>s,Riss</sub> → k<sub>t,voll</sub> → a<sub>s,Fliess</sub> → a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) → Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>So funktioniert das Tool</h2></div>
+    <div class="panel-body info-text">
+      <ol>
+        <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a_s,erf bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a_s,vorh interaktiv ein und vergleichst beide Werte sofort.</li>
+        <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn. Alle Resultate werden Schritt für Schritt mit vollständigen Formeln dargestellt.</li>
+        <li><strong>Zusammenfassung:</strong> Mengenermittlung von Beton und Stahl aus der Fläche und dem Bewehrungsgehalt, mit Projekt-Totals.</li>
+        <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Schritt-für-Schritt-Herleitungen, Formeln und SIA-262-Referenzen.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" type="button" onclick="showScreen('landing')">← Zurück</button>
+    <span class="spacer"></span>
+    <button class="btn" type="button" onclick="protoAlert()">JSON speichern</button>
+    <button class="btn btn-primary" type="button" onclick="showScreen('gzt')">Weiter</button>
+  </div>
+</section>
+
+<!-- ============ SCHRITT 2: ERGEBNISSE SCHRITT FÜR SCHRITT ============ -->
+<section class="screen" id="screen-gzt">
+  <div class="steps">Schritt <b>2 von 3</b> · Querschnittswiderstände</div>
+  <div class="proto-banner">PROTOTYP: Ergebnisse Schritt für Schritt mit vollständigen Formeln (Zeichen = Zahlenwerte = Resultat), mathematisch mit MathJax dargestellt.</div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>Globale Parameter (GZT)</h2><div class="meta">Gelten für alle Positionen</div></div></div>
+    <div class="panel-body">
+      <div class="param-grid">
+        <div class="param-group"><label>Druckfeldneigung α [°]</label><input type="number" value="45" /></div>
+        <div class="param-group"><label>Grösstkorn D_max [mm]</label><input type="number" value="32" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>1. Biegung GZT</h2><div class="meta">Biegewiderstand der zwei Lagen pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>m_Rd,x [kNm/m]</th><th>m_Rd,y [kNm/m]</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td class="highlight"><span data-hover="Herleitung m_Rd,x: d_x = 165 mm, z_x = 158.1 mm, m_Rd,x = a_s,vorh·100·f_yd·z_x/10⁶ = 523.6·435·158.1/10⁶ = 36.0 kNm/m">36.0</span></td><td class="highlight"><span data-hover="Herleitung m_Rd,y: d_y = 155 mm, z_y = 148.1 mm, m_Rd,y = 523.6·435·148.1/10⁶ = 33.7 kNm/m">33.7</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td class="highlight"><span data-hover="Herleitung m_Rd,x: d_x = 264 mm, z_x = 255.8 mm, m_Rd,x = 754.0·435·255.8/10⁶ = 83.9 kNm/m">83.9</span></td><td class="highlight"><span data-hover="Herleitung m_Rd,y: d_y = 252 mm, z_y = 243.8 mm, m_Rd,y = 754.0·435·243.8/10⁶ = 80.0 kNm/m">80.0</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>2. Biegung GZG</h2><div class="meta">σ_s,adm aus w_nom und Φ · m_Rd,GZG aus der M-χ-Beziehung (Stahl bis σ_s,adm, f_sk = f_yk) · Hover zeigt die Herleitung</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ / s</th><th>w<sub>nom</sub> [mm]</th><th>σ<sub>s,adm</sub> [MPa]</th><th>m<sub>Rd,GZG,x</sub> [kNm/m]</th><th>m<sub>Rd,GZG,y</sub> [kNm/m]</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">10 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) = min(500 ; √(9·205'000·2.6·0.5/10)) = 489.7 MPa">489.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x aus der M-χ-Kurve: σ_s,adm = 489.7 MPa → ε_s = 489.7/205'000 = 0.002389; χ·(d_x−x) = ε_s mit d_x = 165 mm und Nulllinie x = 43.0 mm → χ = 0.0196 1/m; z = M/T = 150.1 mm; m_Rd,GZG,x = 489.7·523.6·150.1/10⁶ = 38.5 kNm/m (M_y = 39.5, M_Rd = 41.0 kNm/m)">38.5</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y aus der M-χ-Kurve: d_y = 155 mm, Nulllinie x = 41.6 mm → χ = 0.0211 1/m; z = M/T = 140.5 mm; m_Rd,GZG,y = 489.7·523.6·140.5/10⁶ = 36.0 kNm/m (M_y = 36.8, M_Rd = 38.4 kNm/m)">36.0</span></td></tr>
+          <tr><td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">12 / 150</td><td>0.50</td><td><span data-hover="σ_s,adm = min(500 ; √(9·205'000·2.9·0.5/12)) = 472.2 MPa">472.2</span></td><td class="highlight"><span data-hover="m_Rd,GZG,x aus der M-χ-Kurve: σ_s,adm = 472.2 MPa → ε_s = 0.002303; d_x = 264 mm, Nulllinie x = 59.6 mm → χ = 0.0113 1/m; z = M/T = 243.5 mm; m_Rd,GZG,x = 472.2·754.0·243.5/10⁶ = 86.7 kNm/m (M_y = 92.0, M_Rd = 95.7 kNm/m)">86.7</span></td><td class="highlight"><span data-hover="m_Rd,GZG,y aus der M-χ-Kurve: d_y = 252 mm, Nulllinie x = 58.2 mm → χ = 0.0119 1/m; z = M/T = 232.0 mm; m_Rd,GZG,y = 472.2·754.0·232.0/10⁶ = 82.6 kNm/m (M_y = 87.4, M_Rd = 91.2 kNm/m)">82.6</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>M-χ-Beziehung</h2><div class="meta">Momenten-Krümmungs-Kurve aus dem M-χ-Modul (JS-Port der C#-Engine) · violetter Punkt = GZG-Arbeitspunkt bei σ_s,adm</div></div></div>
+    <div class="panel-body">
+      <div class="mchi-controls">
+        <label for="mchiPos">Position</label>
+        <select id="mchiPos"><option value="P1">P1 · Decke EG</option><option value="P2">P2 · Fundamente</option></select>
+        <label for="mchiRichtung">Richtung</label>
+        <select id="mchiRichtung"><option value="x">x (1. Lage)</option><option value="y">y (2. Lage)</option></select>
+      </div>
+      <div id="mchiDiagram"></div>
+      <div class="mchi-kennwerte" id="mchiKennwerte"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Lokale Parameter φ_w und s_w pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead><tr><th class="left">h [mm]</th><th>Beton</th><th>φ_w [mm]</th><th>s_w [mm]</th><th>v_Rd,Platte [kN/m]</th><th>1/3 v_Rd,c [kN/m]</th><th>v_Rd,s [kN/m]</th><th>v_Rd,c [kN/m]</th></tr></thead>
+        <tbody>
+          <tr><td class="left">P1 - 200</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span data-hover="v_Rd,Platte = k_d·τ_cd·d = 0.717·1.0·155 = 111.1 kN/m (k_d = 0.717, d = 155 mm)">111.1</span></td><td><span data-hover="1/3·v_Rd,c = 806.7/3 = 268.9 kN/m">268.9</span></td><td><span data-hover="v_Rd,s = a_sw·100·z·f_yd·cotα/10⁶ = 1963.5·139.5·435/10⁶ = 119.1 kN/m">119.1</span></td><td><span data-hover="v_Rd,c = k_c·f_cd·z·sinα·cosα = 0.701·16.5·139.5·0.5 = 806.7 kN/m">806.7</span></td></tr>
+          <tr><td class="left">P2 - 300</td><td class="center">C25/30</td><td><input type="number" value="10" /></td><td><input type="number" value="200" /></td><td><span data-hover="v_Rd,Platte = 0.609·1.0·252 = 153.5 kN/m (k_d = 0.609, d = 252 mm)">153.5</span></td><td><span data-hover="1/3·v_Rd,c = 1'311.5/3 = 437.2 kN/m">437.2</span></td><td><span data-hover="v_Rd,s = 1963.5·226.8·435/10⁶ = 193.7 kN/m">193.7</span></td><td><span data-hover="v_Rd,c = 0.701·16.5·226.8·0.5 = 1'311.5 kN/m">1'311.5</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" type="button" onclick="showScreen('editor')">← Zurück zu Positionen</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" type="button" onclick="showScreen('ergebnisse')">Weiter</button>
+  </div>
+</section>
+
+<!-- ============ SCHRITT 3: MASSEN & MENGEN ============ -->
+<section class="screen" id="screen-ergebnisse">
+  <div class="steps">Schritt <b>3 von 3</b> · Massen &amp; Mengen</div>
+  <div class="proto-banner">PROTOTYP: Beispielwerte. Das Ausmass (Fläche) wird hier eingegeben – Betonkubatur und Tonnagen werden live nachgerechnet (Demo).</div>
+  <div class="panel">
+    <div class="panel-header">
+      <div><h2>Massen &amp; Mengen</h2><div class="meta">Ausmass eingegeben · Betonkubatur = Fläche × Dicke · Tonnage = Bewehrungsgehalt × Kubatur</div></div>
+    </div>
+    <div class="table-wrap">
+      <table class="calc">
+        <thead>
+          <tr>
+            <th colspan="6"></th><th colspan="4" class="group-ausmass">Ausmass</th>
+          </tr>
+          <tr>
+            <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Betongüte</th><th>Bewehrung</th>
+            <th>Bewehrungsgehalt 1.0-fach<br>[kg/m³]</th><th>Bewehrungsgehalt 1.3-fach<br>[kg/m³]</th><th>Fläche [m²]</th>
+            <th>Betonkubatur<br>[m³]</th><th>Tonnage 1.0-fach<br>[kg]</th><th>Tonnage 1.3-fach<br>[kg]</th>
+          </tr>
+        </thead>
+        <tbody id="mengeRows">
+          <tr data-h="200" data-gehalt="82.3" data-gehalt13="107.0">
+            <td class="left">P1 · Decke EG</td><td>200</td><td class="center">C25/30</td><td class="center">Φ10/150</td><td>82,3</td><td>107,0</td>
+            <td><input type="number" class="inp-flaeche" value="50" step="0.1" style="width:80px;" oninput="recalcMenge(this.closest('tr'))" /></td>
+            <td class="cell-vol">10,00</td><td class="cell-st1">823</td><td class="cell-st13">1'070</td>
+          </tr>
+          <tr data-h="300" data-gehalt="98.7" data-gehalt13="128.3">
+            <td class="left">P2 · Fundamente</td><td>300</td><td class="center">C30/37</td><td class="center">Φ12/150</td><td>98,7</td><td>128,3</td>
+            <td><input type="number" class="inp-flaeche" value="20" step="0.1" style="width:80px;" oninput="recalcMenge(this.closest('tr'))" /></td>
+            <td class="cell-vol">6,00</td><td class="cell-st1">592</td><td class="cell-st13">770</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><td class="left" colspan="7">Total</td><td id="totalVol">16,00</td><td id="totalSt1">1'415</td><td id="totalSt13">1'840</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" onclick="showScreen('gzt')">← Zurück zu GZT</button>
+    <span class="spacer"></span>
+    <button class="btn" type="button" onclick="protoAlert()">Mengentabelle exportieren</button>
+    <button class="btn btn-primary" type="button" onclick="showScreen('bericht')">Weiter</button>
+  </div>
+</section>
+
+<!-- ============ BERICHT ============ -->
+<section class="screen" id="screen-bericht">
+  <div class="proto-banner no-print">PROTOTYP: Beispielwerte. Bericht mit Schritt-für-Schritt-Herleitungen und vollständigen Formeln.</div>
+  <div class="actions no-print" style="margin-bottom:16px;">
+    <button class="btn" type="button" onclick="showScreen('ergebnisse')">← Zurück</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" type="button" onclick="window.print()">Statikbericht als PDF drucken</button>
+  </div>
+  <div class="report-pages">
+
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – Projektübersicht &amp; Mengen</h3><div class="sub">Beispielprojekt · Nachweise nach SIA 262:2025</div></div>
+          <span class="badge badge-ok">2 Positionen</span>
+        </div>
+        <div class="a4-grid">
+          <div class="a4-block">
+            <div class="a4-block-title">1. Globale Parameter</div>
+            <div class="kv-row"><span class="kv-key">Bewehrungsstahl</span><span class="kv-val">B500B (500/435 MPa)</span></div>
+            <div class="kv-row"><span class="kv-key">Betondeckung c_v,o / c_v,u</span><span class="kv-val">30 / 30 mm</span></div>
+            <div class="kv-row"><span class="kv-key">Rissbreite w_nom</span><span class="kv-val">0.50 mm</span></div>
+          </div>
+          <div class="a4-block">
+            <div class="a4-block-title">2. GZT-Parameter</div>
+            <div class="kv-row"><span class="kv-key">Druckfeldneigung α</span><span class="kv-val">45°</span></div>
+            <div class="kv-row"><span class="kv-key">Grösstkorn D_max</span><span class="kv-val">32 mm</span></div>
+            <div class="kv-row"><span class="kv-key">Norm</span><span class="kv-val">SIA 262:2025</span></div>
+          </div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">3. Mengentabelle</div>
+          <table class="calc" style="font-size:8.5pt;">
+            <thead><tr><th class="left">Position</th><th>h</th><th>Beton</th><th>Bewehrung</th><th>Fläche [m²]</th><th>Beton [m³]</th><th>Stahl 1.0 [kg]</th><th>Stahl ×1.3 [kg]</th></tr></thead>
+            <tbody>
+              <tr><td class="left">P1 · Decke EG</td><td>200</td><td>C25/30</td><td>Φ10/150</td><td>50,0</td><td>10,00</td><td>823</td><td>1'070</td></tr>
+              <tr><td class="left">P2 · Fundamente</td><td>300</td><td>C30/37</td><td>Φ12/150</td><td>20,0</td><td>6,00</td><td>592</td><td>770</td></tr>
+            </tbody>
+            <tfoot><tr><td class="left" colspan="5">Total</td><td>16,00</td><td>1'415</td><td>1'840</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 1 von 5 (Prototyp)</span></div>
+    </article>
+
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P1 · Decke EG</h3><div class="sub">Nachweise &amp; Biegung · h = 200 mm · SIA 262:2025</div></div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">1. Mindestbewehrung (GZG) – Schritt für Schritt</div>
+          <div class="a4-formula">\(f_{ct,eff} = f_{ctm}\cdot k_s\cdot\text{Reduktionsfaktor} = 2.6\cdot1.0\cdot1.0 = 2.60\ \text{MPa}\)<br>\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot205'000\cdot2.6\cdot0.5/10}\right) = 489.7\ \text{MPa}\)<br>\(k_{t,Rand} = \dfrac{1}{1+0.5\cdot200/1000} = 0.909\,;\ h_{eff,Seite} = \min(100\,;\,250) = 100\ \text{mm}\)<br>\(a_{s,Riss} = \left(\dfrac{0.909\cdot2.60}{489.7}\right)\cdot100\cdot10 = 4.83\ \text{cm}^2/\text{m}\)<br>\(k_{t,voll} = 0.909\,;\ a_{s,Fliess} = \left(\dfrac{0.909\cdot2.60}{500}\right)\cdot100\cdot10 = 4.73\ \text{cm}^2/\text{m}\)<br>\(a_{s,erf} = \max(4.83\,;\,4.73) = 4.83\ \text{cm}^2/\text{m}\)<br>\(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 5.24\ \text{cm}^2/\text{m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d_x = 200-30-5 = 165\ \text{mm}\)<br>\(z_x = 165 - 0.5\cdot\dfrac{523.6\cdot435}{1000\cdot16.5} = 158.1\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{523.6\cdot435\cdot158.1}{10^6} = 36.0\ \text{kNm/m}\)<br>\(d_y = 155\ \text{mm}\,;\ z_y = 148.1\ \text{mm}\)<br>\(m_{Rd,y} = \dfrac{523.6\cdot435\cdot148.1}{10^6} = 33.7\ \text{kNm/m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div>
+          <div class="a4-formula">\(\sigma_{s,adm} = 489.7\ \text{MPa}\,;\ \varepsilon_s = \sigma_{s,adm}/E_s = 489.7/205'000 = 0.002389\)<br>\(\chi\cdot(d-x) = \varepsilon_s\,;\ x\) aus \(N_{int} = 0\) (lineare Dehnungsverteilung \(\varepsilon(z) = \chi\cdot(z-x)\))<br>Richtung x: \(d_x = 165\ \text{mm}\,;\ \chi = 0.0196\ \text{1/m}\,;\ x = 43.0\ \text{mm}\,;\ z = M/T = 150.1\ \text{mm}\)<br>\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z}{10^6} = \dfrac{489.7\cdot523.6\cdot150.1}{10^6} = 38.5\ \text{kNm/m}\)<br>Richtung y: \(d_y = 155\ \text{mm}\,;\ \chi = 0.0211\ \text{1/m}\,;\ x = 41.6\ \text{mm}\,;\ z = 140.5\ \text{mm}\,;\ m_{Rd,GZG,y} = 36.0\ \text{kNm/m}\)</div>
+          <div class="a4-mchi" id="bericht-mchi-p1"></div>
+        </div>
+      </div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 2 von 5 (Prototyp)</span></div>
+    </article>
+
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P1 · Decke EG</h3><div class="sub">Querkraftwiderstand · Schritt für Schritt · SIA 262:2025</div></div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">4. Querkraftwiderstand GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d = d_y = 155\ \text{mm}\,;\ z = 0.9\cdot d = 139.5\ \text{mm}\)<br>\(k_g = \max\left(1.2\,;\,\dfrac{48}{16+32\cdot(60/25)^2}\right) = 1.2\)<br>\(k_d = \dfrac{1}{1+(435/205'000)\cdot155\cdot1.2} = 0.717\)<br>\(v_{Rd,Platte} = 0.717\cdot1.0\cdot155 = 111.1\ \text{kN/m}\)<br>\(\varepsilon_1 = 0.004122\,;\ k_c = \dfrac{1}{1.2+55\cdot0.004122} = 0.701\)<br>\(v_{Rd,c} = 0.701\cdot16.5\cdot139.5\cdot0.5 = 806.7\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 268.9\ \text{kN/m}\)<br>\(a_{sw} = 19.63\ \text{cm}^2/\text{m}^2\)<br>\(v_{Rd,s} = \dfrac{1963.5\cdot139.5\cdot435}{10^6} = 119.1\ \text{kN/m}\)</div>
+        </div>
+      </div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 3 von 5 (Prototyp)</span></div>
+    </article>
+
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P2 · Fundamente</h3><div class="sub">Nachweise &amp; Biegung · h = 300 mm · SIA 262:2025</div></div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">1. Mindestbewehrung (GZG) – Schritt für Schritt</div>
+          <div class="a4-formula">\(f_{ct,eff} = 2.9\cdot1.0\cdot0.8 = 2.32\ \text{MPa}\)<br>\(\sigma_{s,adm} = \min\left(500\,;\,\sqrt{9\cdot205'000\cdot2.9\cdot0.5/12}\right) = 472.2\ \text{MPa}\)<br>\(k_{t,Rand} = \dfrac{1}{1+0.5\cdot300/1000} = 0.870\,;\ h_{eff,Seite} = \min(150\,;\,250) = 150\ \text{mm}\)<br>\(a_{s,Riss} = \left(\dfrac{0.870\cdot2.32}{472.2}\right)\cdot150\cdot10 = 6.41\ \text{cm}^2/\text{m}\)<br>\(k_{t,voll} = 0.870\,;\ a_{s,Fliess} = \left(\dfrac{0.870\cdot2.32}{500}\right)\cdot150\cdot10 = 6.05\ \text{cm}^2/\text{m}\)<br>\(a_{s,erf} = \max(6.41\,;\,6.05) = 6.41\ \text{cm}^2/\text{m}\)<br>\(a_{s,vorh} = (\pi\cdot\Phi^2/4)\cdot(1000/s) = 7.54\ \text{cm}^2/\text{m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d_x = 264\ \text{mm}\,;\ z_x = 255.8\ \text{mm}\)<br>\(m_{Rd,x} = \dfrac{754.0\cdot435\cdot255.8}{10^6} = 83.9\ \text{kNm/m}\)<br>\(d_y = 252\ \text{mm}\,;\ z_y = 243.8\ \text{mm}\)<br>\(m_{Rd,y} = \dfrac{754.0\cdot435\cdot243.8}{10^6} = 80.0\ \text{kNm/m}\)</div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div>
+          <div class="a4-formula">\(\sigma_{s,adm} = 472.2\ \text{MPa}\,;\ \varepsilon_s = 472.2/205'000 = 0.002303\)<br>\(\chi\cdot(d-x) = \varepsilon_s\,;\ x\) aus \(N_{int} = 0\)<br>Richtung x: \(d_x = 264\ \text{mm}\,;\ \chi = 0.0113\ \text{1/m}\,;\ x = 59.6\ \text{mm}\,;\ z = M/T = 243.5\ \text{mm}\)<br>\(m_{Rd,GZG,x} = \dfrac{472.2\cdot754.0\cdot243.5}{10^6} = 86.7\ \text{kNm/m}\)<br>Richtung y: \(d_y = 252\ \text{mm}\,;\ \chi = 0.0119\ \text{1/m}\,;\ x = 58.2\ \text{mm}\,;\ z = 232.0\ \text{mm}\,;\ m_{Rd,GZG,y} = 82.6\ \text{kNm/m}\)</div>
+          <div class="a4-mchi" id="bericht-mchi-p2"></div>
+        </div>
+      </div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 4 von 5 (Prototyp)</span></div>
+    </article>
+
+    <article class="a4-page">
+      <div>
+        <div class="a4-header">
+          <div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>Statikbericht – P2 · Fundamente</h3><div class="sub">Querkraftwiderstand · Schritt für Schritt · SIA 262:2025</div></div>
+        </div>
+        <div class="a4-block">
+          <div class="a4-block-title">4. Querkraftwiderstand GZT – Schritt für Schritt</div>
+          <div class="a4-formula">\(d = d_y = 252\ \text{mm}\,;\ z = 0.9\cdot d = 226.8\ \text{mm}\)<br>\(k_g = 1.2\,;\ k_d = \dfrac{1}{1+(435/205'000)\cdot252\cdot1.2} = 0.609\)<br>\(v_{Rd,Platte} = 0.609\cdot1.0\cdot252 = 153.5\ \text{kN/m}\)<br>\(\varepsilon_1 = 0.004122\,;\ k_c = 0.701\)<br>\(v_{Rd,c} = 0.701\cdot16.5\cdot226.8\cdot0.5 = 1'311.5\ \text{kN/m}\)<br>\(\tfrac{1}{3}v_{Rd,c} = 437.2\ \text{kN/m}\)<br>\(v_{Rd,s} = \dfrac{1963.5\cdot226.8\cdot435}{10^6} = 193.7\ \text{kN/m}\)</div>
+        </div>
+      </div>
+      <div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite 5 von 5 (Prototyp)</span></div>
+    </article>
+
+  </div>
+</section>
+
+<script src="assets/m-chi.js"></script>
+<script src="assets/m-chi-diagram.js"></script>
+<script>
+  var editorMode = 'projekt';
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+    document.getElementById('screen-' + id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goEditor(mode) {
+    editorMode = mode;
+    var badge = document.getElementById('editorMode');
+    var meta = document.getElementById('editorMeta');
+    var addBtn = document.getElementById('btnAddRow');
+    if (mode === 'einzel') {
+      badge.textContent = 'Neue Berechnung';
+      meta.textContent = 'Einzelquerschnitt – genau eine Position';
+      addBtn.style.display = 'none';
+    } else if (mode === 'projekt') {
+      badge.textContent = 'Neues Projekt';
+      meta.textContent = 'Mehrere Positionen mit gemeinsamen Parametern';
+      addBtn.style.display = '';
+    } else {
+      badge.textContent = 'Datei öffnen';
+      meta.textContent = 'JSON-Datei wird geladen (Prototyp: nicht funktional)';
+      addBtn.style.display = '';
+    }
+    showScreen('editor');
+  }
+
+  function toggleParams() {
+    var p = document.getElementById('globalParams');
+    p.classList.toggle('open');
+    document.getElementById('paramChevron').textContent = p.classList.contains('open') ? '▼' : '▶';
+  }
+
+  function fmt2(n) { return n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmt0(n) { return Math.round(n).toLocaleString('de-CH'); }
+
+  function recalcRow(tr) {
+    var ds = parseFloat(tr.querySelector('.inp-ds').value);
+    var s = parseFloat(tr.querySelector('.inp-s').value);
+    var erf = parseFloat(tr.getAttribute('data-erf'));
+    var vorhCell = tr.querySelector('.cell-vorh');
+    var badgeCell = tr.querySelector('.cell-badge');
+    tr.querySelector('.erf-value').textContent = fmt2(erf);
+    if (!isFinite(ds) || !isFinite(s) || s <= 0 || !isFinite(erf)) { vorhCell.textContent = '–'; badgeCell.innerHTML = ''; return; }
+    var vorh = (Math.PI * Math.pow(ds / 2, 2) / 100) * (1000 / s);
+    vorhCell.textContent = fmt2(vorh);
+    vorhCell.setAttribute('data-hover', 'a_s,vorh = (π·Φ²/4)·(1000/s) = ' + fmt2(vorh) + ' cm²/m');
+    var ratio = (erf / vorh) * 100;
+    var level = ratio < 100 ? 'badge-ok' : (ratio <= 110 ? 'badge-warn' : 'badge-err');
+    badgeCell.innerHTML = '<span class="badge ' + level + '">' + Math.round(ratio) + ' %</span>';
+    badgeCell.setAttribute('data-hover', 'Ausnutzung = a_s,erf / a_s,vorh = ' + fmt2(erf) + ' / ' + fmt2(vorh) + ' = ' + Math.round(ratio) + ' %');
+  }
+
+  function recalcMenge(tr) {
+    var area = parseFloat(tr.querySelector('.inp-flaeche').value);
+    var h = parseFloat(tr.getAttribute('data-h'));
+    var g1 = parseFloat(tr.getAttribute('data-gehalt'));
+    var g13 = parseFloat(tr.getAttribute('data-gehalt13'));
+    if (!isFinite(area) || !isFinite(h)) { recalcTotals(); return; }
+    var vol = area * h / 1000;
+    tr._vol = vol; tr._st1 = g1 * vol; tr._st13 = g13 * vol;
+    tr.querySelector('.cell-vol').textContent = fmt2(vol);
+    tr.querySelector('.cell-st1').textContent = fmt0(tr._st1);
+    tr.querySelector('.cell-st13').textContent = fmt0(tr._st13);
+    recalcTotals();
+  }
+
+  function recalcTotals() {
+    var v = 0, a = 0, b = 0;
+    document.querySelectorAll('#mengeRows tr').forEach(function (tr) {
+      v += tr._vol || 0; a += tr._st1 || 0; b += tr._st13 || 0;
+    });
+    document.getElementById('totalVol').textContent = fmt2(v);
+    document.getElementById('totalSt1').textContent = fmt0(a);
+    document.getElementById('totalSt13').textContent = fmt0(b);
+  }
+
+  function addRow() {
+    var tbody = document.getElementById('positionRows');
+    var n = tbody.children.length + 1;
+    var tr = document.createElement('tr');
+    tr.setAttribute('data-erf', '6.00');
+    tr.innerHTML = '<td class="left"><input type="text" placeholder="z. B. Decke OG" style="width:140px;" /></td>' +
+      '<td><select><option value="">bitte wählen</option><option>C20/25</option><option>C25/30</option><option>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></td>' +
+      '<td><input type="number" class="inp-ds" placeholder="Φ" oninput="recalcRow(this.closest(\'tr\'))" /></td>' +
+      '<td><input type="number" class="inp-s" placeholder="s" oninput="recalcRow(this.closest(\'tr\'))" /></td>' +
+      '<td class="cell-vorh">–</td><td class="cell-erf"><span class="erf-value erf-open" data-idx="2" onclick="showHerleitung(2)">6,00</span></td><td class="center cell-badge"></td>' +
+      '<td class="center"><input type="checkbox" onchange="toggleZug(this)" /> <input type="number" class="zug-faktor" placeholder="k_s" step="0.05" disabled style="width:70px;" /></td>' +
+      '<td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="this.closest(\'tr\').remove()">✕</button></td>';
+    tbody.appendChild(tr);
+  }
+
+  function toggleZug(cb) {
+    var factor = cb.closest('td').querySelector('.zug-faktor');
+    factor.disabled = !cb.checked;
+    if (cb.checked && !factor.value) factor.value = '1.0';
+  }
+
+  function showHerleitung(idx) {
+    showScreen('editor');
+    document.getElementById('herleitungPanel').style.display = '';
+    document.getElementById('herleitung-0').style.display = idx === 0 ? '' : 'none';
+    document.getElementById('herleitung-1').style.display = idx === 1 ? '' : 'none';
+    document.getElementById('herleitung-2').style.display = idx === 2 ? '' : 'none';
+    document.getElementById('herleitungPanel').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function hideHerleitung() {
+    document.getElementById('herleitungPanel').style.display = 'none';
+  }
+
+  function protoAlert() {
+    alert('PROTOTYP: Diese Funktion ist nicht implementiert.\nGeplant: JSON-Export/Import lokal beim Benutzer.');
+  }
+
+  var hoverTip = document.createElement('div');
+  hoverTip.id = 'hoverTooltip';
+  document.body.appendChild(hoverTip);
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target.closest('[data-hover]');
+    if (!t) return;
+    hoverTip.innerHTML = t.getAttribute('data-hover');
+    hoverTip.style.display = 'block';
+    var r = t.getBoundingClientRect();
+    hoverTip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 440)) + 'px';
+    hoverTip.style.top = (r.bottom + 6) + 'px';
+  });
+  document.addEventListener('mouseout', function (e) {
+    if (e.target.closest('[data-hover]')) hoverTip.style.display = 'none';
+  });
+
+  document.getElementById('btnHome').addEventListener('click', function () { showScreen('landing'); });
+
+  // --- M-χ-Modul (JS-Port der C#-Engine) und M-χ-Diagramme ---
+  var MCHI_POSITIONEN = {
+    P1: { h: 200, cv: 30, ds: 10, s: 150, fcd: 16.5, fctm: 2.6, fyk: 500, wNom: 0.5 },
+    P2: { h: 300, cv: 30, ds: 12, s: 150, fcd: 20.0, fctm: 2.9, fyk: 500, wNom: 0.5 }
+  };
+  var mchiCache = {};
+
+  function mchiAnalyse(pos, richtung) {
+    var key = pos + '-' + richtung;
+    if (!mchiCache[key]) {
+      var p = MCHI_POSITIONEN[pos];
+      mchiCache[key] = MChi.analyseGzg(p.h, p.cv, p.ds, p.s, p.fcd, p.fctm, p.fyk, p.wNom, richtung === 'y');
+    }
+    return mchiCache[key];
+  }
+
+  function mchiZeichenVonSelect() {
+    var pos = document.getElementById('mchiPos').value;
+    var richtung = document.getElementById('mchiRichtung').value;
+    var p = MCHI_POSITIONEN[pos];
+    var a = mchiAnalyse(pos, richtung);
+    document.getElementById('mchiDiagram').innerHTML = MChiDiagram.svg(a, {
+      s: p.s,
+      titel: pos + ' · Richtung ' + richtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')'
+    });
+    document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s);
+  }
+
+  function mchiBericht(pos) {
+    var el = document.getElementById('bericht-mchi-' + pos.toLowerCase());
+    if (!el) return;
+    var p = MCHI_POSITIONEN[pos];
+    el.innerHTML =
+      '<div>' + MChiDiagram.svg(mchiAnalyse(pos, 'x'), { s: p.s, titel: pos + ' · Richtung x', breite: 560, hoehe: 300 }) + '</div>' +
+      '<div>' + MChiDiagram.svg(mchiAnalyse(pos, 'y'), { s: p.s, titel: pos + ' · Richtung y', breite: 560, hoehe: 300 }) + '</div>';
+  }
+
+  window.addEventListener('load', function () {
+    document.querySelectorAll('#positionRows tr').forEach(recalcRow);
+    document.querySelectorAll('#mengeRows tr').forEach(recalcMenge);
+    document.getElementById('mchiPos').addEventListener('change', mchiZeichenVonSelect);
+    document.getElementById('mchiRichtung').addEventListener('change', mchiZeichenVonSelect);
+    mchiZeichenVonSelect();
+    mchiBericht('P1');
+    mchiBericht('P2');
+  });
+</script>
+</body>
+</html>
