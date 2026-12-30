@@ -18,6 +18,7 @@ Berechnung pro Richtung (gesamter Querschnitt, 2 Lagen: unten + oben) · **durch
 
 ## Biegung GZT
 
+- Achsenkonvention: m_x erzeugt Spannungen σ_x und dreht um die y-Achse; m_y erzeugt σ_y und dreht um die x-Achse. Im Querschnitt zeigt z positiv nach unten.
 - d_x = h − c_v,u − 0.5·Φ; d_y = h − c_v,u − 1.5·Φ
 - z = d − 0.5·(a_s,vorh·100·f_yd/(1000·f_cd))
 - m_Rd = a_s,vorh·100·f_yd·z/10⁶ [kNm/m]
@@ -39,7 +40,7 @@ Grundlage: **SIA 262:2025** (Biegung, einfach bewehrter Querschnitt). Fundstelle
 
 - Die M-χ-Kurve bleibt als optionales, ein-/ausblendbares Diagramm erhalten. Sie wird mit den GZT-Designwerten `f_cd` und `f_sd` gerechnet.
 - Das Diagramm zeigt die GZT-Referenzlinie ohne Text und ohne GZT-Kennwerte unter dem Diagramm sowie einen informativen GZG-Punkt. Der Punkt wird mit dem durch Interpolation der dargestellten Kurve bestimmten Moment positioniert; `χ_GZG` wird nur an der x-Achse ohne numerischen M-Wert beschriftet. Keine GZG-Widerstandslinie. Legende: „M-χ (mit Tension stiffening)“ und „M-χ (nur Zustand II)“.
-- Die massstäbliche Querschnittsskizze ist ausschliesslich im Statikbericht enthalten (Abschnitt 5 pro Position). Sie zeigt die 1. und 2. Lage oben/unten, Bauteilstärke, Betondeckung, `dx`/`dy`, Stabdurchmesser und Teilung. Die GZT-Nulllinie wird aus den vorhandenen `analyseGzt`-Ergebnissen übernommen.
+- Die massstäbliche Querschnittsskizze ist ausschliesslich im Statikbericht enthalten (Abschnitt 5 pro Position). Sie zeigt einen y–z-Schnitt mit z positiv nach unten und Lagen 1–4 von unten nach oben: x = Lagen 1/4 als Schnittkreise (`m_x` dreht um y und erzeugt `σ_x`), y = Lagen 2/3 als Linien (`m_y` dreht um x und erzeugt `σ_y`). Sie enthält Bauteilstärke, Betondeckung, `dx`/`dy`, Stabdurchmesser und Teilung; die Nulllinien-Vermassung liegt ausserhalb der Querschnittsgrafik. Die GZT-Nulllinie wird aus den vorhandenen `analyseGzt`-Ergebnissen übernommen.
 - M-χ-Modul: Zustand I/Rissmoment, Schnittgrössenintegration (120 Lamellen), Bruchzustand (ULS), punktweise Kurve mit Fliesspunkt, Tension Stiffening nach **Zilch & Zehetmaier**
 - Langzeit (Kriechen/Schwinden), falls später aktiv: **SIA 262 Ziff. 3.1.2.5.3** (Endkriechzahl, Tabelle 4 & Figur 2) und **Ziff. 3.1.2.5.7** (Endschwindmass) — wie in `docs/m-k-beziehung.md` spezifiziert
 

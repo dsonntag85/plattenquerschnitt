@@ -15,7 +15,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZT-Designkurve mit `f_cd`/`f_sd`, GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone
 - **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven, der GZT-Referenzlinie ohne Text und ohne GZT-Kennwerte unter dem Diagramm sowie einem informativen GZG-Punkt, dessen `χ_GZG` nur an der x-Achse ohne numerischen M-Wert beschriftet ist; Legende „M-χ (mit Tension stiffening)“ und „M-χ (nur Zustand II)“; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
-- **Querschnittsskizze:** `assets/querschnitt-skizze.js` — massstäbliche SVG mit 1. und 2. Lage oben/unten, Bauteilstärke, Betondeckung, `dx`/`dy`, GZT-Nulllinie sowie Stabdurchmesser und Teilung; ausschliesslich im Statikbericht als Abschnitt 5 pro Position
+- **Querschnittsskizze:** `assets/querschnitt-skizze.js` — massstäbliche y–z-SVG mit z positiv nach unten und Lagen 1–4 von unten nach oben; x = Lagen 1/4 als Schnittkreise (`m_x` um y, `σ_x`), y = Lagen 2/3 als Linien (`m_y` um x, `σ_y`); Bauteilstärke, Betondeckung, `dx`/`dy`, ausserhalb vermasste GZT-Nulllinie, direkter Φ-Marker und Teilung, ohne Lagnenlegende; ausschliesslich im Statikbericht als Abschnitt 5 pro Position
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -30,7 +30,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Mengentabelle: CSV-Export mit Semikolon, UTF-8-BOM und Totalzeile für Excel; Download über den Button „Mengentabelle exportieren“.
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (98), `node tests/m-chi.test.js` (970), `node tests/prototype.test.js` (103 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (110), `node tests/m-chi.test.js` (970), `node tests/prototype.test.js` (103 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 

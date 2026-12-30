@@ -8,6 +8,11 @@ const QuerschnittSkizze = require('../assets/querschnitt-skizze.js');
 let failed = 0, count = 0;
 function ok(cond, label) { count++; if (!cond) { failed++; console.log('FAIL ' + label); } }
 function includes(haystack, needle, label) { ok(haystack.includes(needle), label + ' (erwartet: ' + needle + ')'); }
+function svgGroup(svg, start) {
+  const from = svg.indexOf(start);
+  if (from < 0) return '';
+  return svg.slice(from, svg.indexOf('</g>', from));
+}
 
 const proj = Calc.berechneProjekt(Calc.defaultPositionen(), {});
 const erg = proj.ergebnisse;
@@ -55,10 +60,30 @@ includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
 
 
 const skizzeTest = QuerschnittSkizze.svg({ h: 200, ds: 10, s: 150, cvO: 30, cvU: 30, dx: 165, dy: 155, xu: 18.6067 });
+const lage1 = svgGroup(skizzeTest, '<g class="querschnitt-lage" data-lage="1-unten" data-richtung="x" data-drehachse="y">');
+const lage2 = svgGroup(skizzeTest, '<g class="querschnitt-lage" data-lage="2-unten" data-richtung="y" data-drehachse="x">');
+const lage3 = svgGroup(skizzeTest, '<g class="querschnitt-lage" data-lage="3-oben" data-richtung="y" data-drehachse="x">');
+const lage4 = svgGroup(skizzeTest, '<g class="querschnitt-lage" data-lage="4-oben" data-richtung="x" data-drehachse="y">');
 ok((skizzeTest.match(/class="querschnitt-lage"/g) || []).length === 4, 'Skizze vier Lagen');
 includes(skizzeTest, 'width="520.000" height="104.000"', 'Skizze massstäblich');
 includes(skizzeTest, 's = 150 mm', 'Skizze Teilung mass');
-includes(skizzeTest, 'Φ = 10 mm', 'Skizze Durchmessermass');
+ok(lage1.includes('<circle') && !lage1.includes('<line'), 'Skizze Lage 1 unten nur als Schnitt');
+ok(!lage2.includes('<circle') && lage2.includes('<line') && !lage2.includes('stroke-dasharray'), 'Skizze Lage 2 unten durchgezogen');
+ok(!lage3.includes('<circle') && lage3.includes('<line') && lage3.includes('stroke-dasharray'), 'Skizze Lage 3 oben gestrichelt');
+ok(lage4.includes('<circle') && !lage4.includes('<line'), 'Skizze Lage 4 oben nur als Schnitt');
+includes(lage1, 'r="2.600"', 'Skizze Stabradius massstäblich');
+includes(lage2, 'stroke-width="5.200"', 'Skizze Linienstärke massstäblich');
+const skizzeDs8 = QuerschnittSkizze.svg({ h: 200, ds: 8, s: 150, cvO: 30, cvU: 30, dx: 166, dy: 158, xu: 18.6067 });
+includes(skizzeDs8, 'r="2.080"', 'Skizze ohne künstlichen Mindestradius');
+const nullLinie = svgGroup(skizzeTest, '<g class="querschnitt-nulllinie">');
+ok(!nullLinie.includes('<text'), 'Nulllinienwert nicht in der Querschnittsgrafik');
+includes(skizzeTest, 'querschnitt-nulllinie-mass', 'Nulllinien-Vermassung ausserhalb');
+const diameterMarker = svgGroup(skizzeTest, '<g class="querschnitt-durchmesser" data-lage="1-unten" data-richtung="x" data-drehachse="y">');
+includes(diameterMarker, 'Φ = 10 mm', 'Durchmesser direkt am Stab');
+includes(skizzeTest, 'y = 1000 mm (Streifenbreite)', 'Skizze y-Achse');
+includes(skizzeTest, 'querschnitt-achse-z', 'Skizze z-Achse nach unten');
+includes(skizzeTest, 'data-z="down"', 'Skizze z-Richtung');
+ok(!['1. Lage', '2. Lage', '3. Lage', '4. Lage'].some(label => skizzeTest.includes(label)), 'Skizze ohne Lagnenlegende');
 
 const bericht = Render.bericht('Test', erg, proj.total, proj.global);
 ok((bericht.match(/<article/g) || []).length === 8, 'Bericht 8 Seiten');
@@ -77,10 +102,9 @@ ok(!bericht.includes('Schritt für Schritt') && !bericht.includes('Schritt-für-
 includes(bericht, 'Decke EG', 'Bericht Positionsergebnisse');
 ok((bericht.match(/class="querschnitt-skizze"/g) || []).length === 2, 'Bericht Querschnittsskizze pro Position');
 includes(bericht, '5. Massstäbliche Querschnittsskizze (1000 mm × 200 mm)', 'Bericht Skizze Titel');
-includes(bericht, '1. Lage oben', 'Bericht Skizze 1. Lage oben');
-includes(bericht, '2. Lage oben', 'Bericht Skizze 2. Lage oben');
-includes(bericht, '1. Lage unten', 'Bericht Skizze 1. Lage unten');
-includes(bericht, '2. Lage unten', 'Bericht Skizze 2. Lage unten');
+ok(!['1. Lage', '2. Lage', '3. Lage', '4. Lage'].some(label => bericht.includes(label)), 'Bericht ohne Lagnenlegende');
+includes(bericht, 'data-richtung="x" data-drehachse="y"', 'Bericht m_x um y');
+includes(bericht, 'data-richtung="y" data-drehachse="x"', 'Bericht m_y um x');
 includes(bericht, 'querschnitt-nulllinie', 'Bericht Skizze GZT-Nulllinie');
 includes(bericht, 'querschnitt-teilung', 'Bericht Skizze Teilung');
 includes(bericht, 'querschnitt-durchmesser', 'Bericht Skizze Stabdurchmesser');

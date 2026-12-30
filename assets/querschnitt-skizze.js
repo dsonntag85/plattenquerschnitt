@@ -48,18 +48,20 @@
     var dx = Number(o.dx), dy = Number(o.dy), xu = Number(o.xu);
     if (!(h > 0 && ds > 0 && s > 0 && isFinite(dx) && isFinite(dy) && isFinite(xu))) return '';
 
-    var W = 900, H = 450, maxW = 520, maxH = 190;
+    var W = 900, maxW = 520, maxH = 190;
     var scale = Math.min(maxW / 1000, maxH / h);
     var secW = 1000 * scale, secH = h * scale;
     var secX = 170 + (maxW - secW) / 2, secY = 90 + (maxH - secH) / 2;
     var secR = secX + secW, secB = secY + secH;
+    var H = secB + 100;
     var blue = '#1f77b4', purple = '#7c3aed', red = '#c2410c', grey = '#475569';
     var out = ['<svg class="querschnitt-skizze" xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
-      '" viewBox="0 0 ' + W + ' ' + H + '" font-family="Arial, sans-serif">',
+      '" viewBox="0 0 ' + W + ' ' + H + '" data-z="down" font-family="Arial, sans-serif">',
+      '<desc>y-z-Schnitt; z positiv nach unten; m_x dreht um y und erzeugt sigma_x; m_y dreht um x und erzeugt sigma_y.</desc>',
       '<rect width="100%" height="100%" fill="white"/>'];
 
     out.push(text(30, 26, 'Massstäbliche Querschnittsskizze', { size: 16, weight: 'bold', fill: grey }));
-    out.push(dimHorizontal(secX, secR, 58, '1000 mm (Streifenbreite)', grey));
+    out.push(dimHorizontal(secX, secR, 58, 'y = 1000 mm (Streifenbreite)', grey));
     out.push('<rect x="' + f(secX) + '" y="' + f(secY) + '" width="' + f(secW) + '" height="' + f(secH) +
       '" fill="#e8f0f8" stroke="#33475b" stroke-width="1.4"/>');
     if (cvO > 0) out.push('<rect x="' + f(secX) + '" y="' + f(secY) + '" width="' + f(secW) + '" height="' + f(cvO * scale) + '" fill="#f8fafc"/>');
@@ -73,6 +75,14 @@
     out.push(line(secR, secY + dx * scale, secR + 34, secY + dx * scale, blue, 1, '3 3'));
     out.push(line(secR, secY + dy * scale, secR + 70, secY + dy * scale, purple, 1, '3 3'));
 
+    var zAxisX = secR + 110;
+    out.push('<g class="querschnitt-achse-z">');
+    out.push(line(zAxisX, secY, zAxisX, secY + 38, grey, 1));
+    out.push(line(zAxisX, secY + 38, zAxisX - 4, secY + 31, grey, 1));
+    out.push(line(zAxisX, secY + 38, zAxisX + 4, secY + 31, grey, 1));
+    out.push(text(zAxisX + 8, secY + 5, 'z', { size: 11, fill: grey }));
+    out.push('</g>');
+
     var barPositions = [];
     for (var pos = s / 2; pos < 1000; pos += s) {
       if (barPositions.length >= 40) {
@@ -83,34 +93,42 @@
       barPositions.push(pos);
     }
     if (!barPositions.length) barPositions.push(500);
-    var radius = Math.max(2.2, ds * scale / 2);
+    var radius = ds * scale / 2;
     var layers = [
-      { key: '1-oben', z: cvO + 0.5 * ds, color: blue, dash: '' },
-      { key: '2-oben', z: cvO + 1.5 * ds, color: purple, dash: '5 3' },
-      { key: '2-unten', z: h - cvU - 1.5 * ds, color: purple, dash: '5 3' },
-      { key: '1-unten', z: h - cvU - 0.5 * ds, color: blue, dash: '' }
+      { key: '4-oben', richtung: 'x', drehachse: 'y', z: cvO + 0.5 * ds, color: blue, cut: true, dash: '' },
+      { key: '3-oben', richtung: 'y', drehachse: 'x', z: cvO + 1.5 * ds, color: purple, cut: false, dash: '5 3' },
+      { key: '2-unten', richtung: 'y', drehachse: 'x', z: h - cvU - 1.5 * ds, color: purple, cut: false, dash: '' },
+      { key: '1-unten', richtung: 'x', drehachse: 'y', z: h - cvU - 0.5 * ds, color: blue, cut: true, dash: '' }
     ];
 
     layers.forEach(function (layer) {
       if (layer.z < 0 || layer.z > h) return;
       var y = secY + layer.z * scale;
-      out.push('<g class="querschnitt-lage" data-lage="' + layer.key + '">');
-      out.push(line(secX + 3, y, secR - 3, y, layer.color, Math.max(1.4, ds * scale * 0.35), layer.dash));
-      barPositions.forEach(function (barPos) {
-        out.push('<circle cx="' + f(secX + barPos * scale) + '" cy="' + f(y) + '" r="' + f(radius) +
-          '" fill="#fff" stroke="' + layer.color + '" stroke-width="1.2"/>');
-      });
+      out.push('<g class="querschnitt-lage" data-lage="' + layer.key + '" data-richtung="' + layer.richtung + '" data-drehachse="' + layer.drehachse + '">');
+      if (layer.cut) {
+        barPositions.forEach(function (barPos) {
+          out.push('<circle cx="' + f(secX + barPos * scale) + '" cy="' + f(y) + '" r="' + f(radius) +
+            '" fill="#fff" stroke="' + layer.color + '" stroke-width="1.2"/>');
+        });
+      } else {
+        out.push(line(secX + 3, y, secR - 3, y, layer.color, f(ds * scale), layer.dash));
+      }
       out.push('</g>');
     });
 
     var neutralY = secY + Math.max(0, Math.min(h, xu)) * scale;
     out.push('<g class="querschnitt-nulllinie">');
     out.push(line(secX, neutralY, secR, neutralY, red, 1.5, '7 4'));
-    out.push(text(secX + secW / 2, Math.max(secY + 12, neutralY - 6), sub('x', 'u,GZT') + ' = ' + fmt(xu, 1) + ' mm',
-      { anchor: 'middle', size: 11, fill: red, halo: true }));
     out.push('</g>');
 
-    var spacingY = secB + 30;
+    var neutralDimX = secX - 104;
+    out.push('<g class="querschnitt-nulllinie-mass">');
+    out.push(line(secX - 4, secY, neutralDimX - 6, secY, red, 0.8));
+    out.push(line(secX - 4, neutralY, neutralDimX - 6, neutralY, red, 0.8));
+    out.push(dimVertical(neutralDimX, secY, neutralY, sub('x', 'u,GZT') + ' = ' + fmt(xu, 1) + ' mm', red));
+    out.push('</g>');
+
+    var spacingY = secB + 44;
     if (barPositions.length > 1) {
       var firstX = secX + barPositions[0] * scale, secondX = secX + barPositions[1] * scale;
       out.push('<g class="querschnitt-teilung">');
@@ -118,27 +136,15 @@
       out.push('</g>');
     }
 
-    var detailX = secR - 20, detailY = secB + 62;
-    out.push('<g class="querschnitt-durchmesser">');
-    out.push('<circle cx="' + f(detailX) + '" cy="' + f(detailY) + '" r="8" fill="#fff" stroke="' + blue + '" stroke-width="1.4"/>');
-    out.push(line(detailX - 8, detailY, detailX + 8, detailY, blue, 1));
-    out.push(text(detailX, detailY - 14, 'Stab Ø (Detail)', { anchor: 'middle', size: 10, fill: grey }));
-    out.push(text(detailX + 15, detailY + 4, 'Φ = ' + dimFmt(ds) + ' mm', { size: 11, fill: blue }));
+    var diameterX = secX + barPositions[0] * scale;
+    var diameterY = secY + (h - cvU - 0.5 * ds) * scale;
+    out.push('<g class="querschnitt-durchmesser" data-lage="1-unten" data-richtung="x" data-drehachse="y">');
+    out.push(line(diameterX - radius, diameterY, diameterX + radius, diameterY, blue, 1));
+    out.push(line(diameterX - radius, diameterY - 3, diameterX - radius, diameterY + 3, blue, 1));
+    out.push(line(diameterX + radius, diameterY - 3, diameterX + radius, diameterY + 3, blue, 1));
+    out.push(line(diameterX, diameterY + radius, diameterX + 10, diameterY + 13, blue, 0.8));
+    out.push(text(diameterX + 12, diameterY + 18, 'Φ = ' + dimFmt(ds) + ' mm', { size: 11, fill: blue, halo: true }));
     out.push('</g>');
-
-    var legend = [
-      { label: '1. Lage oben', value: 'z = ' + dimFmt(cvO + 0.5 * ds) + ' mm', color: blue, dash: '' },
-      { label: '2. Lage oben', value: 'z = ' + dimFmt(cvO + 1.5 * ds) + ' mm', color: purple, dash: '5 3' },
-      { label: '1. Lage unten', value: sub('d', 'x') + ' = ' + dimFmt(dx) + ' mm', color: blue, dash: '' },
-      { label: '2. Lage unten', value: sub('d', 'y') + ' = ' + dimFmt(dy) + ' mm', color: purple, dash: '5 3' }
-    ];
-    legend.forEach(function (item, i) {
-      var x = 60 + (i % 2) * 430, y = 370 + Math.floor(i / 2) * 27;
-      out.push(line(x, y - 4, x + 28, y - 4, item.color, 2, item.dash));
-      out.push('<circle cx="' + f(x + 14) + '" cy="' + f(y - 4) + '" r="3" fill="#fff" stroke="' + item.color + '" stroke-width="1"/>');
-      out.push(text(x + 36, y, item.label + ' · ' + item.value, { size: 11, fill: item.color }));
-    });
-    out.push(text(60, 435, 'Massstäblich: 1000 mm Streifenbreite · Lagen, Deckungen und GZT-Nulllinie', { size: 10, fill: grey }));
     out.push('</svg>');
     return out.join('\n');
   }
