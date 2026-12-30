@@ -46,7 +46,7 @@ global.MChi = require(path.join(root, 'assets/m-chi.js'));
 global.MChiDiagram = require(path.join(root, 'assets/m-chi-diagram.js'));
 
 const appCode = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
-vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, toggleMchiPanel, appMchiPosChange, appMchiRichtung, appHerleitung, appHideHerleitung, state };', { filename: 'app.js' });
+vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, toggleMchiPanel, appMchiPosChange, appMchiRichtung, appHerleitung, appHideHerleitung, exportMengentabelle, state };', { filename: 'app.js' });
 
 // Statischer HTML-Zustand des optionalen M-χ-Panels im DOM-Stub abbilden
 el('mchiBody').style.display = 'none';
@@ -56,6 +56,7 @@ ok(typeof loadCb === 'function', 'load-Handler registriert');
 loadCb();
 
 const app = globalThis.__app;
+ok(typeof app.exportMengentabelle === 'function', 'CSV Export Funktion registriert');
 
 // --- Initial-Rendering ---
 includes(el('positionRows').innerHTML, 'Decke EG', 'Editor gerendert');
@@ -146,6 +147,11 @@ includes(html, 'Zustand II: elastischer Beton, dreieckige Druckzone', 'HTML GZG 
 includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile (Decken, Wände, Bodenplatte)', 'HTML Card-Text Neue Berechnung');
 ok(!html.includes('Katalog mit beliebig vielen Positionen'), 'HTML ohne Katalog-Text auf Landing');
 ok(!html.includes('Plattenbemessung'), 'HTML ohne alten Titel Plattenbemessung');
+ok(html.includes('onclick="exportMengentabelle()"') && !html.includes('protoAlert()'), 'HTML Mengentabelle Export verdrahtet');
+includes(html, 'overflow-wrap: normal; white-space: nowrap;', 'Bericht keine ungewollten Zeilenumbrüche');
+includes(html, '.a4-mchi { display: flex; flex-direction: column;', 'Bericht Diagramme volle Breite');
+includes(appCode, 'breite: 960, hoehe: 420', 'Bericht Diagramme vergrössert');
+ok(!html.includes('Schritt für Schritt') && !html.includes('Schritt-für-Schritt'), 'HTML ohne Schritt-für-Schritt-Text');
 includes(html, '.a4-formula mjx-container { display: inline-block; margin: 0.35em 0;', 'Bericht grössere Formelabstände');
 includes(html, 'font-size: 10pt; color: var(--text);', 'Bericht grössere Formelschrift');
 includes(html, '<script id="MathJax-script" src="assets/mathjax/tex-mml-svg.js"></script>', 'MathJax synchron geladen');

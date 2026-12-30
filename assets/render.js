@@ -209,8 +209,8 @@
       const p = r.position;
       // Seite A: Mindestbewehrung & Biegung GZT
       seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Mindestbewehrung (GZG) & Biegung GZT · h = ' + p.h + ' mm · SIA 262:2025')}
-        <div class="a4-block"><div class="a4-block-title">1. Mindestbewehrung (GZG) – Schritt für Schritt</div><div class="a4-formula">${mindestFormeln(r)}</div></div>
-        <div class="a4-block"><div class="a4-block-title">2. Biegung GZT – Schritt für Schritt</div><div class="a4-formula">${biegungGztFormeln(r)}</div></div>
+        <div class="a4-block"><div class="a4-block-title">1. Mindestbewehrung (GZG)</div><div class="a4-formula">${mindestFormeln(r)}</div></div>
+        <div class="a4-block"><div class="a4-block-title">2. Biegung GZT</div><div class="a4-formula">${biegungGztFormeln(r)}</div></div>
         </div>${footer()}</article>`);
       seite++;
       // Seite B: Biegung GZG mit M-χ-Diagrammen (für jeden Querschnitt)
@@ -219,8 +219,8 @@
         </div>${footer()}</article>`);
       seite++;
       // Seite C: Querkraft
-      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Querkraftwiderstand · Schritt für Schritt · SIA 262:2025')}
-        <div class="a4-block"><div class="a4-block-title">4. Querkraftwiderstand GZT – Schritt für Schritt</div><div class="a4-formula">${querkraftFormeln(r)}</div></div>
+      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Querkraftwiderstand · SIA 262:2025')}
+        <div class="a4-block"><div class="a4-block-title">4. Querkraftwiderstand GZT</div><div class="a4-formula">${querkraftFormeln(r)}</div></div>
         </div>${footer()}</article>`);
       seite++;
     });

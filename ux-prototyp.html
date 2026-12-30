@@ -111,8 +111,9 @@
   .a4-block { border: 1px solid #cbd5e1; border-radius: 5px; padding: 12px 14px; margin-bottom: 14px; }
   .a4-block-title { font-size: 11pt; font-weight: 700; line-height: 1.5; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 9px; }
   .a4-block .kv-row { font-size: 10pt; line-height: 1.5; }
-  .a4-formula { font-size: 10pt; color: var(--text); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 12px 14px; margin-top: 12px; line-height: 2.2; overflow-x: auto; overflow-wrap: anywhere; }
-  .a4-formula mjx-container { display: inline-block; margin: 0.35em 0; max-width: 100%; }
+  .a4-formula { font-size: 10pt; color: var(--text); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 12px 14px; margin-top: 12px; line-height: 2.2; overflow-x: auto; overflow-wrap: normal; white-space: nowrap; }
+  .a4-formula mjx-container { display: inline-block; margin: 0.35em 0; max-width: none; white-space: nowrap; }
+  .a4-formula mjx-container svg { max-width: none; height: auto; }
   .a4-formula mjx-container[jax="SVG"] { overflow-x: auto; overflow-y: hidden; }
   .a4-footer { display: flex; justify-content: space-between; font-size: 9.5pt; line-height: 1.5; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 10px; }
 
@@ -121,8 +122,8 @@
   .mchi-controls select { height: 32px; }
   #mchiPanel .mchi-diagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
   .mchi-kennwerte { font-size: 12.5px; margin-top: 10px; line-height: 1.8; }
-  .a4-mchi { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; }
-  .a4-mchi > div { flex: 1 1 0; min-width: 0; }
+  .a4-mchi { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; margin-top: 16px; }
+  .a4-mchi > div { flex: 1 1 auto; width: 100%; min-width: 0; }
   .a4-mchi svg { width: 100%; height: auto; display: block; }
 
   @media print {
@@ -134,6 +135,9 @@
     .report-pages { display: block; }
     .a4-page { width: 100%; min-height: 0; border: none; box-shadow: none; padding: 2mm; page-break-after: always; }
     .a4-page:last-child { page-break-after: auto; }
+    .a4-formula { overflow: visible; }
+    .a4-formula mjx-container { max-width: 100%; }
+    .a4-formula mjx-container svg { max-width: 100%; height: auto; }
   }
 </style>
   <!-- MathJax lokal buendelt (SVG-Output, offline-faehig, keine externen Font-Dateien noetig) -->
@@ -236,9 +240,9 @@
     <div class="panel-body info-text">
       <ol>
         <li><strong>Positionen &amp; Bewehrung:</strong> Für jede Position wird die erforderliche Mindestbewehrung a<sub>s,erf</sub> bestimmt. Mit Stabdurchmesser Φ und Teilung s stellst du die vorhandene Bewehrung a<sub>s,vorh</sub> interaktiv ein und vergleichst beide Werte sofort.</li>
-        <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn. Alle Resultate werden Schritt für Schritt mit vollständigen Formeln dargestellt.</li>
+        <li><strong>GZT:</strong> Anschliessend werden Biege- und Querkraftwiderstand geprüft – inkl. Bügelbewehrung, Druckfeldneigung und Grösstkorn. Alle Resultate werden mit vollständigen Formeln dargestellt.</li>
         <li><strong>Zusammenfassung:</strong> Mengenermittlung von Beton und Stahl aus der Fläche und dem Bewehrungsgehalt, mit Projekt-Totals.</li>
-        <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Schritt-für-Schritt-Herleitungen, Formeln und SIA-262-Referenzen.</li>
+        <li><strong>Statikbericht:</strong> Prüfbarer A4-Bericht als PDF – mit Herleitungen, Formeln und SIA-262-Referenzen.</li>
       </ol>
     </div>
   </div>
@@ -349,7 +353,7 @@
   <div class="actions">
     <button class="btn" type="button" onclick="showScreen('gzt')">← Zurück zu GZT</button>
     <span class="spacer"></span>
-    <button class="btn" type="button" onclick="protoAlert()">Mengentabelle exportieren</button>
+    <button class="btn" type="button" onclick="exportMengentabelle()">Mengentabelle exportieren</button>
     <button class="btn btn-primary" type="button" onclick="showScreen('bericht')">Weiter</button>
   </div>
 </section>

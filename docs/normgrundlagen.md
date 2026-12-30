@@ -63,4 +63,4 @@ Grundlage: geometrisch/physikalisch.
 
 ## Hinweis zu Fundstellen
 
-Die Formeln sind im Code mit XML-Doku und Zahlenbeispielen hinterlegt (`src/Sia262.Engine`) und im Bericht Schritt für Schritt dargestellt. Wo die exakte Normziffer noch offen ist, ist das hier vermerkt — es werden keine Fundstellen erfunden. Ergänzungen bitte mit der Norm SIA 262:2025 abgleichen.
+Die Formeln sind im Code mit XML-Doku und Zahlenbeispielen hinterlegt (`src/Sia262.Engine`) und im Bericht dargestellt. Wo die exakte Normziffer noch offen ist, ist das hier vermerkt — es werden keine Fundstellen erfunden. Ergänzungen bitte mit der Norm SIA 262:2025 abgleichen.

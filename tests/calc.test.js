@@ -97,6 +97,12 @@ const proj = Calc.berechneProjekt(pos, g);
 near(16.0, proj.total.kubatur, 'Total Kubatur');
 near(r1.mengen.tonnage1 + r2.mengen.tonnage1, proj.total.tonnage1, 'Total Tonnage 1.0');
 near(r1.mengen.tonnage13 + r2.mengen.tonnage13, proj.total.tonnage13, 'Total Tonnage 1.3');
+const mengenCsv = Calc.mengentabelleCsv(proj);
+ok(mengenCsv.charCodeAt(0) === 0xFEFF, 'CSV UTF-8 BOM');
+ok(mengenCsv.includes('Pos. / Bauteil'), 'CSV Kopfzeile');
+ok(mengenCsv.includes('Decke EG') && mengenCsv.includes('Fundamente'), 'CSV Positionen');
+ok(mengenCsv.includes('Total') && mengenCsv.includes('16,00'), 'CSV Total');
+ok(mengenCsv.includes('\r\n'), 'CSV Zeilenumbrüche');
 
 // --- JSON-Speicherung (Roundtrip und Validierung) ---
 const json = Calc.projektToJson('Testprojekt', pos, g);

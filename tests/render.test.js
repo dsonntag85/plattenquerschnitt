@@ -66,6 +66,7 @@ includes(bericht, 'a_{s,Riss}', 'Bericht detaillierte Herleitung');
 ok(!bericht.includes('\\\\dfrac'), 'Bericht ohne doppelt escaped Brüche');
 ok(!bericht.includes('M_{cr}'), 'Bericht ohne M-χ-Kontrollwerte');
 ok(!/Mengentabelle|Mengenberechnung|Projektübersicht/.test(bericht), 'Bericht ohne Mengenzusammenfassung');
+ok(!bericht.includes('Schritt für Schritt') && !bericht.includes('Schritt-für-Schritt'), 'Bericht ohne Schritt-für-Schritt-Text');
 includes(bericht, 'Decke EG', 'Bericht Positionsergebnisse');
 
 const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});

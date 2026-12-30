@@ -43,8 +43,22 @@ function toggleParams() {
   document.getElementById('paramChevron').textContent = p.classList.contains('open') ? '▼' : '▶';
 }
 
-function protoAlert() {
-  alert('PROTOTYP: Diese Funktion ist nicht implementiert.');
+function exportMengentabelle() {
+  var check = Calc.validiereProjekt(state.name, state.positionen, state.global);
+  if (!check.ok) {
+    alert('Mengentabelle kann nicht exportiert werden:\n' + check.errors.join('\n'));
+    return;
+  }
+  var projekt = Calc.berechneProjekt(state.positionen, state.global);
+  var blob = new Blob([Calc.mengentabelleCsv(projekt)], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = Calc.dateinameFuerProjekt(state.name).replace(/\.json$/i, '') + '_mengentabelle.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 0);
 }
 
 // --- Rendering ---
@@ -64,8 +78,8 @@ function fillReportDiagrams(ergebnisse) {
     var ax = r.gzg.analyseX;
     var ay = r.gzg.analyseY;
     el.innerHTML =
-      '<div>' + MChiDiagram.svg(ax, { s: p.s, titel: p.name + ' · Richtung x', breite: 560, hoehe: 300, gzt: r.gzt.mRdX }) + '</div>' +
-      '<div>' + MChiDiagram.svg(ay, { s: p.s, titel: p.name + ' · Richtung y', breite: 560, hoehe: 300, gzt: r.gzt.mRdY }) + '</div>';
+      '<div>' + MChiDiagram.svg(ax, { s: p.s, titel: p.name + ' · Richtung x', breite: 960, hoehe: 420, gzt: r.gzt.mRdX }) + '</div>' +
+      '<div>' + MChiDiagram.svg(ay, { s: p.s, titel: p.name + ' · Richtung y', breite: 960, hoehe: 420, gzt: r.gzt.mRdY }) + '</div>';
   });
 }
 

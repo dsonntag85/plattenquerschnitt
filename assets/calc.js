@@ -166,6 +166,36 @@
     return { ergebnisse: ergebnisse, total: total, global: globale };
   }
 
+  function csvWert(wert) {
+    return '"' + String(wert).replace(/"/g, '""') + '"';
+  }
+
+  function csvZahl(wert, digits) {
+    return csvWert(Number(wert).toFixed(digits).replace('.', ','));
+  }
+
+  function mengentabelleCsv(projekt) {
+    var kopf = [
+      'Pos. / Bauteil', 'h [mm]', 'Betongüte', 'Bewehrung',
+      'Bewehrungsgehalt 1.0-fach [kg/m³]', 'Bewehrungsgehalt 1.3-fach [kg/m³]',
+      'Fläche [m²]', 'Betonkubatur [m³]', 'Tonnage 1.0-fach [kg]', 'Tonnage 1.3-fach [kg]'
+    ];
+    var zeilen = [kopf.map(csvWert).join(';')];
+    projekt.ergebnisse.forEach(function (r) {
+      var p = r.position, m = r.mengen;
+      zeilen.push([
+        csvWert(p.name), csvWert(p.h), csvWert(p.beton), csvWert('Φ' + p.ds + '/' + p.s),
+        csvZahl(m.gehalt, 1), csvZahl(m.gehalt13, 1), csvZahl(p.flaeche, 1),
+        csvZahl(m.kubatur, 2), csvZahl(Math.round(m.tonnage1), 0), csvZahl(Math.round(m.tonnage13), 0)
+      ].join(';'));
+    });
+    zeilen.push([
+      csvWert('Total'), csvWert(''), csvWert(''), csvWert(''), csvWert(''), csvWert(''), csvWert(''),
+      csvZahl(projekt.total.kubatur, 2), csvZahl(Math.round(projekt.total.tonnage1), 0), csvZahl(Math.round(projekt.total.tonnage13), 0)
+    ].join(';'));
+    return '\ufeff' + zeilen.join('\r\n');
+  }
+
   // --- Projekt-Datenmodell für JSON-Speicherung (nur Eingaben) ---
   function defaultPositionen() {
     return [
@@ -253,7 +283,7 @@
     STABDUESCHMESSER: STABDUESCHMESSER,
     betonWerte: betonWerte, stahlWerte: stahlWerte,
     mindestbewehrung: mindestbewehrung, biegungGzt: biegungGzt,
-    biegungGzg: biegungGzg, querkraft: querkraft, mengen: mengen,
+    biegungGzg: biegungGzg, querkraft: querkraft, mengen: mengen, mengentabelleCsv: mengentabelleCsv,
     berechnePosition: berechnePosition, berechneProjekt: berechneProjekt,
     defaultPositionen: defaultPositionen,
     projektToJson: projektToJson, projektAusJson: projektAusJson,
