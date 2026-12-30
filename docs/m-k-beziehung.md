@@ -48,7 +48,7 @@ Entwickle ein Berechnungsmodul für die nichtlineare Momenten-Krümmungs-Beziehu
    - Für ε_s > ε_sd: σ_s = f_sd (Plateau).
    - Für ε_s < -ε_sd: σ_s = -f_sd.
 
-## 4. Berechnungsalgorithmus (Schritt-für-Schritt)
+## 4. Berechnungsalgorithmus
 
 ### Schritt 1: Zustand I (ungerissen) & Rissmoment M_cr
 - Berechne ideelle Querschnittswerte mit α_e = E_s / E_c,eff:

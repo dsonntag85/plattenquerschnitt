@@ -26,9 +26,10 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - `assets/calc.js`: Berechnungskern für alle Nachweise (Mindestbewehrung, Biegung GZT/GZG, Querkraft, Mengen) plus JSON-Serialisierung. Betonkennwerte: f_cd = f_ck/1.5 (gerundet auf 0.5), f_ctm = 0.3·f_ck^(2/3) (gerundet auf 0.1) — reproduziert C25/30 → 16.5/2.6 und C30/37 → 20.0/2.9.
 - `assets/render.js`: reine HTML-Builder für Editor, Ergebnisse und Statikbericht (1 + 2·N Seiten).
 - `assets/app.js`: State, Events und JSON-Import/Export lokal im Browser (Speichern/Laden als Datei).
+- Mengentabelle: CSV-Export mit Semikolon, UTF-8-BOM und Totalzeile für Excel; Download über den Button „Mengentabelle exportieren“.
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (99 Prüfungen), `node tests/render.test.js` (45), `node tests/prototype.test.js` (81 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (104 Prüfungen), `node tests/render.test.js` (46), `node tests/prototype.test.js` (87 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 
@@ -39,7 +40,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 ## Statikbericht und Normgrundlagen
 
-- Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II) und Querkraft; die Mengenzusammenfassung ist nicht Bestandteil des Statikberichts.
+- Der Bericht enthält vollständige Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II) und Querkraft; die Mengenzusammenfassung ist nicht Bestandteil des Statikberichts.
 - Seitenstruktur: pro Position 3 berechnungsbezogene Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft) → insgesamt 3·N Seiten.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
 
