@@ -68,7 +68,8 @@ includes(el('qkRows').innerHTML, '111.1', 'Querkraft gerendert');
 includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
 includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
 includes(el('reportPages').innerHTML, '<article', 'Bericht gerendert');
-ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 6, 'Bericht 6 Seiten');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 8, 'Bericht 8 Seiten');
+includes(el('reportPages').innerHTML, 'class="querschnitt-skizze"', 'Bericht mit Querschnittsskizze');
 ok(!/Mengentabelle|Mengenberechnung|Projektübersicht/.test(el('reportPages').innerHTML), 'Bericht ohne Mengenzusammenfassung');
 ok(el('mchiBody').style.display === 'none', 'M-χ-Panel initial ausgeblendet');
 includes(el('mchiPos').innerHTML, 'value="0"', 'M-χ Dropdown Position P1');
@@ -101,7 +102,7 @@ ok(el('herleitungPanel').style.display === 'none', 'Herleitungs-Panel schliessba
 // --- Positionslöschung und Bericht-Neugenerierung ---
 app.appDeleteRow(1);
 ok(app.state.positionen.length === 1, 'Position gelöscht');
-ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 3, 'Bericht nach Löschung 3 Seiten');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 4, 'Bericht nach Löschung 4 Seiten');
 ok(!el('mchiPos').innerHTML.includes('value="1"'), 'M-χ Dropdown nach Löschung mit einer Position');
 includes(el('reportPages').innerHTML, 'data-mchi="0"', 'Einzelbericht mit M-χ-Diagramm');
 
@@ -131,7 +132,7 @@ ok(el('mchiBody').style.display === 'none', 'M-χ-Panel wieder ausblenden');
 
 // --- HTML-Struktur ---
 const html = fs.readFileSync(path.join(root, 'ux-prototyp.html'), 'utf8');
-['assets/m-chi.js', 'assets/m-chi-diagram.js', 'assets/calc.js', 'assets/render.js', 'assets/app.js'].forEach(function (src) {
+['assets/m-chi.js', 'assets/m-chi-diagram.js', 'assets/calc.js', 'assets/querschnitt-skizze.js', 'assets/render.js', 'assets/app.js'].forEach(function (src) {
   includes(html, src, 'HTML bindet ' + src);
 });
 ['positionRows', 'herleitungRows', 'gztRows', 'gzgRows', 'qkRows', 'mengeRows', 'reportPages', 'fileInput', 'mchiPanel', 'mchiBody', 'mchiPos', 'mchiRichtung', 'mchiDiagram', 'mchiKennwerte'].forEach(function (id) {
@@ -148,7 +149,9 @@ includes(html, 'placeholder="4XXX - Projektname - Bauteil"', 'HTML Projektnummer
 includes(html, '<option value="0.7" selected>Normale Anforderungen', 'HTML Rissbreite Default normale Anforderung');
 includes(html, 'erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentrischer Zwang)', 'HTML Meta a_s,erf Beschreibung');
 ok(!html.includes('Φ und Teilung interaktiv anpassen'), 'HTML alter Meta-Text entfernt');
-ok(!html.includes('querschnitt.js') && !html.includes('mchiGraphik'), 'HTML ohne Querschnitts-Grafiken');
+ok(!html.includes('assets/querschnitt.js') && !html.includes('mchiGraphik'), 'HTML ohne alte Querschnitts-Grafiken');
+ok(!appCode.includes('QuerschnittSkizze'), 'Keine Querschnittsskizze im interaktiven Panel');
+includes(html, '.a4-querschnitt svg', 'Bericht Querschnittsskizze CSS');
 ok(!html.includes('Hover über die Resultate zeigt die Herleitung') && !html.includes('Hover zeigt die Herleitung'), 'HTML ohne Hover-Hinweise');
 includes(html, '<h1>Plattenberechnung nach SIA 262:2025</h1>', 'HTML Titel Plattenberechnung');
 includes(html, 'Zustand II: elastischer Beton, dreieckige Druckzone', 'HTML GZG Zustand II Meta');

@@ -3,6 +3,7 @@
 'use strict';
 const Calc = require('../assets/calc.js');
 const Render = require('../assets/render.js');
+const QuerschnittSkizze = require('../assets/querschnitt-skizze.js');
 
 let failed = 0, count = 0;
 function ok(cond, label) { count++; if (!cond) { failed++; console.log('FAIL ' + label); } }
@@ -53,10 +54,16 @@ includes(mengen, '82,3', 'Mengen Gehalt P1');
 includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
 
 
+const skizzeTest = QuerschnittSkizze.svg({ h: 200, ds: 10, s: 150, cvO: 30, cvU: 30, dx: 165, dy: 155, xu: 18.6067 });
+ok((skizzeTest.match(/class="querschnitt-lage"/g) || []).length === 4, 'Skizze vier Lagen');
+includes(skizzeTest, 'width="520.000" height="104.000"', 'Skizze massstäblich');
+includes(skizzeTest, 's = 150 mm', 'Skizze Teilung mass');
+includes(skizzeTest, 'Φ = 10 mm', 'Skizze Durchmessermass');
+
 const bericht = Render.bericht('Test', erg, proj.total, proj.global);
-ok((bericht.match(/<article/g) || []).length === 6, 'Bericht 6 Seiten');
-includes(bericht, 'Seite 1 von 6', 'Bericht Footer 1');
-includes(bericht, 'Seite 6 von 6', 'Bericht Footer 6');
+ok((bericht.match(/<article/g) || []).length === 8, 'Bericht 8 Seiten');
+includes(bericht, 'Seite 1 von 8', 'Bericht Footer 1');
+includes(bericht, 'Seite 8 von 8', 'Bericht Footer 8');
 includes(bericht, 'data-mchi="0"', 'Bericht Diagramm P1');
 includes(bericht, 'data-mchi="1"', 'Bericht Diagramm P2');
 includes(bericht, '\\(', 'Bericht MathJax');
@@ -68,6 +75,18 @@ ok(!bericht.includes('M_{cr}'), 'Bericht ohne M-χ-Kontrollwerte');
 ok(!/Mengentabelle|Mengenberechnung|Projektübersicht/.test(bericht), 'Bericht ohne Mengenzusammenfassung');
 ok(!bericht.includes('Schritt für Schritt') && !bericht.includes('Schritt-für-Schritt'), 'Bericht ohne Schritt-für-Schritt-Text');
 includes(bericht, 'Decke EG', 'Bericht Positionsergebnisse');
+ok((bericht.match(/class="querschnitt-skizze"/g) || []).length === 2, 'Bericht Querschnittsskizze pro Position');
+includes(bericht, '5. Massstäbliche Querschnittsskizze (1000 mm × 200 mm)', 'Bericht Skizze Titel');
+includes(bericht, '1. Lage oben', 'Bericht Skizze 1. Lage oben');
+includes(bericht, '2. Lage oben', 'Bericht Skizze 2. Lage oben');
+includes(bericht, '1. Lage unten', 'Bericht Skizze 1. Lage unten');
+includes(bericht, '2. Lage unten', 'Bericht Skizze 2. Lage unten');
+includes(bericht, 'querschnitt-nulllinie', 'Bericht Skizze GZT-Nulllinie');
+includes(bericht, 'querschnitt-teilung', 'Bericht Skizze Teilung');
+includes(bericht, 'querschnitt-durchmesser', 'Bericht Skizze Stabdurchmesser');
+includes(bericht, '165 mm', 'Bericht Skizze dx');
+includes(bericht, '155 mm', 'Bericht Skizze dy');
+includes(bericht, '18,6 mm', 'Bericht Skizze GZT-Nulllinie Wert');
 const formelBloecke = [...bericht.matchAll(/<div class="a4-formel-zweizeilig"><div class="a4-formel-symbolisch">\\\(([\s\S]*?)\\\)<\/div><div class="a4-formel-werte">\\\(([\s\S]*?)\\\)<\/div><\/div>/g)];
 ok(formelBloecke.length > 0, 'Bericht lange Formeln zweizeilig');
 includes(bericht, 'a4-formel-symbolisch">\\(\\sigma_{s,adm}', 'Lange Formel mit symbolischer Zeile');
@@ -87,8 +106,9 @@ ok(!bericht.includes('a4-formel-symbolisch">\\(a_{sw}'), 'Kurze Formel a_sw blei
 
 const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});
 const berichtEinzel = Render.bericht('', einzel.ergebnisse, einzel.total, einzel.global);
-ok((berichtEinzel.match(/<article/g) || []).length === 3, 'Einzelbericht 3 Seiten');
-includes(berichtEinzel, 'Seite 1 von 3', 'Einzelbericht Footer');
+ok((berichtEinzel.match(/<article/g) || []).length === 4, 'Einzelbericht 4 Seiten');
+includes(berichtEinzel, 'Seite 1 von 4', 'Einzelbericht Footer');
+ok((berichtEinzel.match(/class="querschnitt-skizze"/g) || []).length === 1, 'Einzelbericht mit Querschnittsskizze');
 includes(berichtEinzel, 'data-mchi="0"', 'Einzelbericht mit M-χ-Diagramm');
 includes(berichtEinzel, 'M-χ-Diagramm', 'Einzelbericht GZG Titel');
 

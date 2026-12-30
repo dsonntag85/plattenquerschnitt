@@ -39,6 +39,7 @@ Grundlage: **SIA 262:2025** (Biegung, einfach bewehrter Querschnitt). Fundstelle
 
 - Die M-χ-Kurve bleibt als optionales, ein-/ausblendbares Diagramm erhalten. Sie wird mit den GZT-Designwerten `f_cd` und `f_sd` gerechnet.
 - Das Diagramm zeigt die GZT-Referenzlinie ohne Text und ohne GZT-Kennwerte unter dem Diagramm sowie einen informativen GZG-Punkt. Der Punkt wird mit dem durch Interpolation der dargestellten Kurve bestimmten Moment positioniert; `χ_GZG` wird nur an der x-Achse ohne numerischen M-Wert beschriftet. Keine GZG-Widerstandslinie. Legende: „M-χ (mit Tension stiffening)“ und „M-χ (nur Zustand II)“.
+- Die massstäbliche Querschnittsskizze ist ausschliesslich im Statikbericht enthalten (Abschnitt 5 pro Position). Sie zeigt die 1. und 2. Lage oben/unten, Bauteilstärke, Betondeckung, `dx`/`dy`, Stabdurchmesser und Teilung. Die GZT-Nulllinie wird aus den vorhandenen `analyseGzt`-Ergebnissen übernommen.
 - M-χ-Modul: Zustand I/Rissmoment, Schnittgrössenintegration (120 Lamellen), Bruchzustand (ULS), punktweise Kurve mit Fliesspunkt, Tension Stiffening nach **Zilch & Zehetmaier**
 - Langzeit (Kriechen/Schwinden), falls später aktiv: **SIA 262 Ziff. 3.1.2.5.3** (Endkriechzahl, Tabelle 4 & Figur 2) und **Ziff. 3.1.2.5.7** (Endschwindmass) — wie in `docs/m-k-beziehung.md` spezifiziert
 

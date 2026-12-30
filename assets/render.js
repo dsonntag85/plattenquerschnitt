@@ -3,9 +3,9 @@
  * Wird von assets/app.js verwendet; Tests: tests/render.test.js.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./calc.js'));
-  else root.Render = factory(root.Calc);
-})(typeof self !== 'undefined' ? self : this, function (Calc) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./calc.js'), require('./querschnitt-skizze.js'));
+  else root.Render = factory(root.Calc, root.QuerschnittSkizze);
+})(typeof self !== 'undefined' ? self : this, function (Calc, QuerschnittSkizze) {
   'use strict';
 
   function fmt(v, d) {
@@ -266,9 +266,24 @@
     ].join('<br>');
   }
 
+  function querschnittSkizze(r) {
+    const xuX = r.gzg.analyseX.ergebnis.Xu;
+    const xuY = r.gzg.analyseY.ergebnis.Xu;
+    return QuerschnittSkizze.svg({
+      h: r.position.h,
+      ds: r.position.ds,
+      s: r.position.s,
+      cvO: r.global.cvO,
+      cvU: r.global.cvU,
+      dx: r.gzt.dx,
+      dy: r.gzt.dy,
+      xu: Math.max(xuX, xuY)
+    });
+  }
+
   function bericht(projektName, ergebnisse, total, global) {
     const seiten = [];
-    const seitenZahl = 3 * ergebnisse.length;
+    const seitenZahl = 4 * ergebnisse.length;
     let seite = 1;
     const footer = () => `<div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite ${seite} von ${seitenZahl}</span></div>`;
     const header = (titel, sub) => `<div class="a4-header"><div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div></div>`;
@@ -289,6 +304,10 @@
       // Seite C: Querkraft
       seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Querkraftwiderstand · SIA 262:2025')}
         <div class="a4-block"><div class="a4-block-title">4. Querkraftwiderstand GZT</div><div class="a4-formula">${querkraftFormeln(r)}</div></div>
+        </div>${footer()}</article>`);
+      seite++;
+      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Massstäbliche Querschnittsskizze · SIA 262:2025')}
+        <div class="a4-block"><div class="a4-block-title">5. Massstäbliche Querschnittsskizze (1000 mm × ${p.h} mm)</div><div class="a4-querschnitt">${querschnittSkizze(r)}</div></div>
         </div>${footer()}</article>`);
       seite++;
     });
