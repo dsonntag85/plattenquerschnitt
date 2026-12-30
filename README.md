@@ -4,7 +4,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 ## Zielbild
 
-- **Landing Page:** Neue Berechnung / Projektkatalog (beliebig viele Positionen – eine Einzelberechnung ist ein Katalog mit einer Position) · Datei öffnen
+- **Landing Page:** Neue Berechnung („Berechnung mehrerer Querschnitte für plattenartige Bauteile (Decken, Wände, Bodenplatte)“) · Datei öffnen
 - **Rechen-Engine:** C# mit kommentierten Formeln (Normreferenz, Herleitung, Zahlenbeispiel) und Unit-Test pro Formel, als WebAssembly im Browser (offline-fähig)
 - **Frontend:** JavaScript, Single-Page-Flow: Landing → Editor → Ergebnisse → Mengentabelle → Statikbericht
 - **Speicherung:** JSON-Dateien lokal beim Benutzer (nur vollständige Eingaben speicherbar)
