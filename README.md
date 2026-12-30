@@ -15,6 +15,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZT-Designkurve mit `f_cd`/`f_sd`, GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone
 - **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven, der GZT-Referenzlinie ohne Text und einem informativen GZG-Punkt, dessen `χ_GZG` nur an der x-Achse ohne numerischen M-Wert beschriftet ist; Legende „M-χ (mit Zugversteifung)“ und „M-χ (nackter Zustand II)“; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
+- **Querschnittsskizze:** `assets/querschnitt-skizze.js` — massstäbliche SVG mit 1. und 2. Lage oben/unten, Bauteilstärke, Betondeckung, `dx`/`dy`, GZT-Nulllinie sowie Stabdurchmesser und Teilung; ausschliesslich im Statikbericht als Abschnitt 5 pro Position
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -24,12 +25,12 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 ## Live-Berechnung und JSON (Punkt 2)
 
 - `assets/calc.js`: Berechnungskern für alle Nachweise (Mindestbewehrung, Biegung GZT/GZG, Querkraft, Mengen) plus JSON-Serialisierung. Betonkennwerte: f_cd = f_ck/1.5 (gerundet auf 0.5), f_ctm = 0.3·f_ck^(2/3) (gerundet auf 0.1) — reproduziert C25/30 → 16.5/2.6 und C30/37 → 20.0/2.9.
-- `assets/render.js`: reine HTML-Builder für Editor, Ergebnisse und Statikbericht (1 + 2·N Seiten).
+- `assets/render.js`: reine HTML-Builder für Editor, Ergebnisse und Statikbericht (4·N Seiten inklusive Querschnittsskizze).
 - `assets/app.js`: State, Events und JSON-Import/Export lokal im Browser (Speichern/Laden als Datei).
 - Mengentabelle: CSV-Export mit Semikolon, UTF-8-BOM und Totalzeile für Excel; Download über den Button „Mengentabelle exportieren“.
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (81), `node tests/m-chi.test.js` (970), `node tests/prototype.test.js` (99 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (98), `node tests/m-chi.test.js` (970), `node tests/prototype.test.js` (103 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 
@@ -41,7 +42,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 ## Statikbericht und Normgrundlagen
 
 - Der Bericht enthält vollständige Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II) und Querkraft; nur zu lange Formeln werden in zwei Zeilen aufgeteilt, wobei die zweite Zeile den linken Ausdruck wiederholt und mit dem Zahlenwert endet. Kurze Formeln bleiben einzeilig, ohne horizontales Scrollen oder erzwungene Zeichenumbrüche. Die Mengenzusammenfassung ist nicht Bestandteil des Statikberichts.
-- Seitenstruktur: pro Position 3 berechnungsbezogene Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft) → insgesamt 3·N Seiten.
+- Seitenstruktur: pro Position 4 berechnungsbezogene Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft, massstäbliche Querschnittsskizze) → insgesamt 4·N Seiten.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
 
 ## Validierung und UX
