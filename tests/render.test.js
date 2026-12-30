@@ -68,12 +68,22 @@ ok(!bericht.includes('M_{cr}'), 'Bericht ohne M-χ-Kontrollwerte');
 ok(!/Mengentabelle|Mengenberechnung|Projektübersicht/.test(bericht), 'Bericht ohne Mengenzusammenfassung');
 ok(!bericht.includes('Schritt für Schritt') && !bericht.includes('Schritt-für-Schritt'), 'Bericht ohne Schritt-für-Schritt-Text');
 includes(bericht, 'Decke EG', 'Bericht Positionsergebnisse');
-ok((bericht.match(/class="a4-formel-zweizeilig"/g) || []).length > 0, 'Bericht lange Formeln zweizeilig');
+const formelBloecke = [...bericht.matchAll(/<div class="a4-formel-zweizeilig"><div class="a4-formel-symbolisch">\\\(([\s\S]*?)\\\)<\/div><div class="a4-formel-werte">\\\(([\s\S]*?)\\\)<\/div><\/div>/g)];
+ok(formelBloecke.length > 0, 'Bericht lange Formeln zweizeilig');
 includes(bericht, 'a4-formel-symbolisch">\\(\\sigma_{s,adm}', 'Lange Formel mit symbolischer Zeile');
 includes(bericht, 'a4-formel-werte', 'Lange Formel mit Zahlenzeile');
+formelBloecke.forEach((block, index) => {
+  const links = block[1].split(' = ')[0];
+  ok(block[2].startsWith(links + ' = '), 'Zweite Zeile wiederholt linken Ausdruck ' + (index + 1));
+});
+ok(formelBloecke.every(block => block[2].split(' = ').length >= 3), 'Zweite Zeilen enden mit dem Ergebnis');
 ok(!bericht.includes('a4-formel-symbolisch">\\(h_{eff}'), 'Kurze Formel h_eff bleibt einzeilig');
 ok(!bericht.includes('a4-formel-symbolisch">\\(d_x ='), 'Kurze Formel d_x bleibt einzeilig');
 ok(!bericht.includes('a4-formel-symbolisch">\\(k_c ='), 'Kurze Formel k_c bleibt einzeilig');
+ok(!bericht.includes('a4-formel-symbolisch">\\(a_{s,erf}'), 'Kurze Formel a_s,erf bleibt einzeilig');
+ok(!bericht.includes('a4-formel-symbolisch">\\(k_d'), 'Kurze Formel k_d bleibt einzeilig');
+ok(!bericht.includes('a4-formel-symbolisch">\\(\\varepsilon_1'), 'Kurze Formel epsilon_1 bleibt einzeilig');
+ok(!bericht.includes('a4-formel-symbolisch">\\(a_{sw}'), 'Kurze Formel a_sw bleibt einzeilig');
 
 const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});
 const berichtEinzel = Render.bericht('', einzel.ergebnisse, einzel.total, einzel.global);
