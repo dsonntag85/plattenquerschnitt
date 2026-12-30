@@ -54,7 +54,8 @@
   // SIA 262:2025 4.4.1.3: f_ct,eff = k_t·f_ctm; k_t = 1/(1+0.5·t), t in m.
   // 4.4.2.3.7: zentrischer Zug max. 500 mm wirksame Zugzone, gilt auch für k_t.
   // Gl. (102): σ_s,adm = √(9·E_s·f_ctm·w_nom/Ø_s) ≤ f_yk.
-  // a_s,Riss / a_s,Fliess sind Gleichgewichts-Herleitungen (die Norm definiert sie nicht explizit).
+  // Berechnung pro Richtung (gesamter Querschnitt, 2 Lagen: unten + oben);
+  // durch 2 für eine Lage – Vergleich mit a_s,vorh pro Lage.
   function mindestbewehrung(p, g, bw, st) {
     var asVorh = MChi.asVorh(p.ds, p.s);
     var sigmaSAds = MChi.sigmaSAdm(st.fyk, ES, bw.fctm, g.wNom, p.ds);
@@ -63,8 +64,8 @@
     var fctEffRiss = ktRiss * bw.fctm;
     var fctEffFliess = ktFliess * bw.fctm;
     var heff = Math.min(p.h, 500);                          // wirksame Zugzone zentrischer Zug
-    var asRiss = (fctEffRiss / sigmaSAds) * heff * 10;
-    var asFliess = (fctEffFliess / st.fyk) * p.h * 10;
+    var asRiss = (fctEffRiss / sigmaSAds) * heff * 10 / 2;
+    var asFliess = (fctEffFliess / st.fyk) * p.h * 10 / 2;
     var asErf = Math.max(asRiss, asFliess);
     return {
       asVorh: asVorh, sigmaSAds: sigmaSAds,

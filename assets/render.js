@@ -70,10 +70,10 @@
         <div class="formel-line">h<sub>eff</sub> = min(h ; 500) = <span class="result">${num(mb.heff, 0)} mm</span> (zentrischer Zug, max. 500 mm)</div>
       </div>
       <div class="herleitung-block"><h4>3. Erforderliche Mindestbewehrung a_s,erf</h4>
-        <div class="formel-line">a<sub>s,Riss</sub> = (f<sub>ct,eff,Riss</sub> / σ<sub>s,adm</sub>) · h<sub>eff</sub> · 10 = (${num(mb.fctEffRiss, 2)} / ${num(mb.sigmaSAds, 1)}) · ${num(mb.heff, 0)} · 10 = <span class="result">${num(mb.asRiss, 2)} cm²/m</span></div>
-        <div class="formel-line">a<sub>s,Fliess</sub> = (f<sub>ct,eff,Fliess</sub> / f<sub>yk</sub>) · h · 10 = (${num(mb.fctEffFliess, 2)} / ${st.fyk}) · ${p.h} · 10 = <span class="result">${num(mb.asFliess, 2)} cm²/m</span></div>
-        <div class="formel-line">a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = max(${num(mb.asRiss, 2)} ; ${num(mb.asFliess, 2)}) = <span class="result">${num(mb.asErf, 2)} cm²/m</span></div>
-        <div class="formel-line">Hinweis: a_s,Riss und a_s,Fliess sind Gleichgewichts-Herleitungen; SIA 262 definiert sie nicht explizit.</div>
+        <div class="formel-line">a<sub>s,Riss</sub> = (f<sub>ct,eff,Riss</sub> / σ<sub>s,adm</sub>) · h<sub>eff</sub> · 10 / 2 = (${num(mb.fctEffRiss, 2)} / ${num(mb.sigmaSAds, 1)}) · ${num(mb.heff, 0)} · 10 / 2 = <span class="result">${num(mb.asRiss, 2)} cm²/m</span></div>
+        <div class="formel-line">a<sub>s,Fliess</sub> = (f<sub>ct,eff,Fliess</sub> / f<sub>yk</sub>) · h · 10 / 2 = (${num(mb.fctEffFliess, 2)} / ${st.fyk}) · ${p.h} · 10 / 2 = <span class="result">${num(mb.asFliess, 2)} cm²/m</span></div>
+        <div class="formel-line">a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = max(${num(mb.asRiss, 2)} ; ${num(mb.asFliess, 2)}) = <span class="result">${num(mb.asErf, 2)} cm²/m</span> (pro Lage)</div>
+        <div class="formel-line">Berechnung pro Richtung (2 Lagen: unten + oben) · durch 2 für eine Lage · Vergleich mit a<sub>s,vorh</sub> pro Lage</div>
       </div>
     </div>`;
     }).join('');
@@ -140,8 +140,8 @@
       String.raw`\\(f_{ct,eff,Fliess} = k_{t,Fliess}\\cdot f_{ctm} = ${num(mb.ktFliess, 3)}\\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffFliess, 2)}\\ \\text{MPa}\\)`,
       String.raw`\\(\\sigma_{s,adm} = \\min\\left(f_{yk}\\,;\\,\\sqrt{9\\cdot E_s\\cdot f_{ctm}\\cdot w_{nom}/\\Phi}\\right) = \\min\\left(${st.fyk}\\,;\\,\\sqrt{9\\cdot205'000\\cdot${num(bw.fctm, 1)}\\cdot${num(g.wNom, 2)}/${p.ds}}\\right) = ${num(mb.sigmaSAds, 1)}\\ \\text{MPa}\\)`,
       String.raw`\\(h_{eff} = \\min(h\\,;\\,500) = ${num(mb.heff, 0)}\\ \\text{mm}\\)`,
-      String.raw`\\(a_{s,Riss} = \\left(\\dfrac{f_{ct,eff,Riss}}{\\sigma_{s,adm}}\\right)\\cdot h_{eff}\\cdot10 = \\left(\\dfrac{${num(mb.fctEffRiss, 2)}}{${num(mb.sigmaSAds, 1)}}\\right)\\cdot${num(mb.heff, 0)}\\cdot10 = ${num(mb.asRiss, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
-      String.raw`\\(a_{s,Fliess} = \\left(\\dfrac{f_{ct,eff,Fliess}}{f_{yk}}\\right)\\cdot h\\cdot10 = \\left(\\dfrac{${num(mb.fctEffFliess, 2)}}{${st.fyk}}\\right)\\cdot${p.h}\\cdot10 = ${num(mb.asFliess, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
+      String.raw`\\(a_{s,Riss} = \\left(\\dfrac{f_{ct,eff,Riss}}{\\sigma_{s,adm}}\\right)\\cdot h_{eff}\\cdot10 / 2 = \\left(\\dfrac{${num(mb.fctEffRiss, 2)}}{${num(mb.sigmaSAds, 1)}}\\right)\\cdot${num(mb.heff, 0)}\\cdot10 / 2 = ${num(mb.asRiss, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
+      String.raw`\\(a_{s,Fliess} = \\left(\\dfrac{f_{ct,eff,Fliess}}{f_{yk}}\\right)\\cdot h\\cdot10 / 2 = \\left(\\dfrac{${num(mb.fctEffFliess, 2)}}{${st.fyk}}\\right)\\cdot${p.h}\\cdot10 / 2 = ${num(mb.asFliess, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
       String.raw`\\(a_{s,erf} = \\max(a_{s,Riss}\\,;\\,a_{s,Fliess}) = \\max\\left(${num(mb.asRiss, 2)}\\,;\\,${num(mb.asFliess, 2)}\\right) = ${num(mb.asErf, 2)}\\ \\text{cm}^2/\\text{m}\\)`
     ].join('<br>');
   }
