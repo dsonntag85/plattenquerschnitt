@@ -136,7 +136,8 @@ includes(html, 'erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentri
 ok(!html.includes('Φ und Teilung interaktiv anpassen'), 'HTML alter Meta-Text entfernt');
 ok(!html.includes('querschnitt.js') && !html.includes('mchiGraphik'), 'HTML ohne Querschnitts-Grafiken');
 includes(html, '<h1>Plattenberechnung nach SIA 262:2025</h1>', 'HTML Titel Plattenberechnung');
-includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile', 'HTML Beschreibungstext');
+includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile (Decken, Wände, Bodenplatte)', 'HTML Card-Text Neue Berechnung');
+ok(!html.includes('Katalog mit beliebig vielen Positionen'), 'HTML ohne Katalog-Text auf Landing');
 ok(!html.includes('Plattenbemessung'), 'HTML ohne alten Titel Plattenbemessung');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
