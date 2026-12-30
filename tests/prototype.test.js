@@ -120,6 +120,8 @@ includes(html, '<label>Betonstahl</label><span>B500B</span>', 'HTML Betonstahl B
 includes(html, 'Modifikation Zugfestigkeit', 'HTML Label Modifikation Zugfestigkeit');
 includes(html, 'placeholder="4XXX - Projektname - Bauteil"', 'HTML Projektnummer-Beispiel');
 includes(html, '<option value="0.7" selected>Normale Anforderungen', 'HTML Rissbreite Default normale Anforderung');
+includes(html, 'erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentrischer Zwang)', 'HTML Meta a_s,erf Beschreibung');
+ok(!html.includes('Φ und Teilung interaktiv anpassen'), 'HTML alter Meta-Text entfernt');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);
