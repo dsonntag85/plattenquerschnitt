@@ -43,7 +43,6 @@
         <td class="cell-vorh" data-hover="a<sub>s,vorh</sub> = (π·Φ²/4)·(1000/s) = ${num(mb.asVorh, 2)} cm²/m">${fmt(mb.asVorh, 2)}</td>
         <td class="cell-erf"><span class="erf-value erf-open" onclick="appHerleitung(${i})" data-hover="a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = ${num(mb.asErf, 2)} cm²/m">${fmt(mb.asErf, 2)}</span></td>
         <td class="center cell-badge" data-hover="Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub> = ${num(mb.asErf, 2)} / ${num(mb.asVorh, 2)} = ${ratio} %"><span class="badge ${level}">${ratio} %</span></td>
-        <td class="center"><input type="checkbox" ${p.ksAktiv ? 'checked' : ''} onchange="appToggleKs(${i},this)" /> <input type="number" class="zug-faktor" value="${p.ks}" step="0.05" ${p.ksAktiv ? '' : 'disabled'} oninput="appUpdate(${i},'ks',this.value)" style="width:70px;" /></td>
         <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="appDeleteRow(${i})">✕</button></td>
       </tr>`;
     }).join('');
@@ -55,10 +54,10 @@
       const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl;
       return `<div class="herleitung-block" id="herleitung-${i}">
         <h4>${esc(p.name)} – Eingabewerte</h4>
-        <div class="formel-line">h = ${p.h} mm · Beton ${p.beton} (f<sub>ctm</sub> = ${num(bw.fctm, 1)} MPa, f<sub>cd</sub> = ${num(bw.fcd, 1)} MPa) · Stahl ${r.global.stahl} (f<sub>yk</sub> = ${st.fyk} MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = ${num(r.global.wNom, 2)} mm · Φ = ${p.ds} mm · Reduktionsfaktor k<sub>s</sub> = ${num(mb.ks, 2)}</div>
+        <div class="formel-line">h = ${p.h} mm · Beton ${p.beton} (f<sub>ctm</sub> = ${num(bw.fctm, 1)} MPa, f<sub>cd</sub> = ${num(bw.fcd, 1)} MPa) · Stahl ${r.global.stahl} (f<sub>yk</sub> = ${st.fyk} MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = ${num(r.global.wNom, 2)} mm · Φ = ${p.ds} mm</div>
       </div>
       <div class="herleitung-block"><h4>Werkstoff- und Geometriewerte</h4>
-        <div class="formel-line">f<sub>ct,eff</sub> = f<sub>ctm</sub> · k<sub>s</sub> = ${num(bw.fctm, 1)} · ${num(mb.ks, 2)} = <span class="result">${num(mb.fctEff, 2)} MPa</span></div>
+        <div class="formel-line">f<sub>ct,eff</sub> = f<sub>ctm</sub> = <span class="result">${num(mb.fctEff, 2)} MPa</span></div>
         <div class="formel-line">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9 · E<sub>s</sub> · f<sub>ctm</sub> · w<sub>nom</sub> / Φ)) = min(${st.fyk} ; √(9 · 205'000 · ${num(bw.fctm, 1)} · ${num(r.global.wNom, 2)} / ${p.ds})) = <span class="result">${num(mb.sigmaSAds, 1)} MPa</span></div>
         <div class="formel-line">k<sub>t,Rand</sub> = ${num(mb.ktRand, 3)} · h<sub>eff,Seite</sub> = ${num(mb.heff, 0)} mm</div>
       </div>
@@ -150,7 +149,7 @@
   function mindestFormeln(r) {
     const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl, g = r.global;
     return [
-      String.raw`\(f_{ct,eff} = f_{ctm}\cdot k_s = ${num(bw.fctm, 1)}\cdot${num(mb.ks, 2)} = ${num(mb.fctEff, 2)}\ \text{MPa}\)`,
+      String.raw`\(f_{ct,eff} = f_{ctm} = ${num(mb.fctEff, 2)}\ \text{MPa}\)`,
       String.raw`\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(${st.fyk}\,;\,\sqrt{9\cdot205'000\cdot${num(bw.fctm, 1)}\cdot${num(g.wNom, 2)}/${p.ds}}\right) = ${num(mb.sigmaSAds, 1)}\ \text{MPa}\)`,
       String.raw`\(k_{t,Rand} = \dfrac{1}{1+0.5\cdot\min(h,500)/1000} = \dfrac{1}{1+0.5\cdot${p.h}/1000} = ${num(mb.ktRand, 3)}\)`,
       String.raw`\(h_{eff,Seite} = \min(h/2\,;\,250) = ${num(mb.heff, 0)}\ \text{mm}\)`,

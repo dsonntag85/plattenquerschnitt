@@ -117,7 +117,7 @@ ok(!html.includes('proto-banner'), 'HTML ohne gelbe Infoblätter');
 includes(html, '<th>h [mm]</th><th>Beton</th>', 'HTML Editor: h vor Betongüte');
 ok(!html.includes('globStahl'), 'HTML ohne Stahl-Dropdown');
 includes(html, '<label>Betonstahl</label><span>B500B</span>', 'HTML Betonstahl B500B statisch');
-includes(html, 'Modifikation Zugfestigkeit', 'HTML Label Modifikation Zugfestigkeit');
+ok(!html.includes('Modifikation Zugfestigkeit') && !html.includes('zug-faktor'), 'HTML ohne Modifikation Zugfestigkeit');
 includes(html, 'placeholder="4XXX - Projektname - Bauteil"', 'HTML Projektnummer-Beispiel');
 includes(html, '<option value="0.7" selected>Normale Anforderungen', 'HTML Rissbreite Default normale Anforderung');
 includes(html, 'erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentrischer Zwang)', 'HTML Meta a_s,erf Beschreibung');

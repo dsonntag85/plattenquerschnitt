@@ -168,8 +168,7 @@ var FELDREGELN = {
   s: function (v) { return v > 0; },
   phiW: function (v) { return Calc.STABDUESCHMESSER.includes(v); },
   sw: function (v) { return v > 0; },
-  flaeche: function (v) { return v >= 0; },
-  ks: function (v) { return v > 0; }
+  flaeche: function (v) { return v >= 0; }
 };
 
 function appUpdate(i, field, value) {
@@ -186,23 +185,13 @@ function appUpdate(i, field, value) {
   appRenderLight();
 }
 
-function appToggleKs(i, cb) {
-  var p = state.positionen[i];
-  p.ksAktiv = cb.checked;
-  var faktor = cb.closest('td').querySelector('.zug-faktor');
-  faktor.disabled = !cb.checked;
-  if (cb.checked && !faktor.value) faktor.value = '1.0';
-  p.ks = parseFloat(faktor.value) || 1.0;
-  appRenderLight();
-}
-
 function appDeleteRow(i) {
   state.positionen.splice(i, 1);
   appRender();
 }
 
 function appAddRow() {
-  state.positionen.push({ name: 'Neue Position', h: 200, beton: 'C25/30', ds: 10, s: 150, ksAktiv: false, ks: 1.0, flaeche: 0, phiW: 10, sw: 200 });
+  state.positionen.push({ name: 'Neue Position', h: 200, beton: 'C25/30', ds: 10, s: 150, flaeche: 0, phiW: 10, sw: 200 });
   appRender();
 }
 
@@ -304,8 +293,6 @@ function validiereZahlFeld(el) {
     msg = 'Bitte eine gültige Zahl eingeben.';
   } else if (el.id === 'globAlpha') {
     if (v <= 0 || v > 90) msg = 'Druckfeldneigung α muss zwischen 0 und 90° liegen.';
-  } else if (el.classList.contains('zug-faktor')) {
-    if (v <= 0) msg = 'Modifikationsfaktor kₛ muss grösser als 0 sein.'; // Browser-Validierung: kein HTML, daher Unicode-Tiefstellung
   } else if (el.classList.contains('inp-flaeche')) {
     if (v < 0) msg = 'Fläche darf nicht negativ sein.';
   } else if (el.id === 'globCvO' || el.id === 'globCvU') {

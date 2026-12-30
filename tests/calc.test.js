@@ -19,7 +19,7 @@ near(30, bw.fck, 'C30 fck'); near(20.0, bw.fcd, 'C30 fcd'); near(2.9, bw.fctm, '
 const g = Calc.GLOBAL_DEFAULT;
 const pos = Calc.defaultPositionen();
 near(0.7, g.wNom, 'Default Rissbreite: normale Anforderung (0.70 mm)');
-ok(pos.every(p => p.ksAktiv === false && p.ks === 1), 'Default Modifikation kₛ = 1.0 und Häkchen aus');
+ok(pos.every(p => !('ks' in p) && !('ksAktiv' in p)), 'Default ohne kₛ-Felder');
 
 // --- P1 ---
 const r1 = Calc.berechnePosition(pos[0], g);
@@ -56,7 +56,7 @@ near(1070, r1.mengen.tonnage13, 'P1 Tonnage 1.3', 0.5);
 // --- P2 ---
 const r2 = Calc.berechnePosition(pos[1], g);
 near(7.54, r2.mindest.asVorh, 'P2 asVorh', 0.005);
-near(2.9, r2.mindest.fctEff, 'P2 fctEff (ks = 1.0)');
+near(2.9, r2.mindest.fctEff, 'P2 fctEff = fctm');
 near(500, r2.mindest.sigmaSAds, 'P2 sigmaSAds (gedeckelt auf fyk)', 0.1);
 near(0.870, r2.mindest.ktRand, 'P2 ktRand', 0.001);
 near(150, r2.mindest.heff, 'P2 heff');
@@ -93,8 +93,6 @@ const json = Calc.projektToJson('Testprojekt', pos, g);
 const loaded = Calc.projektAusJson(json);
 ok(loaded.name === 'Testprojekt', 'JSON Name');
 near(pos[0].h, loaded.positionen[0].h, 'JSON P1 h');
-near(pos[1].ks, loaded.positionen[1].ks, 'JSON P2 ks');
-ok(loaded.positionen[1].ksAktiv === false, 'JSON P2 ksAktiv (Default aus)');
 let threw = false;
 try { Calc.projektAusJson('{"schema":"falsch"}'); } catch (e) { threw = true; }
 ok(threw, 'JSON ungültiges Schema wird abgelehnt');
@@ -109,14 +107,11 @@ check = Calc.validiereProjekt('Test', posUngueltig, g);
 ok(check.ok === false, 'Validierung: s = 0 ungültig');
 ok(check.errors.some(e => e.includes('Teilung')), 'Validierung: Fehlermeldung Teilung');
 
-const posKs = JSON.parse(JSON.stringify(pos));
-posKs[1].ksAktiv = true;
-posKs[1].ks = 1.5;
-check = Calc.validiereProjekt('Test', posKs, g);
-ok(check.ok === true, 'Validierung: kₛ > 1 (Modifikation) zulässig');
-posKs[1].ks = 0;
-check = Calc.validiereProjekt('Test', posKs, g);
-ok(check.ok === false && check.errors.some(e => e.includes('kₛ')), 'Validierung: kₛ = 0 ungültig');
+const posAlt = JSON.parse(JSON.stringify(pos));
+posAlt[0].ksAktiv = true;
+posAlt[0].ks = 0.5;
+check = Calc.validiereProjekt('Test', posAlt, g);
+ok(check.ok === true, 'Validierung: alte kₛ-Felder ohne Wirkung');
 
 check = Calc.validiereProjekt('Test', pos, Object.assign({}, g, { wNom: 0 }));
 ok(check.ok === false && check.errors.some(e => e.includes('wₙₒₘ')), 'Validierung: wₙₒₘ = 0 ungültig');

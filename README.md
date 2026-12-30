@@ -58,7 +58,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - M-χ-Beziehung für **jeden** Querschnitt als auf-/zuklappbares Panel (Klick auf den Panel-Header) in den Ergebnissen und als Diagramm im Statikbericht; gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
 - Betonstahl fest B500B (kein Dropdown, auch beim JSON-Laden erzwungen); Verfestigung im Stahl auch in der M-χ-Beziehung nicht berücksichtigt (Plateau bei f_sd, f_td = f_sd).
 - Formel-Notation in der UI durchgehend mit Tiefstellung statt Underscore (HTML `<sub>`, SVG-`tspan`; in Plain-Text-Meldungen Unicode-Tiefstellung wie kₛ, wₙₒₘ). LaTeX-Formeln im Bericht bleiben unverändert.
-- Modifikation Zugfestigkeit kₛ: Default 1.0 (Häkchen nicht gesetzt), Werte > 1 sind zulässig; Rissbreite wₙₒₘ Default „Normale Anforderungen“ (0.70 mm). Projektnamen-Beispiel: `4XXX - Projektname - Bauteil`.
+- Rissbreite wₙₒₘ Default „Normale Anforderungen“ (0.70 mm). Projektnamen-Beispiel: `4XXX - Projektname - Bauteil`. Die Modifikation der Zugfestigkeit (kₛ) ist nicht normkonform und wurde vollständig entfernt.
 - JSON-Export verwendet einen bereinigten Dateinamen aus dem Projektnamen (`Calc.dateinameFuerProjekt`).
 
 ## Stabdurchmesser und Header

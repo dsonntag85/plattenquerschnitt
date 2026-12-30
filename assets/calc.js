@@ -52,9 +52,8 @@
 
   // --- Mindestbewehrung (GZG) ---
   function mindestbewehrung(p, g, bw, st) {
-    var ks = p.ksAktiv ? p.ks : 1.0;
     var asVorh = MChi.asVorh(p.ds, p.s);
-    var fctEff = bw.fctm * ks;
+    var fctEff = bw.fctm;
     var sigmaSAds = MChi.sigmaSAdm(st.fyk, ES, bw.fctm, g.wNom, p.ds);
     var ktRand = 1 / (1 + 0.5 * Math.min(p.h, 500) / 1000);
     var heff = Math.min(p.h / 2, 250);
@@ -63,7 +62,7 @@
     var asFliess = (ktVoll * fctEff / st.fyk) * (p.h / 2) * 10;
     var asErf = Math.max(asRiss, asFliess);
     return {
-      ks: ks, asVorh: asVorh, fctEff: fctEff, sigmaSAds: sigmaSAds,
+      asVorh: asVorh, fctEff: fctEff, sigmaSAds: sigmaSAds,
       ktRand: ktRand, heff: heff, asRiss: asRiss,
       ktVoll: ktVoll, asFliess: asFliess, asErf: asErf,
       ausnutzung: asVorh > 0 ? asErf / asVorh : NaN
@@ -162,8 +161,8 @@
   // --- Projekt-Datenmodell für JSON-Speicherung (nur Eingaben) ---
   function defaultPositionen() {
     return [
-      { name: 'Decke EG', h: 200, beton: 'C25/30', ds: 10, s: 150, ksAktiv: false, ks: 1.0, flaeche: 50, phiW: 10, sw: 200 },
-      { name: 'Fundamente', h: 300, beton: 'C30/37', ds: 12, s: 150, ksAktiv: false, ks: 1.0, flaeche: 20, phiW: 10, sw: 200 }
+      { name: 'Decke EG', h: 200, beton: 'C25/30', ds: 10, s: 150, flaeche: 50, phiW: 10, sw: 200 },
+      { name: 'Fundamente', h: 300, beton: 'C30/37', ds: 12, s: 150, flaeche: 20, phiW: 10, sw: 200 }
     ];
   }
 
@@ -179,9 +178,6 @@
     if (typeof p.phiW !== 'number' || !STABDUESCHMESSER.includes(p.phiW)) fehler.push(praefix + 'Bügeldurchmesser muss eines der schweizer Standardmasse sein (' + STABDUESCHMESSER.join(', ') + ' mm).');
     if (typeof p.sw !== 'number' || !isFinite(p.sw) || p.sw <= 0) fehler.push(praefix + 'Bügelteilung muss grösser als 0 sein.');
     if (typeof p.flaeche !== 'number' || !isFinite(p.flaeche) || p.flaeche < 0) fehler.push(praefix + 'Fläche muss 0 oder grösser sein.');
-    if (p.ksAktiv && (typeof p.ks !== 'number' || !isFinite(p.ks) || p.ks <= 0)) {
-      fehler.push(praefix + 'Modifikationsfaktor kₛ muss grösser als 0 sein.');
-    }
     return fehler;
   }
 
@@ -233,7 +229,6 @@
       if (!p || typeof p !== 'object') throw new Error('Ungültige Position in Projektdatei.');
       return {
         name: String(p.name || ''), h: p.h, beton: p.beton, ds: p.ds, s: p.s,
-        ksAktiv: !!p.ksAktiv, ks: typeof p.ks === 'number' ? p.ks : 1.0,
         flaeche: typeof p.flaeche === 'number' ? p.flaeche : 0,
         phiW: typeof p.phiW === 'number' ? p.phiW : 10,
         sw: typeof p.sw === 'number' ? p.sw : 200

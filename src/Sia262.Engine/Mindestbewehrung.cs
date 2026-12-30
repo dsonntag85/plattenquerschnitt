@@ -12,9 +12,9 @@ public static class Mindestbewehrung
     /// <example>Φ = 10 mm, s = 150 mm → 5.24 cm²/m</example>
     public static double AsVorh(double ds, double s) => Math.PI * Math.Pow(ds / 2.0, 2) / 100.0 * (1000.0 / s);
 
-    /// <summary>Effektive Betonzugfestigkeit f_ct,eff = f_ctm·k_s·Reduktionsfaktor [MPa].</summary>
-    /// <example>f_ctm = 2.9, k_s = 1.0, Reduktionsfaktor = 0.8 → 2.32 MPa</example>
-    public static double FctEff(double fctm, double ks, double reduktionsFaktor = 1.0) => fctm * ks * reduktionsFaktor;
+    /// <summary>Effektive Betonzugfestigkeit f_ct,eff = f_ctm [MPa] (ohne Modifikation).</summary>
+    /// <example>f_ctm = 2.9 → 2.9 MPa</example>
+    public static double FctEff(double fctm) => fctm;
 
     /// <summary>Zulässige Stahlspannung aus Rissbreiten-Nachweis σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) [MPa].</summary>
     /// <example>f_yk = 500, E_s = 205'000, f_ctm = 2.6, w_nom = 0.5, Φ = 10 → 489.7 MPa</example>
