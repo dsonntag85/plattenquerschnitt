@@ -13,8 +13,8 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 ## Status
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
-- **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone, M-χ-Wert als Vergleich
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd sowie Zustand-II- und M-χ-GZG-Arbeitspunkt; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
+- **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven sowie zwei beschrifteten Widerstandslinien für GZG und GZT, ohne Markerpunkte; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -28,7 +28,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - `assets/app.js`: State, Events und JSON-Import/Export lokal im Browser (Speichern/Laden als Datei).
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (99 Prüfungen), `node tests/render.test.js` (44), `node tests/prototype.test.js` (73 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (99 Prüfungen), `node tests/render.test.js` (45), `node tests/prototype.test.js` (78 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 
@@ -39,8 +39,8 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 ## Statikbericht und Normgrundlagen
 
-- Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II mit M-χ-Vergleich) und Querkraft sowie die Mengenberechnung.
-- Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft) → insgesamt 1 + 3·N Seiten.
+- Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II) und Querkraft; die Mengenzusammenfassung ist nicht Bestandteil des Statikberichts.
+- Seitenstruktur: pro Position 3 berechnungsbezogene Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft) → insgesamt 3·N Seiten.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
 
 ## Validierung und UX

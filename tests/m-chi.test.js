@@ -52,13 +52,17 @@ for (const r of ref) {
   near(r.gzgM, g.M, tag + ' mrdGzg.M');
   near(r.gzgZ, g.Z, tag + ' mrdGzg.Z');
 
-  const svg = MChiDiagram.svg(a, { s: r.s, titel: r.pos });
+  const svg = MChiDiagram.svg(a, { s: r.s, titel: r.pos, gzt: 40 });
   ok(svg.includes('<svg') && svg.includes('</svg>'), tag + ' SVG gueltig');
-  ['>cr</tspan>', '>y</tspan>', '>Rd</tspan>', 'Rd,GZG</tspan>', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
+  ['Rd,GZG</tspan>', 'Rd,GZT</tspan>', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
     ok(svg.includes(l), tag + ' SVG enthaelt ' + l);
   });
-  ok(svg.split('<circle').length - 1 === 5, tag + ' SVG 5 Marker');
-  ok(MChiDiagram.kennwerte(a, r.s).includes('m<sub>Rd,GZG</sub>'), tag + ' Kennwerte');
+  ok(svg.split('<circle').length - 1 === 0, tag + ' SVG ohne Markerpunkte');
+  ok(!svg.includes('Rd,GZG,M-χ'), tag + ' SVG ohne alten M-χ-GZG-Wert');
+  const kenn = MChiDiagram.kennwerte(a, r.s, { gzt: 40 });
+  ok(kenn.includes('m<sub>Rd,GZG</sub>'), tag + ' Kennwerte GZG');
+  ok(kenn.includes('m<sub>Rd,GZT</sub>'), tag + ' Kennwerte GZT');
+  ok(!kenn.includes('(M-χ)'), tag + ' Kennwerte ohne M-χ-GZG-Wert');
 }
 // Referenz aus der hochgeladenen Skizze: As = 804 mm², b = 1000 mm, d = 197 mm, Ecm = 31000 MPa.
 const iiDs = Math.sqrt(804 * 4 / Math.PI);

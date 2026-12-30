@@ -38,8 +38,7 @@ includes(gzg, '40.6', 'GZG x P1 Zustand II');
 includes(gzg, '38.0', 'GZG y P1 Zustand II');
 includes(gzg, '93.9', 'GZG x P2 Zustand II');
 includes(gzg, '89.5', 'GZG y P2 Zustand II');
-includes(gzg, 'M-χ: 39.3', 'GZG M-χ Vergleich x P1');
-includes(gzg, 'M-χ: 91.7', 'GZG M-χ Vergleich x P2');
+ok(!gzg.includes('M-χ:'), 'GZG ohne M-χ-Wert');
 includes(gzg, 'm<sub>Rd,GZG,x</sub>', 'GZG Hover x');
 
 const qk = Render.qkRows(erg);
@@ -55,24 +54,26 @@ includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
 
 
 const bericht = Render.bericht('Test', erg, proj.total, proj.global);
-ok((bericht.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
-includes(bericht, 'Seite 1 von 7', 'Bericht Footer 1');
-includes(bericht, 'Seite 7 von 7', 'Bericht Footer 5');
+ok((bericht.match(/<article/g) || []).length === 6, 'Bericht 6 Seiten');
+includes(bericht, 'Seite 1 von 6', 'Bericht Footer 1');
+includes(bericht, 'Seite 6 von 6', 'Bericht Footer 6');
 includes(bericht, 'data-mchi="0"', 'Bericht Diagramm P1');
 includes(bericht, 'data-mchi="1"', 'Bericht Diagramm P2');
 includes(bericht, '\\(', 'Bericht MathJax');
-includes(bericht, 'M-χ-Beziehung', 'Bericht GZG Titel');
+includes(bericht, 'M-χ-Diagramm', 'Bericht GZG Titel');
 includes(bericht, 'Zustand II', 'Bericht neue GZG-Herleitung');
 includes(bericht, 'a_{s,Riss}', 'Bericht detaillierte Herleitung');
-includes(bericht, 'M_{cr}', 'Bericht Kontrollwerte M_cr');
-includes(bericht, 'Test', 'Bericht Projektname');
+ok(!bericht.includes('\\\\dfrac'), 'Bericht ohne doppelt escaped Brüche');
+ok(!bericht.includes('M_{cr}'), 'Bericht ohne M-χ-Kontrollwerte');
+ok(!/Mengentabelle|Mengenberechnung|Projektübersicht/.test(bericht), 'Bericht ohne Mengenzusammenfassung');
+includes(bericht, 'Decke EG', 'Bericht Positionsergebnisse');
 
 const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});
 const berichtEinzel = Render.bericht('', einzel.ergebnisse, einzel.total, einzel.global);
-ok((berichtEinzel.match(/<article/g) || []).length === 4, 'Einzelbericht 4 Seiten');
-includes(berichtEinzel, 'Seite 1 von 4', 'Einzelbericht Footer');
+ok((berichtEinzel.match(/<article/g) || []).length === 3, 'Einzelbericht 3 Seiten');
+includes(berichtEinzel, 'Seite 1 von 3', 'Einzelbericht Footer');
 includes(berichtEinzel, 'data-mchi="0"', 'Einzelbericht mit M-χ-Diagramm');
-includes(berichtEinzel, 'M-χ-Beziehung', 'Einzelbericht GZG Titel');
+includes(berichtEinzel, 'M-χ-Diagramm', 'Einzelbericht GZG Titel');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);

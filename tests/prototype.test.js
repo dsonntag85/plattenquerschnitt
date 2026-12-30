@@ -62,12 +62,13 @@ includes(el('positionRows').innerHTML, 'Decke EG', 'Editor gerendert');
 includes(el('positionRows').innerHTML, 'appUpdate(0,', 'Editor Events');
 includes(el('gztRows').innerHTML, '36.0', 'GZT gerendert');
 includes(el('gzgRows').innerHTML, '40.6', 'GZG Zustand II gerendert');
-includes(el('gzgRows').innerHTML, 'M-χ: 39.3', 'GZG M-χ Vergleich gerendert');
+ok(!el('gzgRows').innerHTML.includes('M-χ:'), 'GZG ohne M-χ-Wert');
 includes(el('qkRows').innerHTML, '111.1', 'Querkraft gerendert');
 includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
 includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
 includes(el('reportPages').innerHTML, '<article', 'Bericht gerendert');
-ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 6, 'Bericht 6 Seiten');
+ok(!/Mengentabelle|Mengenberechnung|Projektübersicht/.test(el('reportPages').innerHTML), 'Bericht ohne Mengenzusammenfassung');
 ok(el('mchiBody').style.display === 'none', 'M-χ-Panel initial ausgeblendet');
 includes(el('mchiPos').innerHTML, 'value="0"', 'M-χ Dropdown Position P1');
 includes(el('mchiPos').innerHTML, 'value="1"', 'M-χ Dropdown Position P2');
@@ -99,7 +100,7 @@ ok(el('herleitungPanel').style.display === 'none', 'Herleitungs-Panel schliessba
 // --- Positionslöschung und Bericht-Neugenerierung ---
 app.appDeleteRow(1);
 ok(app.state.positionen.length === 1, 'Position gelöscht');
-ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 4, 'Bericht nach Löschung 4 Seiten');
+ok((el('reportPages').innerHTML.match(/<article/g) || []).length === 3, 'Bericht nach Löschung 3 Seiten');
 ok(!el('mchiPos').innerHTML.includes('value="1"'), 'M-χ Dropdown nach Löschung mit einer Position');
 includes(el('reportPages').innerHTML, 'data-mchi="0"', 'Einzelbericht mit M-χ-Diagramm');
 
@@ -108,7 +109,10 @@ app.toggleMchiPanel();
 ok(el('mchiBody').style.display === '', 'M-χ-Panel einblenden');
 ok(el('mchiChevron').textContent === '▼', 'Chevron nach Einblenden');
 includes(el('mchiDiagram').innerHTML, '<svg', 'M-χ Diagramm gerendert');
+includes(el('mchiDiagram').innerHTML, 'Rd,GZT', 'M-χ Diagramm mit GZT');
+ok(!el('mchiDiagram').innerHTML.includes('<circle'), 'Diagramm ohne Markerpunkte');
 includes(el('mchiKennwerte').innerHTML, 'kNm', 'M-χ Kennwerte gerendert');
+includes(el('mchiKennwerte').innerHTML, 'm<sub>Rd,GZT</sub>', 'M-χ Kennwerte GZT');
 app.appMchiPosChange('0');
 includes(el('mchiDiagram').innerHTML, 'Decke EG', 'M-χ Diagramm für gewählte Position');
 app.appMchiRichtung('y');
@@ -136,6 +140,7 @@ includes(html, '<option value="0.7" selected>Normale Anforderungen', 'HTML Rissb
 includes(html, 'erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentrischer Zwang)', 'HTML Meta a_s,erf Beschreibung');
 ok(!html.includes('Φ und Teilung interaktiv anpassen'), 'HTML alter Meta-Text entfernt');
 ok(!html.includes('querschnitt.js') && !html.includes('mchiGraphik'), 'HTML ohne Querschnitts-Grafiken');
+ok(!html.includes('Hover über die Resultate zeigt die Herleitung') && !html.includes('Hover zeigt die Herleitung'), 'HTML ohne Hover-Hinweise');
 includes(html, '<h1>Plattenberechnung nach SIA 262:2025</h1>', 'HTML Titel Plattenberechnung');
 includes(html, 'Zustand II: elastischer Beton, dreieckige Druckzone', 'HTML GZG Zustand II Meta');
 includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile (Decken, Wände, Bodenplatte)', 'HTML Card-Text Neue Berechnung');

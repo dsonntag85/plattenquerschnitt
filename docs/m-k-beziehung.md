@@ -101,7 +101,7 @@ Entwickle ein Berechnungsmodul für die nichtlineare Momenten-Krümmungs-Beziehu
 - m_Rd,GZG = σ_s,adm·A_s·z/10⁶ [kNm/m].
 - Implementiert als `MChi.GzgZustandIi(...)` / `Biegung.MrdGzgZustandIi(...)` bzw. `MChi.gzgZustandIi(...)` / `MChi.mrdGzgZustandIi(...)`.
 
-### 6.2 M-χ-Vergleich (bisherige Implementierung)
+### 6.2 M-χ-Kurve (bisherige Implementierung)
 
 Implementiert als `MChi.MomentBeiStahlspannung(...)` (GZG, z. B. σ_s,ziel = σ_s,adm aus dem Rissbreitennachweis).
 
