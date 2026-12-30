@@ -403,4 +403,34 @@ public static class MChi
         return new MomentBeiSigmaSResultat(loesung.Sg.Mint, chiLoesung * 1000.0, loesung.X, loesung.SigmaS, loesung.EpsS,
             Hebelarm(loesung.Sg.Mint, loesung.SigmaS), bruch.MRd, true);
     }
+
+    /// <summary>Ergebnis des elastischen Zustand-II-GZG mit dreieckiger Beton-Druckzone.</summary>
+    public record GzgZustandIiResultat(
+        double M, double ChiProMeter, double X, double SigmaS, double EpsS, double Z,
+        double MRd, bool ZielErreicht, double AlphaE, double Rho, double Ecm, double D, double As);
+
+    /// <summary>
+    /// Elastischer Zustand II: alpha_e = E_s/E_cm, rho = A_s/(b·d),
+    /// x = d·(sqrt((alpha_e·rho)^2 + 2·alpha_e·rho) - alpha_e·rho), z = d - x/3.
+    /// Das Moment wird aus T = sigma_s·A_s und z bestimmt; M und MRd sind hier das GZG-Widerstandsmoment.
+    /// </summary>
+    public static GzgZustandIiResultat GzgZustandIi(double b, double h, IReadOnlyList<Bewehrungslage> lagen, BetonMaterialien material, double sigmaSZiel)
+    {
+        if (sigmaSZiel <= 0.0) throw new ArgumentOutOfRangeException(nameof(sigmaSZiel), "Ziel-Stahlspannung muss positiv sein.");
+        double dZug = lagen.Where(l => !l.Oben).Select(l => l.D(h)).DefaultIfEmpty(double.NaN).Max();
+        double asZug = double.IsNaN(dZug) ? 0.0 : lagen.Where(l => !l.Oben && Math.Abs(l.D(h) - dZug) < 1e-9).Sum(l => l.As);
+        if (double.IsNaN(dZug) || b <= 0.0 || dZug <= 0.0 || asZug <= 0.0)
+            throw new InvalidOperationException("Zustand II benötigt positive Breiten-, Nutzlängen- und Bewehrungswerte.");
+
+        double alphaE = material.Es / material.Ecm;
+        double rho = asZug / (b * dZug);
+        double alphaRho = alphaE * rho;
+        double x = dZug * (Math.Sqrt(alphaRho * alphaRho + 2.0 * alphaRho) - alphaRho);
+        double z = dZug - x / 3.0;
+        double epsS = sigmaSZiel / material.Es;
+        double chi = epsS / (dZug - x);
+        double moment = sigmaSZiel * asZug * z / 1e6;
+        return new GzgZustandIiResultat(moment, chi * 1000.0, x, sigmaSZiel, epsS, z,
+            moment, true, alphaE, rho, material.Ecm, dZug, asZug);
+    }
 }

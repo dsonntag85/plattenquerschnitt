@@ -264,6 +264,36 @@
     };
   }
 
+  // --- m_Rd,GZG: elastischer Zustand II mit dreieckiger Beton-Druckzone ---
+  // alpha_e = E_s/E_cm, rho = A_s/(b·d);
+  // x = d·(sqrt((alpha_e·rho)^2 + 2·alpha_e·rho) - alpha_e·rho), z = d - x/3.
+  function gzgZustandIi(b, h, lagen, m, sigmaSZiel) {
+    if (sigmaSZiel <= 0) throw new Error('Ziel-Stahlspannung muss positiv sein.');
+    var dZuege = lagen.filter(function (l) { return !l.Oben; }).map(function (l) { return lageD(l, h); });
+    if (!dZuege.length) throw new Error('Keine Zugbewehrungslage (Oben = false) vorhanden.');
+    var dZug = Math.max.apply(null, dZuege);
+    var asZug = 0;
+    lagen.forEach(function (l) {
+      if (!l.Oben && Math.abs(lageD(l, h) - dZug) < 1e-9) asZug += lageAs(l);
+    });
+    if (!(b > 0) || !(dZug > 0) || !(asZug > 0)) throw new Error('Zustand II benötigt positive Breiten-, Nutzlängen- und Bewehrungswerte.');
+
+    var ecmWert = ecm(m);
+    var alphaE = m.Es / ecmWert;
+    var rho = asZug / (b * dZug);
+    var alphaRho = alphaE * rho;
+    var x = dZug * (Math.sqrt(alphaRho * alphaRho + 2 * alphaRho) - alphaRho);
+    var z = dZug - x / 3;
+    var epsS = sigmaSZiel / m.Es;
+    var chi = epsS / (dZug - x);
+    var moment = sigmaSZiel * asZug * z / 1e6;
+    return {
+      M: moment, ChiProMeter: chi * 1000, X: x, SigmaS: sigmaSZiel, EpsS: epsS,
+      Z: z, MRd: moment, ZielErreicht: true,
+      AlphaE: alphaE, Rho: rho, Ecm: ecmWert, D: dZug, As: asZug
+    };
+  }
+
   // --- Hilfsformeln aus Mindestbewehrung / Biegung ---
   function sigmaSAdm(fyk, es, fctm, wNom, ds) {
     return Math.min(fyk, Math.sqrt(9 * es * fctm * wNom / ds));
@@ -285,6 +315,20 @@
     return r;
   }
 
+  // --- Zustand-II-GZG pro Richtung, Ausgabe auf 1 m Breite umgerechnet ---
+  function mrdGzgZustandIi(h, cv, ds, s, fcd, fctm, fyk, wNom, zweiteLage, es) {
+    if (es === undefined) es = 205000;
+    var sigmaSAds = sigmaSAdm(fyk, es, fctm, wNom, ds);
+    var d = zweiteLage ? dy(h, cv, ds) : dx(h, cv, ds);
+    var lagen = [{ Anzahl: 1, Ds: ds, Abstand: h - d, Oben: false }];
+    var mat = { Fcd: fcd, Fct: fctm, Fsd: fyk, Es: es, Phi: 0, EpsCs: 0, Duktilitaet: 'A' };
+    var r = gzgZustandIi(s, h, lagen, mat, sigmaSAds);
+    r.M = r.M * 1000 / s;
+    r.MRd = r.MRd * 1000 / s;
+    r.As = r.As * 1000 / s;
+    return r;
+  }
+
   // --- Vollständige GZG-Analyse für Diagramm und Bericht (Rohwerte für b = s) ---
   function analyseGzg(h, cv, ds, s, fcd, fctm, fyk, wNom, zweiteLage, es) {
     if (es === undefined) es = 205000;
@@ -297,7 +341,8 @@
     var zI = zustandI(s, h, lagen, matGzg);
     var erg = mitTensionStiffening(k, zI, matGzg, lagen, h);
     var gzg = momentBeiStahlspannung(s, h, lagen, matDesign, sigmaSAds, fyk);
-    return { sigmaSAds: sigmaSAds, d: d, asVorh: asVorh(ds, s), kurveNackt: k, ergebnis: erg, gzg: gzg };
+    var gzgII = gzgZustandIi(s, h, lagen, matGzg, sigmaSAds);
+    return { sigmaSAds: sigmaSAds, d: d, asVorh: asVorh(ds, s), kurveNackt: k, ergebnis: erg, gzg: gzg, gzgZustandIi: gzgII };
   }
 
   return {
@@ -314,6 +359,8 @@
     dx: dx,
     dy: dy,
     mrdGzg: mrdGzg,
+    gzgZustandIi: gzgZustandIi,
+    mrdGzgZustandIi: mrdGzgZustandIi,
     analyseGzg: analyseGzg
   };
 });

@@ -29,7 +29,22 @@ public static class Biegung
     public static double MRd(double asVorh, double fyd, double z) => asVorh * 100.0 * fyd * z / 1e6;
 
     /// <summary>
-    /// m_Rd,GZG aus der M-χ-Beziehung für eine Bewehrungsrichtung (1. Lage = x, 2. Lage = y).
+    /// m_Rd,GZG nach elastischem Zustand II mit dreieckiger Beton-Druckzone.
+    /// alpha_e = E_s/E_cm, rho = A_s/(b·d), x nach der quadratischen Gleichung,
+    /// z = d - x/3 und m_Rd,GZG = sigma_s,adm·A_s·z/10⁶ [kNm/m].
+    /// </summary>
+    public static MChi.GzgZustandIiResultat MrdGzgZustandIi(double h, double cv, double ds, double s, double fcd, double fctm, double fyk, double wNom, bool zweiteLage, double es = 205000)
+    {
+        double sigmaSAds = Mindestbewehrung.SigmaSAdm(fyk, es, fctm, wNom, ds);
+        double d = zweiteLage ? Dy(h, cv, ds) : Dx(h, cv, ds);
+        var lagen = new List<Bewehrungslage> { new Bewehrungslage(1, ds, h - d, false) };
+        var material = new BetonMaterialien(Fcd: fcd, Fct: fctm, Fsd: fyk, Es: es, Phi: 0, EpsCs: 0);
+        var r = MChi.GzgZustandIi(s, h, lagen, material, sigmaSAds);
+        return r with { M = r.M * 1000.0 / s, MRd = r.MRd * 1000.0 / s, As = r.As * 1000.0 / s };
+    }
+
+    /// <summary>
+    /// m_Rd,GZG aus der M-χ-Beziehung als Vergleich für eine Bewehrungsrichtung (1. Lage = x, 2. Lage = y).
     /// σ_s,adm aus dem Rissbreiten-Nachweis (Mindestbewehrung.SigmaSAdm); Stahl im GZG mit fSk = f_yk (γ_s = 1.0).
     /// Rechnung als Einzelstab-Streifen b = s mit einer Lage; M und M_Rd werden auf 1 m Breite umgerechnet [kNm/m].
     /// Z [mm], X [mm], ChiProMeter [1/m], SigmaS und EpsS bleiben unverändert.

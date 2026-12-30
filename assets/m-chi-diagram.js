@@ -2,7 +2,7 @@
  * SVG-Diagramm der M-χ-Kurve für den UX-Prototyp und den Statikbericht (PDF).
  * Dependency-frei; erwartet ein Analyse-Objekt aus assets/m-chi.js (analyseGzg).
  * Zeigt: gemittelte Kurve mit Tension Stiffening, nackte χ_II-Kurve (gestrichelt),
- * Kennpunkte M_cr, M_y, M_Rd und den GZG-Arbeitspunkt bei σ_s,adm.
+ * Kennpunkte M_cr, M_y, M_Rd sowie den Zustand-II- und M-χ-GZG-Arbeitspunkt bei σ_s,adm.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -31,7 +31,8 @@
     var erg = a.ergebnis;
     var nackt = a.kurveNackt.Punkte;
     var gemaessigt = erg.Punkte;
-    var gzg = a.gzg;
+    var gzg = a.gzgZustandIi || a.gzg;
+    var gzgMChi = a.gzgZustandIi ? a.gzg : null;
 
     var plotW = breite - RAND_LINKS - RAND_RECHTS;
     var plotH = hoehe - RAND_OBEN - RAND_UNTEN;
@@ -39,14 +40,16 @@
     var maxChi = Math.max.apply(null,
       nackt.map(function (p) { return p.ChiProMeter; })
         .concat(gemaessigt.map(function (p) { return p.ChiProMeter; }))
-        .concat([erg.ChiU]));
+        .concat([erg.ChiU, gzg.ChiProMeter])
+        .concat(gzgMChi ? [gzgMChi.ChiProMeter] : []));
     if (!(maxChi > 0)) maxChi = 1;
     maxChi *= 1.05;
 
     var maxMRoh = Math.max.apply(null,
       nackt.map(function (p) { return p.M; })
         .concat(gemaessigt.map(function (p) { return p.M; }))
-        .concat([erg.MRd, erg.Mcr, gzg.M]));
+        .concat([erg.MRd, erg.Mcr, gzg.M])
+        .concat(gzgMChi ? [gzgMChi.M] : []));
     var maxM = maxMRoh * mFaktor * 1.05;
     if (!(maxM > 0)) maxM = 1;
 
@@ -95,6 +98,7 @@
     marker(erg.ChiCr, erg.Mcr, svgSub('M', 'cr'), '#2ca02c');
     if (erg.Fliesspunkt && !isNaN(erg.My)) marker(erg.ChiY, erg.My, svgSub('M', 'y'), '#ff7f0e');
     marker(erg.ChiU, erg.MRd, svgSub('M', 'Rd'), '#d62728');
+    if (gzgMChi) marker(gzgMChi.ChiProMeter, gzgMChi.M, svgSub('m', 'Rd,GZG,M-χ'), '#6b7280');
     marker(gzg.ChiProMeter, gzg.M, svgSub('m', 'Rd,GZG'), '#7c3aed');
 
     out.push('</svg>');
@@ -105,19 +109,21 @@
   function kennwerte(a, s) {
     if (!s) s = 150;
     var erg = a.ergebnis;
-    var g = a.gzg;
+    var g = a.gzgZustandIi || a.gzg;
+    var gMChi = a.gzgZustandIi ? a.gzg : null;
     function n(v, digits) { return v.toLocaleString('de-CH', { minimumFractionDigits: digits, maximumFractionDigits: digits }); }
     var items = [
       ['σ<sub>s,adm</sub>', n(a.sigmaSAds, 1) + ' MPa'],
       ['d', n(a.d, 0) + ' mm'],
       ['M<sub>cr</sub>', n(erg.Mcr * 1000 / s, 1) + ' kNm/m'],
       ['M<sub>y</sub>', isNaN(erg.My) ? '–' : n(erg.My * 1000 / s, 1) + ' kNm/m'],
-      ['m<sub>Rd,GZG</sub> (σ<sub>s,adm</sub>)', n(g.M * 1000 / s, 1) + ' kNm/m'],
+      ['m<sub>Rd,GZG</sub> (Zustand II)', n(g.M * 1000 / s, 1) + ' kNm/m'],
       ['M<sub>Rd</sub>', n(erg.MRd * 1000 / s, 1) + ' kNm/m'],
       ['χ<sub>u</sub>', n(erg.ChiU, 4) + ' 1/m'],
       ['Nulllinie x (GZG)', n(g.X, 1) + ' mm'],
       ['Hebelarm z (GZG)', n(g.Z, 1) + ' mm']
     ];
+    if (gMChi) items.push(['m<sub>Rd,GZG</sub> (M-χ)', n(gMChi.M * 1000 / s, 1) + ' kNm/m']);
     return items.map(function (it) {
       return '<span style="display:inline-block;margin-right:16px;"><span style="color:var(--muted)">' + it[0] +
         '</span> <b>' + it[1] + '</b></span>';

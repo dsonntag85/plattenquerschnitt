@@ -91,7 +91,17 @@ Entwickle ein Berechnungsmodul für die nichtlineare Momenten-Krümmungs-Beziehu
 - Kennwerte je Lastfall N_Ed (= 0): M_cr, χ_cr, M_y, χ_y, M_Rd, χ_u, Krümmungsduktilität μ_χ = χ_u / χ_y, Nulllinie x_u, bezogene Druckzonenhöhe x_u / d_max.
 - Vollständige Wertetabelle (χ_m [1/m], M [kNm]) und grafische Darstellung der M-χ-Kurve(n) inklusive markierter Fliesspunkte.
 
-## 6. Ergänzung: m_Rd,GZG als Moment bei Erreichen von σ_s,ziel
+## 6. Ergänzung: m_Rd,GZG
+
+### 6.1 Zustand II (neuer Hauptwert)
+
+- Elastischer Beton, dreieckige Druckzone und Stahl mit σ_s,adm.
+- α_e = E_s/E_cm; ρ = A_s/(b·d).
+- Aus N = 0 folgt x² = 2·α_e·ρ·(d−x); positive Lösung: x = d·(√((α_e·ρ)² + 2·α_e·ρ) − α_e·ρ); z = d − x/3.
+- m_Rd,GZG = σ_s,adm·A_s·z/10⁶ [kNm/m].
+- Implementiert als `MChi.GzgZustandIi(...)` / `Biegung.MrdGzgZustandIi(...)` bzw. `MChi.gzgZustandIi(...)` / `MChi.mrdGzgZustandIi(...)`.
+
+### 6.2 M-χ-Vergleich (bisherige Implementierung)
 
 Implementiert als `MChi.MomentBeiStahlspannung(...)` (GZG, z. B. σ_s,ziel = σ_s,adm aus dem Rissbreitennachweis).
 

@@ -1,6 +1,6 @@
 /*
  * Berechnungskern für den Plattenbemesser (SIA 262:2025) — reine Funktionen ohne DOM.
- * Abhängigkeit: assets/m-chi.js (M-χ-Modul für m_Rd,GZG).
+ * Abhängigkeit: assets/m-chi.js (M-χ-Analyse und Zustand-II-GZG).
  * Referenzwerte: Demo-Positionen P1/P2 aus dem UX-Prototyp; Tests: tests/calc.test.js.
  */
 (function (root, factory) {
@@ -90,17 +90,18 @@
     };
   }
 
-  // --- Biegung GZG aus der M-χ-Beziehung ---
+  // --- Biegung GZG: Zustand II als Hauptwert, M-χ als Vergleich ---
   function biegungGzg(p, g, bw, st) {
     var ax = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, false, ES);
     var ay = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, true, ES);
     var f = 1000 / p.s;
     function skaliert(res) {
-      return Object.assign({}, res, { M: res.M * f, MRd: res.MRd * f });
+      return Object.assign({}, res, { M: res.M * f, MRd: res.MRd * f, As: res.As === undefined ? undefined : res.As * f });
     }
     return {
       sigmaSAds: ax.sigmaSAds,
-      x: skaliert(ax.gzg), y: skaliert(ay.gzg),
+      x: skaliert(ax.gzgZustandIi), y: skaliert(ay.gzgZustandIi),
+      xMChi: skaliert(ax.gzg), yMChi: skaliert(ay.gzg),
       analyseX: ax, analyseY: ay
     };
   }
