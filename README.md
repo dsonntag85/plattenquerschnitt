@@ -55,7 +55,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Einheitlicher Katalog: „Neue Berechnung“ und „Neues Projekt“ sind ein Flow – beliebig viele Positionen, eine Einzelberechnung = eine Position.
 - Druckfeldneigung α und Grösstkorn D_max stehen beim Querkraftwiderstand GZT; Spaltenreihenfolge in der Positionstabelle: h vor Betongüte.
 - Seite 2: nur **ein optionales M-χ-Panel** (Klick auf den Header zum Ein-/Ausblenden) mit Positions- und Richtungs-Dropdown; Querschnitts-/Koordinatengrafiken (Lagenbild, Isometrie) wurden entfernt.
-- Mindestbewehrung für **zentrischen Zug**: k_t,Riss mit t = min(h;500) und k_t,Fliess mit t = h (getrennt), f_ct,eff = k_t·f_ctm, h_eff = min(h;500); a_s,Riss/a_s,Fliess als Gleichgewichts-Herleitungen (SIA 262 definiert sie nicht explizit). Herleitung zeigt nur a_s,erf pro geklicktem Bauteil.
+- Mindestbewehrung für **zentrischen Zug**: k_t,Riss mit t = min(h;500) und k_t,Fliess mit t = h (getrennt), f_ct,eff = k_t·f_ctm, h_eff = min(h;500); a_s,Riss/a_s,Fliess für eine Richtung (2 Lagen: unten + oben) **durch 2 für eine Lage**. Herleitung zeigt nur a_s,erf pro geklicktem Bauteil.
 - Gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
 - Betonstahl fest B500B (kein Dropdown, auch beim JSON-Laden erzwungen); Verfestigung im Stahl auch in der M-χ-Beziehung nicht berücksichtigt (Plateau bei f_sd, f_td = f_sd).
 - Formel-Notation in der UI durchgehend mit Tiefstellung statt Underscore (HTML `<sub>`, SVG-`tspan`; in Plain-Text-Meldungen Unicode-Tiefstellung wie kₛ, wₙₒₘ). LaTeX-Formeln im Bericht bleiben unverändert.

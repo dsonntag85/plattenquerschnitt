@@ -3,7 +3,6 @@ namespace Sia262.Engine;
 /// <summary>
 /// Mindestbewehrung für zentrischen Zug (GZG, Rissbreitenbegrenzung).
 /// Norm: SIA 262:2025 Ziff. 4.4.1.3 (Gl. 99/100), Gl. (102), Ziff. 4.4.2.3.7.
-/// a_s,Riss und a_s,Fliess sind Gleichgewichts-Herleitungen; die Norm definiert sie nicht explizit.
 /// </summary>
 public static class Mindestbewehrung
 {
@@ -28,13 +27,13 @@ public static class Mindestbewehrung
     /// <summary>Wirksame Zugzone für zentrischen Zug h_eff = min(h;500 mm) [mm] (4.4.2.3.7).</summary>
     public static double HeffZentrisch(double h) => Math.Min(h, 500.0);
 
-    /// <summary>a_s,Riss = (f_ct,eff,Riss/σ_s,adm)·h_eff·10 [cm²/m] (Gleichgewichts-Herleitung).</summary>
+    /// <summary>a_s,Riss = (f_ct,eff,Riss/σ_s,adm)·h_eff·10/2 [cm²/m] (pro Richtung, 2 Lagen → pro Lage).</summary>
     public static double AsRiss(double fctEffRiss, double sigmaSAdm, double heff)
-        => (fctEffRiss / sigmaSAdm) * heff * 10.0;
+        => (fctEffRiss / sigmaSAdm) * heff * 10.0 / 2.0;
 
-    /// <summary>a_s,Fliess = (f_ct,eff,Fliess/f_yk)·h·10 [cm²/m] (Gesamtquerschnitt, Gleichgewichts-Herleitung).</summary>
+    /// <summary>a_s,Fliess = (f_ct,eff,Fliess/f_yk)·h·10/2 [cm²/m] (pro Richtung, 2 Lagen → pro Lage).</summary>
     public static double AsFliess(double fctEffFliess, double fyk, double h)
-        => (fctEffFliess / fyk) * h * 10.0;
+        => (fctEffFliess / fyk) * h * 10.0 / 2.0;
 
     /// <summary>Erforderliche Mindestbewehrung a_s,erf = max(a_s,Riss ; a_s,Fliess) [cm²/m].</summary>
     public static double AsErf(double asRiss, double asFliess) => Math.Max(asRiss, asFliess);

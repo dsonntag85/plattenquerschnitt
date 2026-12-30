@@ -9,12 +9,12 @@ Tool: **plattenquerschnitt** nach **SIA 262:2025**. Diese Datei ordnet jeder Ber
 - f_ct,eff = k_t · f_ctm (**Ziff. 4.4.1.3, Gl. 99**)
 - σ_s,adm = min(f_yk ; √(9·E_s·f_ctm·w_nom/Φ)) (**Gl. 102**)
 - Wirksame Zugzone zentrischer Zug: h_eff = min(h ; 500 mm) (**Ziff. 4.4.2.3.7**, max. 500 mm, gilt auch für k_t)
-- a_s,Riss = (f_ct,eff,Riss/σ_s,adm)·h_eff·10 [cm²/m]
-- a_s,Fliess = (f_ct,eff,Fliess/f_yk)·h·10 [cm²/m]
+- a_s,Riss = (f_ct,eff,Riss/σ_s,adm)·h_eff·10/2 [cm²/m]
+- a_s,Fliess = (f_ct,eff,Fliess/f_yk)·h·10/2 [cm²/m]
 - a_s,erf = max(a_s,Riss ; a_s,Fliess); Ausnutzung = a_s,erf/a_s,vorh
 
 Grundlage: **SIA 262:2025**, Ziff. 4.4.1.3 (f_ct,eff und k_t), Gl. (102) (σ_s,adm) und Ziff. 4.4.2.3.7 (wirksame Zugzone zentrischer Zug, max. 500 mm).
-Hinweis: a_s,Riss und a_s,Fliess sind **Gleichgewichts-Herleitungen** (A_s·σ = f_ct,eff·A_c); die Norm definiert diese Formeln nicht explizit. Faktor 10 = Einheitumwandlung mm → cm²/m.
+Berechnung pro Richtung (gesamter Querschnitt, 2 Lagen: unten + oben) · **durch 2 für eine Lage** · Vergleich mit a_s,vorh pro Lage. Faktor 10 = Einheitumwandlung mm → cm²/m.
 
 ## Biegung GZT
 
