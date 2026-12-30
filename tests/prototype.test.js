@@ -146,6 +146,9 @@ includes(html, 'Zustand II: elastischer Beton, dreieckige Druckzone', 'HTML GZG 
 includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile (Decken, Wände, Bodenplatte)', 'HTML Card-Text Neue Berechnung');
 ok(!html.includes('Katalog mit beliebig vielen Positionen'), 'HTML ohne Katalog-Text auf Landing');
 ok(!html.includes('Plattenbemessung'), 'HTML ohne alten Titel Plattenbemessung');
+includes(html, '.a4-formula mjx-container { display: inline-block; margin: 0.35em 0;', 'Bericht grössere Formelabstände');
+includes(html, 'font-size: 10pt; color: var(--text);', 'Bericht grössere Formelschrift');
+includes(html, '<script id="MathJax-script" src="assets/mathjax/tex-mml-svg.js"></script>', 'MathJax synchron geladen');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);

@@ -28,7 +28,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - `assets/app.js`: State, Events und JSON-Import/Export lokal im Browser (Speichern/Laden als Datei).
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (99 Prüfungen), `node tests/render.test.js` (45), `node tests/prototype.test.js` (78 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (99 Prüfungen), `node tests/render.test.js` (45), `node tests/prototype.test.js` (81 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 
