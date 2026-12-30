@@ -117,6 +117,9 @@ ok(!html.includes('proto-banner'), 'HTML ohne gelbe Infoblätter');
 includes(html, '<th>h [mm]</th><th>Beton</th>', 'HTML Editor: h vor Betongüte');
 ok(!html.includes('globStahl'), 'HTML ohne Stahl-Dropdown');
 includes(html, '<label>Betonstahl</label><span>B500B</span>', 'HTML Betonstahl B500B statisch');
+includes(html, '<h1>Plattenberechnung nach SIA 262:2025</h1>', 'HTML Titel Plattenberechnung');
+includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile', 'HTML Beschreibungstext');
+ok(!html.includes('Plattenbemessung'), 'HTML ohne alten Titel Plattenbemessung');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);

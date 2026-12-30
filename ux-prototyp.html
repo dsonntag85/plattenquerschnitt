@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>UX-Prototyp (nicht funktional) – plattenquerschnitt</title>
+<title>Plattenberechnung nach SIA 262:2025 – plattenquerschnitt</title>
 <style>
   :root {
     --bg: #f4f6f9; --surface: #ffffff; --surface-alt: #f8fafc;
@@ -40,6 +40,7 @@
   .landing-hero { text-align: center; padding: 48px 20px 32px; }
   .landing-hero h1 { color: var(--primary); margin: 0 0 8px; font-size: 26px; }
   .landing-hero p { color: var(--muted); margin: 0; }
+  .landing-frage { text-align: center; color: var(--muted); margin: 0 0 18px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; cursor: pointer; transition: all .15s ease; }
   .card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(15,76,129,.12); transform: translateY(-2px); }
@@ -149,7 +150,7 @@
 <div class="topbar no-print">
   <div class="brand">
     <img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" />
-    <div class="title">plattenquerschnitt <small>Bemessung nach SIA 262:2025</small></div>
+    <div class="title">Plattenberechnung <small>nach SIA 262:2025</small></div>
   </div>
   <button class="btn btn-sm" id="btnHome" type="button">⌂ Startseite</button>
 </div>
@@ -158,9 +159,10 @@
 <section class="screen active" id="screen-landing">
   <div class="landing-hero">
     <img src="assets/zpf_logo.svg" class="hero-logo" alt="ZPF Ingenieure Basel" />
-    <h1>Plattenbemessung nach SIA 262:2025</h1>
-    <p>Wie möchtest du fortfahren?</p>
+    <h1>Plattenberechnung nach SIA 262:2025</h1>
+    <p>Berechnung mehrerer Querschnitte für plattenartige Bauteile (Decken, Wände, Bodenplatten).</p>
   </div>
+  <p class="landing-frage">Wie möchtest du fortfahren?</p>
   <div class="cards">
     <div class="card" onclick="goEditor('neu')">
       <span class="num">1</span>
