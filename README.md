@@ -14,7 +14,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZT-Designkurve mit `f_cd`/`f_sd`, GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven, der GZT-Referenzlinie und einem informativen GZG-Punkt mit `χ_GZG` und interpoliertem Moment, ohne GZG-Widerstandslinie; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven, der GZT-Referenzlinie ohne Text und einem informativen GZG-Punkt, dessen `χ_GZG` nur an der x-Achse ohne numerischen M-Wert beschriftet ist; Legende „M-χ (mit Zugversteifung)“ und „M-χ (nackter Zustand II)“; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -29,7 +29,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Mengentabelle: CSV-Export mit Semikolon, UTF-8-BOM und Totalzeile für Excel; Download über den Button „Mengentabelle exportieren“.
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (81), `node tests/m-chi.test.js` (965), `node tests/prototype.test.js` (94 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (81), `node tests/m-chi.test.js` (970), `node tests/prototype.test.js` (99 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 

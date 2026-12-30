@@ -1,8 +1,9 @@
 /*
  * SVG-Diagramm der M-χ-Kurve für den UX-Prototyp und den Statikbericht (PDF).
  * Dependency-frei; erwartet ein Analyse-Objekt aus assets/m-chi.js (analyseGzg oder analyseGzt).
- * Zeigt: gemittelte Kurve mit Tension Stiffening, nackte χ_II-Kurve (gestrichelt),
- * Zusätzlich GZT-Referenzlinie und optional einen informativen GZG-Punkt mit χ_GZG und interpoliertem Moment.
+ * Zeigt: gemittelte Kurve mit Zugversteifung, nackte Zustand-II-Kurve (gestrichelt),
+ * zusätzlich GZT-Referenzlinie ohne Text und optional einen informativen GZG-Punkt,
+ * dessen Krümmung χ_GZG nur an der x-Achse ohne M-Zahl beschriftet ist.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -36,7 +37,7 @@
     return punkte[punkte.length - 1].M;
   }
 
-  // analyse: Resultat von MChi.analyseGzg; opt: {breite, hoehe, titel, s, gzt [kNm/m], gzgPunkt}
+  // analyse: Resultat von MChi.analyseGzg; opt: {breite, hoehe, titel, s, gzt [kNm/m], gztText, gzgPunkt}
   function svg(a, opt) {
     opt = opt || {};
     var breite = opt.breite || 640;
@@ -50,6 +51,7 @@
     var gemaessigt = erg.Punkte;
     var gzg = a.gzgZustandIi || a.gzg || null;
     var gzt = typeof opt.gzt === 'number' && isFinite(opt.gzt) ? opt.gzt / mFaktor : null;
+    var gztText = opt.gztText === true;
     var gzgPunkt = opt.gzgPunkt || null;
     var mGzgPunkt = gzgPunkt ? momentBeiChi(gemaessigt, gzgPunkt.ChiProMeter) : null;
 
@@ -96,7 +98,7 @@
 
     out.push('<line x1="' + f(RAND_LINKS) + '" y1="' + f(RAND_OBEN + plotH) + '" x2="' + f(RAND_LINKS + plotW) + '" y2="' + f(RAND_OBEN + plotH) + '" stroke="#333"/>');
     out.push('<line x1="' + f(RAND_LINKS) + '" y1="' + f(RAND_OBEN) + '" x2="' + f(RAND_LINKS) + '" y2="' + f(RAND_OBEN + plotH) + '" stroke="#333"/>');
-    out.push('<text x="' + f(RAND_LINKS + plotW / 2) + '" y="' + f(hoehe - 12) + '" font-size="13" text-anchor="middle">χ [1/m]</text>');
+    out.push('<text x="' + f(RAND_LINKS + plotW / 2) + '" y="' + f(hoehe - 6) + '" font-size="13" text-anchor="middle">χ [1/m]</text>');
     out.push('<text x="16" y="' + f(RAND_OBEN + plotH / 2) + '" font-size="13" text-anchor="middle" transform="rotate(-90 16 ' + f(RAND_OBEN + plotH / 2) + ')">M [kNm/m]</text>');
 
     out.push('<polyline points="' + nackt.map(function (p) { return f(X(p.ChiProMeter)) + ',' + f(Y(p.M)); }).join(' ') +
@@ -107,33 +109,28 @@
     var legendX = RAND_LINKS + plotW - 210;
     var legendY = RAND_OBEN + plotH - 54;
     out.push('<line x1="' + f(legendX) + '" y1="' + f(legendY) + '" x2="' + f(legendX + 24) + '" y2="' + f(legendY) + '" stroke="#1f77b4" stroke-width="2.5"/>');
-    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 4) + '" font-size="12">M-χ (mit Tension Stiffening)</text>');
+    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 4) + '" font-size="12">M-χ (mit Zugversteifung)</text>');
     out.push('<line x1="' + f(legendX) + '" y1="' + f(legendY + 18) + '" x2="' + f(legendX + 24) + '" y2="' + f(legendY + 18) + '" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>');
-    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 22) + '" font-size="12">χ<tspan dy="3" font-size="9">II</tspan><tspan dy="-3"> (nackt)</tspan></text>');
+    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 22) + '" font-size="12">M-χ (nackter Zustand II)</text>');
 
     function widerstandLinie(m, label, farbe, rechts) {
       var y = Y(m);
       var x = rechts ? RAND_LINKS + plotW - 8 : RAND_LINKS + 8;
       var anchor = rechts ? 'end' : 'start';
       out.push('<line x1="' + f(RAND_LINKS) + '" y1="' + f(y) + '" x2="' + f(RAND_LINKS + plotW) + '" y2="' + f(y) + '" stroke="' + farbe + '" stroke-width="2" stroke-dasharray="7 4"/>');
-      out.push('<text x="' + f(x) + '" y="' + f(y - 7) + '" font-size="12" fill="' + farbe + '" text-anchor="' + anchor + '">' + label + '</text>');
+      if (label) out.push('<text x="' + f(x) + '" y="' + f(y - 7) + '" font-size="12" fill="' + farbe + '" text-anchor="' + anchor + '">' + label + '</text>');
     }
     if (gzg) widerstandLinie(gzg.M, svgSub('m', 'Rd,GZG') + ' = ' + f1(gzg.M * mFaktor) + ' kNm/m', '#7c3aed', false);
-    if (gzt !== null) widerstandLinie(gzt, svgSub('m', 'Rd,GZT') + ' = ' + f1(opt.gzt) + ' kNm/m', '#d97706', true);
+    if (gzt !== null) widerstandLinie(gzt, gztText ? svgSub('m', 'Rd,GZT') + ' = ' + f1(opt.gzt) + ' kNm/m' : null, '#d97706', true);
 
     if (gzgPunkt && mGzgPunkt !== null) {
       var px = X(gzgPunkt.ChiProMeter);
       var py = Y(mGzgPunkt);
-      var labelLinks = px > RAND_LINKS + plotW - 240;
-      var labelX = labelLinks ? px - 8 : px + 8;
-      var labelY = py < RAND_OBEN + 24 ? py + 18 : py - 10;
-      var anchor = labelLinks ? 'end' : 'start';
       out.push('<g class="gzg-punkt">');
       out.push('<line x1="' + f(px) + '" y1="' + f(RAND_OBEN + plotH) + '" x2="' + f(px) + '" y2="' + f(py) + '" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3 3"/>');
-      out.push('<line x1="' + f(RAND_LINKS) + '" y1="' + f(py) + '" x2="' + f(px) + '" y2="' + f(py) + '" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3 3"/>');
       out.push('<circle cx="' + f(px) + '" cy="' + f(py) + '" r="5" fill="#7c3aed"/>');
-      out.push('<text x="' + f(labelX) + '" y="' + f(labelY) + '" font-size="11" fill="#7c3aed" text-anchor="' + anchor + '">' +
-        svgSub('χ', 'GZG') + ' = ' + f(gzgPunkt.ChiProMeter) + ' 1/m; M = ' + f1(mGzgPunkt * mFaktor) + ' kNm/m</text>');
+      out.push('<text x="' + f(px) + '" y="' + f(RAND_OBEN + plotH + 34) + '" font-size="11" fill="#7c3aed" text-anchor="middle">' +
+        svgSub('χ', 'GZG') + ' = ' + f(gzgPunkt.ChiProMeter) + ' 1/m</text>');
       out.push('</g>');
     }
 

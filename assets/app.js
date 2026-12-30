@@ -78,8 +78,8 @@ function fillReportDiagrams(ergebnisse) {
     var ax = r.gzg.analyseX;
     var ay = r.gzg.analyseY;
     el.innerHTML =
-      '<div>' + MChiDiagram.svg(ax, { s: p.s, titel: p.name + ' · Richtung x', breite: 960, hoehe: 420, gzt: r.gzt.mRdX, gzgPunkt: r.gzg.x }) + '</div>' +
-      '<div>' + MChiDiagram.svg(ay, { s: p.s, titel: p.name + ' · Richtung y', breite: 960, hoehe: 420, gzt: r.gzt.mRdY, gzgPunkt: r.gzg.y }) + '</div>';
+      '<div>' + MChiDiagram.svg(ax, { s: p.s, titel: p.name + ' · Richtung x', breite: 960, hoehe: 420, gzt: r.gzt.mRdX, gztText: false, gzgPunkt: r.gzg.x }) + '</div>' +
+      '<div>' + MChiDiagram.svg(ay, { s: p.s, titel: p.name + ' · Richtung y', breite: 960, hoehe: 420, gzt: r.gzt.mRdY, gztText: false, gzgPunkt: r.gzg.y }) + '</div>';
   });
 }
 
@@ -106,7 +106,7 @@ function appMchiUpdate(projekt) {
   var gzt = mchiRichtung === 'y' ? r.gzt.mRdY : r.gzt.mRdX;
   var gzgPunkt = mchiRichtung === 'y' ? r.gzg.y : r.gzg.x;
   document.getElementById('mchiDiagram').innerHTML = MChiDiagram.svg(a, {
-    s: p.s, titel: p.name + ' · Richtung ' + mchiRichtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')', gzt: gzt, gzgPunkt: gzgPunkt
+    s: p.s, titel: p.name + ' · Richtung ' + mchiRichtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')', gzt: gzt, gztText: false, gzgPunkt: gzgPunkt
   });
   document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s, { gzt: gzt });
 }
