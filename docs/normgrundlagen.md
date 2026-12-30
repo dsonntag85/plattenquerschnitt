@@ -38,7 +38,7 @@ Grundlage: **SIA 262:2025** (Biegung, einfach bewehrter Querschnitt). Fundstelle
 ### M-χ-Diagramm
 
 - Die M-χ-Kurve bleibt als optionales, ein-/ausblendbares Diagramm erhalten. Sie wird mit den GZT-Designwerten `f_cd` und `f_sd` gerechnet.
-- Das Diagramm zeigt die GZT-Referenzlinie sowie einen informativen GZG-Punkt mit `χ_GZG` und dem durch Interpolation der dargestellten Kurve bestimmten Moment; keine GZG-Widerstandslinie.
+- Das Diagramm zeigt die GZT-Referenzlinie ohne Text sowie einen informativen GZG-Punkt. Der Punkt wird mit dem durch Interpolation der dargestellten Kurve bestimmten Moment positioniert; `χ_GZG` wird nur an der x-Achse ohne numerischen M-Wert beschriftet. Keine GZG-Widerstandslinie. Legende: „M-χ (mit Zugversteifung)“ und „M-χ (nackter Zustand II)“.
 - M-χ-Modul: Zustand I/Rissmoment, Schnittgrössenintegration (120 Lamellen), Bruchzustand (ULS), punktweise Kurve mit Fliesspunkt, Tension Stiffening nach **Zilch & Zehetmaier**
 - Langzeit (Kriechen/Schwinden), falls später aktiv: **SIA 262 Ziff. 3.1.2.5.3** (Endkriechzahl, Tabelle 4 & Figur 2) und **Ziff. 3.1.2.5.7** (Endschwindmass) — wie in `docs/m-k-beziehung.md` spezifiziert
 

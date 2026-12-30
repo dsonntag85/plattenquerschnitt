@@ -54,9 +54,10 @@ for (const r of ref) {
 
   const svg = MChiDiagram.svg(a, { s: r.s, titel: r.pos, gzt: 40 });
   ok(svg.includes('<svg') && svg.includes('</svg>'), tag + ' SVG gueltig');
-  ['Rd,GZG</tspan>', 'Rd,GZT</tspan>', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
+  ['Rd,GZG</tspan>', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
     ok(svg.includes(l), tag + ' SVG enthaelt ' + l);
   });
+  ok(!svg.includes('Rd,GZT</tspan>'), tag + ' SVG ohne GZT-Text');
   ok(svg.split('<circle').length - 1 === 0, tag + ' SVG ohne Markerpunkte');
   ok(!svg.includes('Rd,GZG,M-χ'), tag + ' SVG ohne alten M-χ-GZG-Wert');
   const kenn = MChiDiagram.kennwerte(a, r.s, { gzt: 40 });
@@ -70,7 +71,10 @@ near(35.91, design.ergebnis.MRd * 1000 / 150, 'GZT M-χ Designwerte MRd', 0.001)
 near(design.kurveNackt.Bruch.MRd, design.ergebnis.MRd, 'GZT M-χ Endwert mit Tension Stiffening');
 const designSvg = MChiDiagram.svg(design, { s: 150, titel: 'GZT Design', gzt: 36 });
 ok(!designSvg.includes('Rd,GZG'), 'GZT Diagramm ohne GZG-Wert');
-ok(designSvg.includes('Rd,GZT'), 'GZT Diagramm mit GZT-Referenz');
+ok(!designSvg.includes('Rd,GZT'), 'GZT Diagramm ohne GZT-Text');
+ok(designSvg.includes('stroke="#d97706"'), 'GZT Diagramm mit Referenzlinie');
+ok(designSvg.includes('M-χ (mit Zugversteifung)'), 'Diagramm Legende mit Zugversteifung');
+ok(designSvg.includes('M-χ (nackter Zustand II)'), 'Diagramm Legende nackter Zustand II');
 const designKenn = MChiDiagram.kennwerte(design, 150, { gzt: 36 });
 ok(!designKenn.includes('GZG') && !designKenn.includes('σ'), 'GZT Kennwerte ohne GZG-Werte');
 ok(designKenn.includes('m<sub>Rd,GZT</sub>'), 'GZT Kennwerte mit GZT');
@@ -83,7 +87,10 @@ ok(MChiDiagram.momentBeiChi(punkte, -1) === null, 'GZG Punkt ausserhalb der Kurv
 const punktSvg = MChiDiagram.svg(design, { s: 150, titel: 'GZG Punkt', gzt: 36, gzgPunkt: { ChiProMeter: chiMitte } });
 ok(punktSvg.includes('class="gzg-punkt"'), 'Diagramm mit informativem GZG-Punkt');
 ok(punktSvg.includes('χ<tspan'), 'GZG Krümmung mit chi-Symbol');
-ok(punktSvg.includes('M ='), 'GZG Moment im Diagramm');
+ok(!punktSvg.includes('M ='), 'GZG Diagramm ohne numerischen Moment');
+const gzgGruppe = (punktSvg.match(/<g class="gzg-punkt">[\s\S]*?<\/g>/) || [''])[0];
+ok((gzgGruppe.match(/<line/g) || []).length === 1, 'GZG Annotation nur mit vertikaler Fuehrung');
+ok(gzgGruppe.includes('text-anchor="middle"') && gzgGruppe.includes('1/m'), 'GZG Krümmung an der x-Achse');
 ok(!punktSvg.includes('Rd,GZG'), 'GZG-Punkt ohne GZG-Widerstandslinie');
 
 // Referenz aus der hochgeladenen Skizze: As = 804 mm², b = 1000 mm, d = 197 mm, Ecm = 31000 MPa.
