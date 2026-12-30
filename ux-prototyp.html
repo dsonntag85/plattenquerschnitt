@@ -116,9 +116,7 @@
   .mchi-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
   .mchi-controls label { font-size: 12px; color: var(--muted); font-weight: 600; }
   .mchi-controls select { height: 32px; }
-  #mchiPanels .mchi-diagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
-  .mchi-graphik { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-start; }
-  .mchi-graphik > svg { max-width: 360px; height: auto; display: block; }
+  #mchiPanel .mchi-diagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
   .mchi-kennwerte { font-size: 12.5px; margin-top: 10px; line-height: 1.8; }
   .a4-mchi { display: flex; gap: 8px; margin-top: 8px; }
   .a4-mchi > div { flex: 1 1 0; min-width: 0; }
@@ -276,7 +274,25 @@
     </div>
   </div>
 
-  <div id="mchiPanels"></div>
+  <div class="panel" id="mchiPanel">
+    <div class="panel-header" onclick="toggleMchiPanel()" style="cursor:pointer;">
+      <div><h2>M-χ-Diagramm</h2><div class="meta">Optional ein-/ausblenden · Position und Richtung per Dropdown wählen</div></div>
+      <span class="collapse-toggle" id="mchiChevron">▶</span>
+    </div>
+    <div class="panel-body" id="mchiBody" style="display:none;">
+      <div class="mchi-controls">
+        <label for="mchiPos">Position</label>
+        <select id="mchiPos" onchange="appMchiPosChange(this.value)"></select>
+        <label for="mchiRichtung">Richtung</label>
+        <select id="mchiRichtung" onchange="appMchiRichtung(this.value)">
+          <option value="x">x (1. Lage)</option>
+          <option value="y">y (2. Lage)</option>
+        </select>
+      </div>
+      <div class="mchi-diagram" id="mchiDiagram"></div>
+      <div class="mchi-kennwerte" id="mchiKennwerte"></div>
+    </div>
+  </div>
 
   <div class="panel">
     <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Globale Parameter α und D<sub>max</sub> sowie lokale Parameter φ<sub>w</sub> und s<sub>w</sub> pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
@@ -349,7 +365,6 @@
 <script src="assets/m-chi-diagram.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/render.js"></script>
-<script src="assets/querschnitt.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

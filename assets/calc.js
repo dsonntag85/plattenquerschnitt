@@ -50,21 +50,27 @@
     return STAHL[name] || STAHL.B500B;
   }
 
-  // --- Mindestbewehrung (GZG) ---
+  // --- Mindestbewehrung für zentrischen Zug (GZG, Rissbreitenbegrenzung) ---
+  // SIA 262:2025 4.4.1.3: f_ct,eff = k_t·f_ctm; k_t = 1/(1+0.5·t), t in m.
+  // 4.4.2.3.7: zentrischer Zug max. 500 mm wirksame Zugzone, gilt auch für k_t.
+  // Gl. (102): σ_s,adm = √(9·E_s·f_ctm·w_nom/Ø_s) ≤ f_yk.
+  // a_s,Riss / a_s,Fliess sind Gleichgewichts-Herleitungen (die Norm definiert sie nicht explizit).
   function mindestbewehrung(p, g, bw, st) {
     var asVorh = MChi.asVorh(p.ds, p.s);
-    var fctEff = bw.fctm;
     var sigmaSAds = MChi.sigmaSAdm(st.fyk, ES, bw.fctm, g.wNom, p.ds);
-    var ktRand = 1 / (1 + 0.5 * Math.min(p.h, 500) / 1000);
-    var heff = Math.min(p.h / 2, 250);
-    var asRiss = (ktRand * fctEff / sigmaSAds) * heff * 10;
-    var ktVoll = 1 / (1 + 0.5 * p.h / 1000);
-    var asFliess = (ktVoll * fctEff / st.fyk) * (p.h / 2) * 10;
+    var ktRiss = 1 / (1 + 0.5 * Math.min(p.h, 500) / 1000); // t = min(h;500 mm)
+    var ktFliess = 1 / (1 + 0.5 * p.h / 1000);              // t = h (Gesamtquerschnitt)
+    var fctEffRiss = ktRiss * bw.fctm;
+    var fctEffFliess = ktFliess * bw.fctm;
+    var heff = Math.min(p.h, 500);                          // wirksame Zugzone zentrischer Zug
+    var asRiss = (fctEffRiss / sigmaSAds) * heff * 10;
+    var asFliess = (fctEffFliess / st.fyk) * p.h * 10;
     var asErf = Math.max(asRiss, asFliess);
     return {
-      asVorh: asVorh, fctEff: fctEff, sigmaSAds: sigmaSAds,
-      ktRand: ktRand, heff: heff, asRiss: asRiss,
-      ktVoll: ktVoll, asFliess: asFliess, asErf: asErf,
+      asVorh: asVorh, sigmaSAds: sigmaSAds,
+      ktRiss: ktRiss, ktFliess: ktFliess,
+      fctEffRiss: fctEffRiss, fctEffFliess: fctEffFliess,
+      heff: heff, asRiss: asRiss, asFliess: asFliess, asErf: asErf,
       ausnutzung: asVorh > 0 ? asErf / asVorh : NaN
     };
   }

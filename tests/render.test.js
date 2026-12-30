@@ -51,24 +51,6 @@ includes(mengen, '10,00', 'Mengen Kubatur P1');
 includes(mengen, '82,3', 'Mengen Gehalt P1');
 includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
 
-const panels = Render.mchiPanels(erg, {});
-includes(panels, 'id="mchiBody-0"', 'M-χ-Panel P1');
-includes(panels, 'id="mchiBody-1"', 'M-χ-Panel P2');
-includes(panels, 'toggleMchi(1)', 'M-χ Toggle P2');
-
-const Querschnitt = require('../assets/querschnitt.js');
-const lb = Querschnitt.lagenBild({ h: 200, cvU: 30, ds: 10, s: 150, phiW: 10, sw: 200, dx: 165, dy: 155, sigmaS: 489.7 });
-includes(lb, '<svg', 'Lagenbild SVG');
-includes(lb, 'h = 200 mm', 'Lagenbild Mass h');
-includes(lb, '489,7', 'Lagenbild sigma_s');
-includes(lb, 'Φ10/s150', 'Lagenbild Bewehrung');
-includes(lb, 'Bügel Φ10/s200', 'Lagenbild Bügel');
-const ax = Querschnitt.achsenIsometrie({ name: 'Decke EG', mX: 36.0, mY: 33.7 });
-includes(ax, '<svg', 'Isometrie SVG');
-includes(ax, '36,0', 'Isometrie m_x');
-includes(ax, '33,7', 'Isometrie m_y');
-includes(ax, '>x</text>', 'Isometrie x-Richtung');
-includes(ax, '>y</text>', 'Isometrie y-Richtung');
 
 const bericht = Render.bericht('Test', erg, proj.total, proj.global);
 ok((bericht.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');

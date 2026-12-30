@@ -14,8 +14,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand, M-χ-Kurve mit Tension Stiffening und m_Rd,GZG bei σ_s,adm (Stahl bis f_sk, γ_s = 1.0)
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; pro Querschnitt als auf-/zuklappbares Panel in der Ergebnisübersicht und im Statikbericht/PDF eingebettet
-- **Querschnitts-Grafiken:** `assets/querschnitt.js` — pro Querschnitt im M-χ-Panel: Lagenbild (Querschnitt mit 1. Lage x unten / 2. Lage y, Bügel, Mass h, Betondeckung, Spannungsverteilung σ_c/σ_s) und isometrische Achsen-/Momenten-Grafik (x-/y-Richtung, m_x, m_y mit Resultatswerten)
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -55,7 +54,9 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Stabdurchmesser Φ und φ_w als Dropdown mit Schweizer Standardmassen (8, 10, 12, 14, 16, 18, 20, 22, 26, 30 mm).
 - Einheitlicher Katalog: „Neue Berechnung“ und „Neues Projekt“ sind ein Flow – beliebig viele Positionen, eine Einzelberechnung = eine Position.
 - Druckfeldneigung α und Grösstkorn D_max stehen beim Querkraftwiderstand GZT; Spaltenreihenfolge in der Positionstabelle: h vor Betongüte.
-- M-χ-Beziehung für **jeden** Querschnitt als auf-/zuklappbares Panel (Klick auf den Panel-Header) in den Ergebnissen und als Diagramm im Statikbericht; gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
+- Seite 2: nur **ein optionales M-χ-Panel** (Klick auf den Header zum Ein-/Ausblenden) mit Positions- und Richtungs-Dropdown; Querschnitts-/Koordinatengrafiken (Lagenbild, Isometrie) wurden entfernt.
+- Mindestbewehrung für **zentrischen Zug**: k_t,Riss mit t = min(h;500) und k_t,Fliess mit t = h (getrennt), f_ct,eff = k_t·f_ctm, h_eff = min(h;500); a_s,Riss/a_s,Fliess als Gleichgewichts-Herleitungen (SIA 262 definiert sie nicht explizit). Herleitung zeigt nur a_s,erf pro geklicktem Bauteil.
+- Gelbe Prototyp-Infoblätter und hardcodierte Demo-Zeilen entfernt.
 - Betonstahl fest B500B (kein Dropdown, auch beim JSON-Laden erzwungen); Verfestigung im Stahl auch in der M-χ-Beziehung nicht berücksichtigt (Plateau bei f_sd, f_td = f_sd).
 - Formel-Notation in der UI durchgehend mit Tiefstellung statt Underscore (HTML `<sub>`, SVG-`tspan`; in Plain-Text-Meldungen Unicode-Tiefstellung wie kₛ, wₙₒₘ). LaTeX-Formeln im Bericht bleiben unverändert.
 - Rissbreite wₙₒₘ Default „Normale Anforderungen“ (0.70 mm). Projektnamen-Beispiel: `4XXX - Projektname - Bauteil`. Die Modifikation der Zugfestigkeit (kₛ) ist nicht normkonform und wurde vollständig entfernt.
