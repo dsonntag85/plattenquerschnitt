@@ -90,10 +90,12 @@
     };
   }
 
-  // --- Biegung GZG: Zustand II als Hauptwert; M-χ-Analyse für Diagramm/Referenz ---
+  // --- Biegung GZG: Zustand II als Hauptwert; GZT-M-χ für Diagramm ---
   function biegungGzg(p, g, bw, st) {
     var ax = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, false, ES);
     var ay = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, true, ES);
+    var gx = MChi.analyseGzt(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fsd, false, ES);
+    var gy = MChi.analyseGzt(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fsd, true, ES);
     var f = 1000 / p.s;
     function skaliert(res) {
       return Object.assign({}, res, { M: res.M * f, MRd: res.MRd * f, As: res.As === undefined ? undefined : res.As * f });
@@ -102,7 +104,7 @@
       sigmaSAds: ax.sigmaSAds,
       x: skaliert(ax.gzgZustandIi), y: skaliert(ay.gzgZustandIi),
       xMChi: skaliert(ax.gzg), yMChi: skaliert(ay.gzg),
-      analyseX: ax, analyseY: ay
+      analyseX: gx, analyseY: gy
     };
   }
 

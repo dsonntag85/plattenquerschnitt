@@ -1,8 +1,8 @@
 /*
  * SVG-Diagramm der M-χ-Kurve für den UX-Prototyp und den Statikbericht (PDF).
- * Dependency-frei; erwartet ein Analyse-Objekt aus assets/m-chi.js (analyseGzg).
+ * Dependency-frei; erwartet ein Analyse-Objekt aus assets/m-chi.js (analyseGzg oder analyseGzt).
  * Zeigt: gemittelte Kurve mit Tension Stiffening, nackte χ_II-Kurve (gestrichelt),
- * Zusätzlich zwei klar beschriftete Widerstandslinien für GZG und GZT.
+ * Zusätzlich eine klar beschriftete GZT-Referenzlinie; GZG-Werte werden nur bei ausdrücklicher GZG-Analyse gezeigt.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -32,7 +32,7 @@
     var erg = a.ergebnis;
     var nackt = a.kurveNackt.Punkte;
     var gemaessigt = erg.Punkte;
-    var gzg = a.gzgZustandIi || a.gzg;
+    var gzg = a.gzgZustandIi || a.gzg || null;
     var gzt = typeof opt.gzt === 'number' && isFinite(opt.gzt) ? opt.gzt / mFaktor : null;
 
     var plotW = breite - RAND_LINKS - RAND_RECHTS;
@@ -41,14 +41,14 @@
     var maxChi = Math.max.apply(null,
       nackt.map(function (p) { return p.ChiProMeter; })
         .concat(gemaessigt.map(function (p) { return p.ChiProMeter; }))
-        .concat([erg.ChiU, gzg.ChiProMeter]));
+        .concat([erg.ChiU]).concat(gzg ? [gzg.ChiProMeter] : []));
     if (!(maxChi > 0)) maxChi = 1;
     maxChi *= 1.05;
 
     var maxMRoh = Math.max.apply(null,
       nackt.map(function (p) { return p.M; })
         .concat(gemaessigt.map(function (p) { return p.M; }))
-        .concat([erg.MRd, erg.Mcr, gzg.M])
+        .concat([erg.MRd, erg.Mcr]).concat(gzg ? [gzg.M] : [])
         .concat(gzt === null ? [] : [gzt]));
     var maxM = maxMRoh * mFaktor * 1.05;
     if (!(maxM > 0)) maxM = 1;
@@ -98,7 +98,7 @@
       out.push('<line x1="' + f(RAND_LINKS) + '" y1="' + f(y) + '" x2="' + f(RAND_LINKS + plotW) + '" y2="' + f(y) + '" stroke="' + farbe + '" stroke-width="2" stroke-dasharray="7 4"/>');
       out.push('<text x="' + f(x) + '" y="' + f(y - 7) + '" font-size="12" fill="' + farbe + '" text-anchor="' + anchor + '">' + label + '</text>');
     }
-    widerstandLinie(gzg.M, svgSub('m', 'Rd,GZG') + ' = ' + f1(gzg.M * mFaktor) + ' kNm/m', '#7c3aed', false);
+    if (gzg) widerstandLinie(gzg.M, svgSub('m', 'Rd,GZG') + ' = ' + f1(gzg.M * mFaktor) + ' kNm/m', '#7c3aed', false);
     if (gzt !== null) widerstandLinie(gzt, svgSub('m', 'Rd,GZT') + ' = ' + f1(opt.gzt) + ' kNm/m', '#d97706', true);
 
     out.push('</svg>');
@@ -109,15 +109,16 @@
   function kennwerte(a, s, opt) {
     if (!s) s = 150;
     opt = opt || {};
-    var g = a.gzgZustandIi || a.gzg;
+    var g = a.gzgZustandIi || a.gzg || null;
     function n(v, digits) { return v.toLocaleString('de-CH', { minimumFractionDigits: digits, maximumFractionDigits: digits }); }
-    var items = [
+    var items = [];
+    if (g) items.push(
       ['σ<sub>s,adm</sub>', n(a.sigmaSAds, 1) + ' MPa'],
       ['d', n(a.d, 0) + ' mm'],
       ['m<sub>Rd,GZG</sub> (Zustand II)', n(g.M * 1000 / s, 1) + ' kNm/m'],
       ['Nulllinie x (GZG)', n(g.X, 1) + ' mm'],
       ['Hebelarm z (GZG)', n(g.Z, 1) + ' mm']
-    ];
+    );
     if (typeof opt.gzt === 'number' && isFinite(opt.gzt)) items.push(['m<sub>Rd,GZT</sub>', n(opt.gzt, 1) + ' kNm/m']);
     return items.map(function (it) {
       return '<span style="display:inline-block;margin-right:16px;"><span style="color:var(--muted)">' + it[0] +

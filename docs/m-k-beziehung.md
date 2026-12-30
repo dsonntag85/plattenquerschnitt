@@ -113,7 +113,8 @@ Implementiert als `MChi.MomentBeiStahlspannung(...)` (GZG, z. B. σ_s,ziel = σ_
 - Wird σ_s,ziel vor dem Bruchzustand nicht erreicht (σ_s,ziel > σ_s,max am Bruchpunkt), wird M auf **M_Rd** begrenzt und `ZielErreicht = false` gesetzt.
 - Anwendung auf die zwei Richtungen: getrennte Querschnitte mit d_x bzw. d_y; als Einzelstab-Streifen mit b = s und einer Lage, danach Umrechnung M·1000/s [kNm/m].
 - **fSk (optional):** Für den GZG-Nachweis ist der Stahl mit der charakteristischen Streckgrenze f_sk anzusetzen (γ_s = 1.0; SIA 262 erlaubt für die Rissbreitenbegrenzung σ_s-Werte über f_sd bis f_sk). Der Parameter `fSk` setzt den Stahl elastisch bis f_sk und kappt ihn danach bei f_sk. Beispiel P1: σ_s,adm = 489.7 MPa < f_sk = 500 MPa → erreichbar, m_Rd,GZG,x = 38.48 kNm/m (χ = 0.0196 1/m, x = 42.97 mm, z = 150.08 mm). Ohne `fSk` würde der Wert auf M_Rd begrenzt (`ZielErreicht = false`).
-- **Vergleich GZG/GZT:** m_Rd,GZT ist an f_yd = f_yk/1.15 gekoppelt. Liegt σ_s,adm über f_yd (z. B. kleine Stabdurchmesser und grosszes w_nom), kann m_Rd,GZG trotz kleinerem Hebelarm z_GZG < z_GZT grösser als m_Rd,GZT werden; dann ist der GZT-Nachweis massgebend. Entscheid (User): Werte so belassen, keine Kappung von σ_s,adm.
+- **GZT-M-χ mit Designwerten:** `analyseGzt(...)` verwendet für die im Diagramm gezeigte Kurve `f_cd` und `f_sd` als Designwerte. Für B500B wird derselbe `f_sd`-Wert wie im GZT-Nachweis übergeben (500/1.15, im Tool auf 435 MPa gerundet).
+- **GZG und Diagramm:** Die charakteristische GZG-Analyse (`analyseGzg`, `fSk = f_yk`, `γ_s = 1.0`) bleibt für `σ_s,adm` und die GZG-Ergebnisansicht erhalten. Das M-χ-Diagramm zeigt die GZT-Designkurve und die GZT-Referenzlinie, aber keinen GZG-Wert.
 
 ## 7. Visualisierung der M-χ-Kurve
 

@@ -37,6 +37,7 @@ near(0.90, r1.mindest.ausnutzung, 'P1 Ausnutzung', 0.01);
 near(165, r1.gzt.dx, 'P1 dx'); near(155, r1.gzt.dy, 'P1 dy');
 near(158.1, r1.gzt.zx, 'P1 zx', 0.1); near(148.1, r1.gzt.zy, 'P1 zy', 0.1);
 near(36.0, r1.gzt.mRdX, 'P1 mRdX', 0.1); near(33.7, r1.gzt.mRdY, 'P1 mRdY', 0.1);
+near(35.91, r1.gzg.analyseX.ergebnis.MRd * 1000 / pos[0].s, 'P1 GZT M-χ Designwerte', 0.1);
 near(40.571, r1.gzg.x.M, 'P1 mRdGZGx Zustand II', 0.05);
 near(39.281, r1.gzg.xMChi.M, 'P1 mRdGZGx M-χ Vergleich', 0.05);
 near(30.087, r1.gzg.x.X, 'P1 x Druckzone', 0.01);

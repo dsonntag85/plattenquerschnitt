@@ -64,6 +64,17 @@ for (const r of ref) {
   ok(kenn.includes('m<sub>Rd,GZT</sub>'), tag + ' Kennwerte GZT');
   ok(!kenn.includes('(M-χ)'), tag + ' Kennwerte ohne M-χ-GZG-Wert');
 }
+
+const design = MChi.analyseGzt(200, 30, 10, 150, 16.5, 2.6, 435, false);
+near(35.91, design.ergebnis.MRd * 1000 / 150, 'GZT M-χ Designwerte MRd', 0.001);
+near(design.kurveNackt.Bruch.MRd, design.ergebnis.MRd, 'GZT M-χ Endwert mit Tension Stiffening');
+const designSvg = MChiDiagram.svg(design, { s: 150, titel: 'GZT Design', gzt: 36 });
+ok(!designSvg.includes('Rd,GZG'), 'GZT Diagramm ohne GZG-Wert');
+ok(designSvg.includes('Rd,GZT'), 'GZT Diagramm mit GZT-Referenz');
+const designKenn = MChiDiagram.kennwerte(design, 150, { gzt: 36 });
+ok(!designKenn.includes('GZG') && !designKenn.includes('σ'), 'GZT Kennwerte ohne GZG-Werte');
+ok(designKenn.includes('m<sub>Rd,GZT</sub>'), 'GZT Kennwerte mit GZT');
+
 // Referenz aus der hochgeladenen Skizze: As = 804 mm², b = 1000 mm, d = 197 mm, Ecm = 31000 MPa.
 const iiDs = Math.sqrt(804 * 4 / Math.PI);
 const iiFcm = Math.pow(31000 / 10000, 3);
