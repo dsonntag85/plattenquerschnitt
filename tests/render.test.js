@@ -23,7 +23,7 @@ ok(editor.indexOf("appUpdate(0,'h'") < editor.indexOf("appUpdate(0,'beton'"), 'E
 const her = Render.herleitung(erg);
 includes(her, 'id="herleitung-0"', 'Herleitung P1');
 includes(her, 'id="herleitung-1"', 'Herleitung P2');
-includes(her, '489.7', 'Herleitung sigmaSAds');
+includes(her, '500.0 MPa', 'Herleitung sigmaSAds');
 
 const gzt = Render.gztRows(erg);
 includes(gzt, '36.0', 'GZT mRdX P1');
@@ -31,10 +31,10 @@ includes(gzt, '33.7', 'GZT mRdY P1');
 includes(gzt, '83.9', 'GZT mRdX P2');
 
 const gzg = Render.gzgRows(erg);
-includes(gzg, '38.5', 'GZG x P1');
-includes(gzg, '36.0', 'GZG y P1');
-includes(gzg, '86.7', 'GZG x P2');
-includes(gzg, '82.6', 'GZG y P2');
+includes(gzg, '39.3', 'GZG x P1');
+includes(gzg, '36.8', 'GZG y P1');
+includes(gzg, '91.7', 'GZG x P2');
+includes(gzg, '87.4', 'GZG y P2');
 includes(gzg, 'm<sub>Rd,GZG,x</sub>', 'GZG Hover x');
 
 const qk = Render.qkRows(erg);

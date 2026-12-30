@@ -26,7 +26,7 @@
   };
 
   var GLOBAL_DEFAULT = {
-    cvO: 30, cvU: 30, wNom: 0.5, stahl: 'B500B', alpha: 45, dMax: 32
+    cvO: 30, cvU: 30, wNom: 0.7, stahl: 'B500B', alpha: 45, dMax: 32
   };
 
   function round(v, digits) {
@@ -163,7 +163,7 @@
   function defaultPositionen() {
     return [
       { name: 'Decke EG', h: 200, beton: 'C25/30', ds: 10, s: 150, ksAktiv: false, ks: 1.0, flaeche: 50, phiW: 10, sw: 200 },
-      { name: 'Fundamente', h: 300, beton: 'C30/37', ds: 12, s: 150, ksAktiv: true, ks: 0.8, flaeche: 20, phiW: 10, sw: 200 }
+      { name: 'Fundamente', h: 300, beton: 'C30/37', ds: 12, s: 150, ksAktiv: false, ks: 1.0, flaeche: 20, phiW: 10, sw: 200 }
     ];
   }
 
@@ -179,8 +179,8 @@
     if (typeof p.phiW !== 'number' || !STABDUESCHMESSER.includes(p.phiW)) fehler.push(praefix + 'Bügeldurchmesser muss eines der schweizer Standardmasse sein (' + STABDUESCHMESSER.join(', ') + ' mm).');
     if (typeof p.sw !== 'number' || !isFinite(p.sw) || p.sw <= 0) fehler.push(praefix + 'Bügelteilung muss grösser als 0 sein.');
     if (typeof p.flaeche !== 'number' || !isFinite(p.flaeche) || p.flaeche < 0) fehler.push(praefix + 'Fläche muss 0 oder grösser sein.');
-    if (p.ksAktiv && (typeof p.ks !== 'number' || !isFinite(p.ks) || p.ks <= 0 || p.ks > 1)) {
-      fehler.push(praefix + 'Reduktionsfaktor kₛ muss zwischen 0 und 1 liegen.');
+    if (p.ksAktiv && (typeof p.ks !== 'number' || !isFinite(p.ks) || p.ks <= 0)) {
+      fehler.push(praefix + 'Modifikationsfaktor kₛ muss grösser als 0 sein.');
     }
     return fehler;
   }

@@ -186,7 +186,7 @@
       </div>
       <div class="param-group" style="min-width:260px;">
         <label for="projectName">Projekt-/Bauteilname</label>
-        <input type="text" id="projectName" placeholder="z. B. Decke EG – Projekt XY" style="width:100%;" />
+        <input type="text" id="projectName" placeholder="4XXX - Projektname - Bauteil" style="width:100%;" />
       </div>
     </div>
     <div class="panel-body">
@@ -195,7 +195,7 @@
         <div class="param-grid">
           <div class="param-group"><label>Betondeckung oben c<sub>v,o</sub> [mm]</label><input type="number" id="globCvO" value="30" /></div>
           <div class="param-group"><label>Betondeckung unten c<sub>v,u</sub> [mm]</label><input type="number" id="globCvU" value="30" /></div>
-          <div class="param-group"><label>Anforderung Rissbreite</label><select id="globWNom"><option value="0.7">Normale Anforderungen (0.70 mm)</option><option value="0.5" selected>Erhöhte Anforderungen (0.50 mm)</option><option value="0.2">Hohe Anforderungen (0.20 mm)</option></select></div>
+          <div class="param-group"><label>Anforderung Rissbreite</label><select id="globWNom"><option value="0.7" selected>Normale Anforderungen (0.70 mm)</option><option value="0.5">Erhöhte Anforderungen (0.50 mm)</option><option value="0.2">Hohe Anforderungen (0.20 mm)</option></select></div>
           <div class="param-group"><label>Betonstahl</label><span>B500B</span></div>
         </div>
       </div>
@@ -216,7 +216,7 @@
           <tr>
             <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th>
             <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Ausnutzung</th>
-            <th class="center">Zugfestigkeit reduzieren (k<sub>s</sub>)</th><th class="center">Aktion</th>
+            <th class="center">Modifikation Zugfestigkeit (k<sub>s</sub>)</th><th class="center">Aktion</th>
           </tr>
         </thead>
         <tbody id="positionRows"></tbody>

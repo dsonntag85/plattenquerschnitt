@@ -18,23 +18,25 @@ near(30, bw.fck, 'C30 fck'); near(20.0, bw.fcd, 'C30 fcd'); near(2.9, bw.fctm, '
 
 const g = Calc.GLOBAL_DEFAULT;
 const pos = Calc.defaultPositionen();
+near(0.7, g.wNom, 'Default Rissbreite: normale Anforderung (0.70 mm)');
+ok(pos.every(p => p.ksAktiv === false && p.ks === 1), 'Default Modifikation kₛ = 1.0 und Häkchen aus');
 
 // --- P1 ---
 const r1 = Calc.berechnePosition(pos[0], g);
 near(5.24, r1.mindest.asVorh, 'P1 asVorh', 0.005);
 near(2.60, r1.mindest.fctEff, 'P1 fctEff');
-near(489.7, r1.mindest.sigmaSAds, 'P1 sigmaSAds', 0.1);
+near(500, r1.mindest.sigmaSAds, 'P1 sigmaSAds (gedeckelt auf fyk)', 0.1);
 near(0.909, r1.mindest.ktRand, 'P1 ktRand', 0.001);
 near(100, r1.mindest.heff, 'P1 heff');
-near(4.83, r1.mindest.asRiss, 'P1 asRiss');
+near(4.73, r1.mindest.asRiss, 'P1 asRiss');
 near(4.73, r1.mindest.asFliess, 'P1 asFliess');
-near(4.83, r1.mindest.asErf, 'P1 asErf');
-near(0.92, r1.mindest.ausnutzung, 'P1 Ausnutzung', 0.01);
+near(4.73, r1.mindest.asErf, 'P1 asErf');
+near(0.90, r1.mindest.ausnutzung, 'P1 Ausnutzung', 0.01);
 near(165, r1.gzt.dx, 'P1 dx'); near(155, r1.gzt.dy, 'P1 dy');
 near(158.1, r1.gzt.zx, 'P1 zx', 0.1); near(148.1, r1.gzt.zy, 'P1 zy', 0.1);
 near(36.0, r1.gzt.mRdX, 'P1 mRdX', 0.1); near(33.7, r1.gzt.mRdY, 'P1 mRdY', 0.1);
-near(38.486, r1.gzg.x.M, 'P1 mRdGZGx', 0.05);
-near(36.039, r1.gzg.y.M, 'P1 mRdGZGy', 0.05);
+near(39.281, r1.gzg.x.M, 'P1 mRdGZGx', 0.05);
+near(36.783, r1.gzg.y.M, 'P1 mRdGZGy', 0.05);
 near(155, r1.querkraft.d, 'P1 qk d'); near(139.5, r1.querkraft.z, 'P1 qk z');
 near(1.2, r1.querkraft.kg, 'P1 kg');
 near(0.717, r1.querkraft.kd, 'P1 kd', 0.001);
@@ -54,19 +56,19 @@ near(1070, r1.mengen.tonnage13, 'P1 Tonnage 1.3', 0.5);
 // --- P2 ---
 const r2 = Calc.berechnePosition(pos[1], g);
 near(7.54, r2.mindest.asVorh, 'P2 asVorh', 0.005);
-near(2.32, r2.mindest.fctEff, 'P2 fctEff');
-near(472.2, r2.mindest.sigmaSAds, 'P2 sigmaSAds', 0.1);
+near(2.9, r2.mindest.fctEff, 'P2 fctEff (ks = 1.0)');
+near(500, r2.mindest.sigmaSAds, 'P2 sigmaSAds (gedeckelt auf fyk)', 0.1);
 near(0.870, r2.mindest.ktRand, 'P2 ktRand', 0.001);
 near(150, r2.mindest.heff, 'P2 heff');
-near(6.41, r2.mindest.asRiss, 'P2 asRiss');
-near(6.05, r2.mindest.asFliess, 'P2 asFliess');
-near(6.41, r2.mindest.asErf, 'P2 asErf');
-near(0.85, r2.mindest.ausnutzung, 'P2 Ausnutzung', 0.01);
+near(7.57, r2.mindest.asRiss, 'P2 asRiss');
+near(7.57, r2.mindest.asFliess, 'P2 asFliess');
+near(7.57, r2.mindest.asErf, 'P2 asErf');
+near(1.00, r2.mindest.ausnutzung, 'P2 Ausnutzung', 0.01);
 near(264, r2.gzt.dx, 'P2 dx'); near(252, r2.gzt.dy, 'P2 dy');
 near(255.8, r2.gzt.zx, 'P2 zx', 0.1); near(243.8, r2.gzt.zy, 'P2 zy', 0.1);
 near(83.9, r2.gzt.mRdX, 'P2 mRdX', 0.1); near(80.0, r2.gzt.mRdY, 'P2 mRdY', 0.1);
-near(86.678, r2.gzg.x.M, 'P2 mRdGZGx', 0.05);
-near(82.578, r2.gzg.y.M, 'P2 mRdGZGy', 0.05);
+near(91.744, r2.gzg.x.M, 'P2 mRdGZGx', 0.05);
+near(87.403, r2.gzg.y.M, 'P2 mRdGZGy', 0.05);
 near(252, r2.querkraft.d, 'P2 qk d'); near(226.8, r2.querkraft.z, 'P2 qk z');
 near(0.609, r2.querkraft.kd, 'P2 kd', 0.001);
 near(153.5, r2.querkraft.vRdPlatte, 'P2 vRdPlatte', 0.1);
@@ -92,7 +94,7 @@ const loaded = Calc.projektAusJson(json);
 ok(loaded.name === 'Testprojekt', 'JSON Name');
 near(pos[0].h, loaded.positionen[0].h, 'JSON P1 h');
 near(pos[1].ks, loaded.positionen[1].ks, 'JSON P2 ks');
-ok(loaded.positionen[1].ksAktiv === true, 'JSON P2 ksAktiv');
+ok(loaded.positionen[1].ksAktiv === false, 'JSON P2 ksAktiv (Default aus)');
 let threw = false;
 try { Calc.projektAusJson('{"schema":"falsch"}'); } catch (e) { threw = true; }
 ok(threw, 'JSON ungültiges Schema wird abgelehnt');
@@ -108,9 +110,13 @@ ok(check.ok === false, 'Validierung: s = 0 ungültig');
 ok(check.errors.some(e => e.includes('Teilung')), 'Validierung: Fehlermeldung Teilung');
 
 const posKs = JSON.parse(JSON.stringify(pos));
+posKs[1].ksAktiv = true;
 posKs[1].ks = 1.5;
 check = Calc.validiereProjekt('Test', posKs, g);
-ok(check.ok === false && check.errors.some(e => e.includes('kₛ')), 'Validierung: kₛ > 1 ungültig');
+ok(check.ok === true, 'Validierung: kₛ > 1 (Modifikation) zulässig');
+posKs[1].ks = 0;
+check = Calc.validiereProjekt('Test', posKs, g);
+ok(check.ok === false && check.errors.some(e => e.includes('kₛ')), 'Validierung: kₛ = 0 ungültig');
 
 check = Calc.validiereProjekt('Test', pos, Object.assign({}, g, { wNom: 0 }));
 ok(check.ok === false && check.errors.some(e => e.includes('wₙₒₘ')), 'Validierung: wₙₒₘ = 0 ungültig');

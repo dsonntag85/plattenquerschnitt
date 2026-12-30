@@ -169,7 +169,7 @@ var FELDREGELN = {
   phiW: function (v) { return Calc.STABDUESCHMESSER.includes(v); },
   sw: function (v) { return v > 0; },
   flaeche: function (v) { return v >= 0; },
-  ks: function (v) { return v > 0 && v <= 1; }
+  ks: function (v) { return v > 0; }
 };
 
 function appUpdate(i, field, value) {
@@ -305,7 +305,7 @@ function validiereZahlFeld(el) {
   } else if (el.id === 'globAlpha') {
     if (v <= 0 || v > 90) msg = 'Druckfeldneigung α muss zwischen 0 und 90° liegen.';
   } else if (el.classList.contains('zug-faktor')) {
-    if (v <= 0 || v > 1) msg = 'Reduktionsfaktor kₛ muss zwischen 0 und 1 liegen.'; // Browser-Validierung: kein HTML, daher Unicode-Tiefstellung
+    if (v <= 0) msg = 'Modifikationsfaktor kₛ muss grösser als 0 sein.'; // Browser-Validierung: kein HTML, daher Unicode-Tiefstellung
   } else if (el.classList.contains('inp-flaeche')) {
     if (v < 0) msg = 'Fläche darf nicht negativ sein.';
   } else if (el.id === 'globCvO' || el.id === 'globCvU') {

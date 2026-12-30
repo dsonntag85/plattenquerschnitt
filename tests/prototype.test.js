@@ -58,7 +58,7 @@ const app = globalThis.__app;
 includes(el('positionRows').innerHTML, 'Decke EG', 'Editor gerendert');
 includes(el('positionRows').innerHTML, 'appUpdate(0,', 'Editor Events');
 includes(el('gztRows').innerHTML, '36.0', 'GZT gerendert');
-includes(el('gzgRows').innerHTML, '38.5', 'GZG gerendert');
+includes(el('gzgRows').innerHTML, '39.3', 'GZG gerendert');
 includes(el('qkRows').innerHTML, '111.1', 'Querkraft gerendert');
 includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
 includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
@@ -117,6 +117,9 @@ ok(!html.includes('proto-banner'), 'HTML ohne gelbe Infoblätter');
 includes(html, '<th>h [mm]</th><th>Beton</th>', 'HTML Editor: h vor Betongüte');
 ok(!html.includes('globStahl'), 'HTML ohne Stahl-Dropdown');
 includes(html, '<label>Betonstahl</label><span>B500B</span>', 'HTML Betonstahl B500B statisch');
+includes(html, 'Modifikation Zugfestigkeit', 'HTML Label Modifikation Zugfestigkeit');
+includes(html, 'placeholder="4XXX - Projektname - Bauteil"', 'HTML Projektnummer-Beispiel');
+includes(html, '<option value="0.7" selected>Normale Anforderungen', 'HTML Rissbreite Default normale Anforderung');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);
