@@ -135,6 +135,9 @@ includes(html, '<option value="0.7" selected>Normale Anforderungen', 'HTML Rissb
 includes(html, 'erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentrischer Zwang)', 'HTML Meta a_s,erf Beschreibung');
 ok(!html.includes('Φ und Teilung interaktiv anpassen'), 'HTML alter Meta-Text entfernt');
 ok(!html.includes('querschnitt.js') && !html.includes('mchiGraphik'), 'HTML ohne Querschnitts-Grafiken');
+includes(html, '<h1>Plattenberechnung nach SIA 262:2025</h1>', 'HTML Titel Plattenberechnung');
+includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile', 'HTML Beschreibungstext');
+ok(!html.includes('Plattenbemessung'), 'HTML ohne alten Titel Plattenbemessung');
 
 console.log(`${count - failed}/${count} Prüfungen bestanden`);
 process.exit(failed ? 1 : 0);
