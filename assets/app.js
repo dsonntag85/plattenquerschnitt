@@ -64,8 +64,8 @@ function fillReportDiagrams(ergebnisse) {
     var ax = r.gzg.analyseX;
     var ay = r.gzg.analyseY;
     el.innerHTML =
-      '<div>' + MChiDiagram.svg(ax, { s: p.s, titel: p.name + ' · Richtung x', breite: 560, hoehe: 300 }) + '</div>' +
-      '<div>' + MChiDiagram.svg(ay, { s: p.s, titel: p.name + ' · Richtung y', breite: 560, hoehe: 300 }) + '</div>';
+      '<div>' + MChiDiagram.svg(ax, { s: p.s, titel: p.name + ' · Richtung x', breite: 560, hoehe: 300, gzt: r.gzt.mRdX }) + '</div>' +
+      '<div>' + MChiDiagram.svg(ay, { s: p.s, titel: p.name + ' · Richtung y', breite: 560, hoehe: 300, gzt: r.gzt.mRdY }) + '</div>';
   });
 }
 
@@ -89,10 +89,11 @@ function appMchiUpdate(projekt) {
   if (!r) return;
   var p = r.position;
   var a = mchiRichtung === 'y' ? r.gzg.analyseY : r.gzg.analyseX;
+  var gzt = mchiRichtung === 'y' ? r.gzt.mRdY : r.gzt.mRdX;
   document.getElementById('mchiDiagram').innerHTML = MChiDiagram.svg(a, {
-    s: p.s, titel: p.name + ' · Richtung ' + mchiRichtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')'
+    s: p.s, titel: p.name + ' · Richtung ' + mchiRichtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')', gzt: gzt
   });
-  document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s);
+  document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s, { gzt: gzt });
 }
 
 function appMchiPosChange(wert) {

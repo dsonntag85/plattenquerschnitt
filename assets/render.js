@@ -89,18 +89,18 @@
     }).join('');
   }
 
-  // --- Ergebnisse: Biegung GZG (Zustand II mit M-χ-Vergleich) ---
+  // --- Ergebnisse: Biegung GZG (Zustand II) ---
   function gzgRows(ergebnisse) {
     return ergebnisse.map(r => {
       const p = r.position, g = r.gzg;
-      const zelle = (richtung, res, alt) => {
-        const hover = `Zustand II: α<sub>e</sub> = ${num(res.AlphaE, 2)}, ρ = ${num(res.Rho, 6)}, x = ${num(res.X, 1)} mm, z = d−x/3 = ${num(res.Z, 1)} mm; m<sub>Rd,GZG,${richtung}</sub> = σ<sub>s,adm</sub>·A<sub>s</sub>·z/10⁶ = ${num(res.M, 1)} kNm/m<br>M-χ-Vergleich: ${num(alt.M, 1)} kNm/m`;
-        return `<td class="highlight"><span data-hover="${hover}">${num(res.M, 1)}</span><br><small>M-χ: ${num(alt.M, 1)}</small></td>`;
+      const zelle = (richtung, res) => {
+        const hover = `Zustand II: α<sub>e</sub> = ${num(res.AlphaE, 2)}, ρ = ${num(res.Rho, 6)}, x = ${num(res.X, 1)} mm, z = d−x/3 = ${num(res.Z, 1)} mm; m<sub>Rd,GZG,${richtung}</sub> = σ<sub>s,adm</sub>·A<sub>s</sub>·z/10⁶ = ${num(res.M, 1)} kNm/m`;
+        return `<td class="highlight"><span data-hover="${hover}">${num(res.M, 1)}</span></td>`;
       };
       return `<tr><td class="left">${esc(p.name)}</td><td>${p.h}</td><td class="center">${p.beton}</td><td class="center">${p.ds} / ${p.s}</td>
         <td>${num(r.global.wNom, 2)}</td>
         <td><span data-hover="σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9·E<sub>s</sub>·f<sub>ctm</sub>·w<sub>nom</sub>/Φ)) = ${num(g.sigmaSAds, 1)} MPa">${num(g.sigmaSAds, 1)}</span></td>
-        ${zelle('x', g.x, g.xMChi)}${zelle('y', g.y, g.yMChi)}</tr>`;
+        ${zelle('x', g.x)}${zelle('y', g.y)}</tr>`;
     }).join('');
   }
 
@@ -130,22 +130,21 @@
   }
 
   // --- Statikbericht (MathJax mit String.raw) ---
-  function numOrDash(v, d) { return isNaN(v) ? '–' : num(v, d); }
 
   function mindestFormeln(r) {
     const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl, g = r.global;
     const tRiss = Math.min(p.h, 500) / 1000;
     const tFliess = p.h / 1000;
     return [
-      String.raw`\\(k_{t,Riss} = \\dfrac{1}{1+0.5\\cdot t} = \\dfrac{1}{1+0.5\\cdot${num(tRiss, 4)}} = ${num(mb.ktRiss, 3)}\\)`,
-      String.raw`\\(k_{t,Fliess} = \\dfrac{1}{1+0.5\\cdot t} = \\dfrac{1}{1+0.5\\cdot${num(tFliess, 4)}} = ${num(mb.ktFliess, 3)}\\)`,
-      String.raw`\\(f_{ct,eff,Riss} = k_{t,Riss}\\cdot f_{ctm} = ${num(mb.ktRiss, 3)}\\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffRiss, 2)}\\ \\text{MPa}\\)`,
-      String.raw`\\(f_{ct,eff,Fliess} = k_{t,Fliess}\\cdot f_{ctm} = ${num(mb.ktFliess, 3)}\\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffFliess, 2)}\\ \\text{MPa}\\)`,
-      String.raw`\\(\\sigma_{s,adm} = \\min\\left(f_{yk}\\,;\\,\\sqrt{9\\cdot E_s\\cdot f_{ctm}\\cdot w_{nom}/\\Phi}\\right) = \\min\\left(${st.fyk}\\,;\\,\\sqrt{9\\cdot205'000\\cdot${num(bw.fctm, 1)}\\cdot${num(g.wNom, 2)}/${p.ds}}\\right) = ${num(mb.sigmaSAds, 1)}\\ \\text{MPa}\\)`,
-      String.raw`\\(h_{eff} = \\min(h\\,;\\,500) = ${num(mb.heff, 0)}\\ \\text{mm}\\)`,
-      String.raw`\\(a_{s,Riss} = \\left(\\dfrac{f_{ct,eff,Riss}}{\\sigma_{s,adm}}\\right)\\cdot h_{eff}\\cdot10 / 2 = \\left(\\dfrac{${num(mb.fctEffRiss, 2)}}{${num(mb.sigmaSAds, 1)}}\\right)\\cdot${num(mb.heff, 0)}\\cdot10 / 2 = ${num(mb.asRiss, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
-      String.raw`\\(a_{s,Fliess} = \\left(\\dfrac{f_{ct,eff,Fliess}}{f_{yk}}\\right)\\cdot h\\cdot10 / 2 = \\left(\\dfrac{${num(mb.fctEffFliess, 2)}}{${st.fyk}}\\right)\\cdot${p.h}\\cdot10 / 2 = ${num(mb.asFliess, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
-      String.raw`\\(a_{s,erf} = \\max(a_{s,Riss}\\,;\\,a_{s,Fliess}) = \\max\\left(${num(mb.asRiss, 2)}\\,;\\,${num(mb.asFliess, 2)}\\right) = ${num(mb.asErf, 2)}\\ \\text{cm}^2/\\text{m}\\)`
+      String.raw`\(k_{t,Riss} = \dfrac{1}{1+0.5\cdot t} = \dfrac{1}{1+0.5\cdot${num(tRiss, 4)}} = ${num(mb.ktRiss, 3)}\)`,
+      String.raw`\(k_{t,Fliess} = \dfrac{1}{1+0.5\cdot t} = \dfrac{1}{1+0.5\cdot${num(tFliess, 4)}} = ${num(mb.ktFliess, 3)}\)`,
+      String.raw`\(f_{ct,eff,Riss} = k_{t,Riss}\cdot f_{ctm} = ${num(mb.ktRiss, 3)}\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffRiss, 2)}\ \text{MPa}\)`,
+      String.raw`\(f_{ct,eff,Fliess} = k_{t,Fliess}\cdot f_{ctm} = ${num(mb.ktFliess, 3)}\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffFliess, 2)}\ \text{MPa}\)`,
+      String.raw`\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(${st.fyk}\,;\,\sqrt{9\cdot205'000\cdot${num(bw.fctm, 1)}\cdot${num(g.wNom, 2)}/${p.ds}}\right) = ${num(mb.sigmaSAds, 1)}\ \text{MPa}\)`,
+      String.raw`\(h_{eff} = \min(h\,;\,500) = ${num(mb.heff, 0)}\ \text{mm}\)`,
+      String.raw`\(a_{s,Riss} = \left(\dfrac{f_{ct,eff,Riss}}{\sigma_{s,adm}}\right)\cdot h_{eff}\cdot10 / 2 = \left(\dfrac{${num(mb.fctEffRiss, 2)}}{${num(mb.sigmaSAds, 1)}}\right)\cdot${num(mb.heff, 0)}\cdot10 / 2 = ${num(mb.asRiss, 2)}\ \text{cm}^2/\text{m}\)`,
+      String.raw`\(a_{s,Fliess} = \left(\dfrac{f_{ct,eff,Fliess}}{f_{yk}}\right)\cdot h\cdot10 / 2 = \left(\dfrac{${num(mb.fctEffFliess, 2)}}{${st.fyk}}\right)\cdot${p.h}\cdot10 / 2 = ${num(mb.asFliess, 2)}\ \text{cm}^2/\text{m}\)`,
+      String.raw`\(a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess}) = \max\left(${num(mb.asRiss, 2)}\,;\,${num(mb.asFliess, 2)}\right) = ${num(mb.asErf, 2)}\ \text{cm}^2/\text{m}\)`
     ].join('<br>');
   }
 
@@ -164,30 +163,22 @@
 
   function biegungGzgFormeln(r) {
     const p = r.position, mb = r.mindest;
-    const ax = r.gzg.analyseX, ay = r.gzg.analyseY;
     const ex = r.gzg.x, ey = r.gzg.y;
-    const xAlt = r.gzg.xMChi, yAlt = r.gzg.yMChi;
-    const f = 1000 / p.s;
     const as100 = num(mb.asVorh * 100, 1);
     const sigma = num(r.gzg.sigmaSAds, 1);
-    function kontroll(a) {
-      const e = a.ergebnis;
-      return String.raw`\(M_{cr} = ${num(e.Mcr * f, 1)}\ \text{kNm/m}\,;\ M_y = ${numOrDash(e.My * f, 1)}\ \text{kNm/m}\,;\ M_{Rd} = ${num(e.MRd * f, 1)}\ \text{kNm/m}\)`;
-    }
-    function richtung(name, d, res, alt, analyse) {
+    function richtung(name, d, res) {
       return 'Richtung ' + name + ': ' +
         String.raw`\(d_{${name}} = ${num(d, 0)}\ \text{mm}\,;\ E_{cm} = ${num(res.Ecm, 0)}\ \text{MPa}\,;\ \alpha_e = ${num(res.AlphaE, 3)}\,;\ \rho_{${name}} = ${num(res.Rho, 6)}\)` + '<br>' +
         String.raw`\(x_{${name}} = d\left(\sqrt{(\alpha_e\rho)^2 + 2\alpha_e\rho} - \alpha_e\rho\right) = ${num(res.X, 1)}\ \text{mm}\,;\ z_{${name}} = d - x/3 = ${num(res.Z, 1)}\ \text{mm}\)` + '<br>' +
-        String.raw`\(m_{Rd,GZG,${name}} = \dfrac{\sigma_{s,adm}\cdot A_s\cdot z_{${name}}}{10^6} = \dfrac{${sigma}\cdot${as100}\cdot${num(res.Z, 1)}}{10^6} = ${num(res.M, 1)}\ \text{kNm/m}\)` + '<br>' +
-        'M-χ-Vergleich: ' + num(alt.M, 1) + ' kNm/m<br>' + kontroll(analyse);
+        String.raw`\(m_{Rd,GZG,${name}} = \dfrac{\sigma_{s,adm}\cdot A_s\cdot z_{${name}}}{10^6} = \dfrac{${sigma}\cdot${as100}\cdot${num(res.Z, 1)}}{10^6} = ${num(res.M, 1)}\ \text{kNm/m}\)`;
     }
     return [
       String.raw`\(\text{Zustand II: elastischer Beton, dreieckige Druckzone; }\sigma_{s,adm} = ${sigma}\ \text{MPa}\)`,
       String.raw`\(A_s = a_{s,vorh}\cdot100 = ${as100}\ \text{mm}^2/\text{m}\)`,
       String.raw`\(N=0:\ \tfrac12 b x\sigma_c=\sigma_{s,adm}A_s\ \Rightarrow\ x^2=2\alpha_e\rho(d-x)\)`,
       String.raw`\(\varepsilon_s = \dfrac{\sigma_{s,adm}}{E_s} = \dfrac{${sigma}}{205'000} = ${num(ex.EpsS, 6)}\)`,
-      richtung('x', r.gzt.dx, ex, xAlt, ax),
-      richtung('y', r.gzt.dy, ey, yAlt, ay)
+      richtung('x', r.gzt.dx, ex),
+      richtung('y', r.gzt.dy, ey)
     ].join('<br>');
   }
 
@@ -207,40 +198,12 @@
     ].join('<br>');
   }
 
-  function mengenFormeln() {
-    return [
-      String.raw`\(V = A\cdot\dfrac{h}{1000}\ \text{[m}^3\text{]}\)`,
-      String.raw`\(\rho_s = \dfrac{4\cdot a_{s,vorh}\cdot785}{h}\ \text{[kg/m}^3\text{]} \quad (4\ \text{Lagen: x/y}\times\text{1./2. Lage})\)`,
-      String.raw`\(m_{Stahl} = \rho_s\cdot V\ \text{[kg]}\)`
-    ].join('<br>');
-  }
-
   function bericht(projektName, ergebnisse, total, global) {
     const seiten = [];
-    const seitenZahl = 1 + 3 * ergebnisse.length;
+    const seitenZahl = 3 * ergebnisse.length;
     let seite = 1;
     const footer = () => `<div class="a4-footer"><span>ZPF Ingenieure Basel · SIA 262:2025</span><span>Seite ${seite} von ${seitenZahl}</span></div>`;
     const header = (titel, sub) => `<div class="a4-header"><div><img src="assets/zpf_logo.svg" alt="ZPF Ingenieure Basel" style="height:16px; margin-bottom:4px;" /><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div></div>`;
-
-    // Seite 1: Projektübersicht & Mengen
-    const mengenZeilen = ergebnisse.map(r => {
-      const p = r.position, m = r.mengen;
-      return `<tr><td class="left">${esc(p.name)}</td><td>${p.h}</td><td>${p.beton}</td><td>Φ${p.ds}/${p.s}</td><td>${fmt(p.flaeche, 1)}</td><td>${fmt(m.kubatur, 2)}</td><td>${fmt(m.gehalt, 1)}</td><td>${fmt(Math.round(m.tonnage1), 0)}</td><td>${fmt(Math.round(m.tonnage13), 0)}</td></tr>`;
-    }).join('');
-    seiten.push(`<article class="a4-page"><div>${header('Statikbericht – Projektübersicht & Mengen', (projektName || 'Projekt') + ' · Nachweise nach SIA 262:2025')}
-      <div class="a4-grid"><div class="a4-block"><div class="a4-block-title">1. Globale Parameter</div>
-        <div class="kv-row"><span class="kv-key">Betonstahl</span><span class="kv-val">${esc(global.stahl)} (500/435 MPa)</span></div>
-        <div class="kv-row"><span class="kv-key">Betondeckung c<sub>v,o</sub> / c<sub>v,u</sub></span><span class="kv-val">${global.cvO} / ${global.cvU} mm</span></div>
-        <div class="kv-row"><span class="kv-key">Rissbreite w<sub>nom</sub></span><span class="kv-val">${num(global.wNom, 2)} mm</span></div></div>
-      <div class="a4-block"><div class="a4-block-title">2. Querkraft-Parameter (GZT)</div>
-        <div class="kv-row"><span class="kv-key">Druckfeldneigung α</span><span class="kv-val">${global.alpha}°</span></div>
-        <div class="kv-row"><span class="kv-key">Grösstkorn D<sub>max</sub></span><span class="kv-val">${global.dMax} mm</span></div>
-        <div class="kv-row"><span class="kv-key">Norm</span><span class="kv-val">SIA 262:2025</span></div></div></div>
-      <div class="a4-block"><div class="a4-block-title">3. Mengentabelle</div><table class="calc" style="font-size:8.5pt;"><thead><tr><th class="left">Position</th><th>h</th><th>Beton</th><th>Bewehrung</th><th>Fläche [m²]</th><th>Beton [m³]</th><th>Gehalt [kg/m³]</th><th>Stahl 1.0 [kg]</th><th>Stahl ×1.3 [kg]</th></tr></thead><tbody>${mengenZeilen}</tbody>
-      <tfoot><tr><td class="left" colspan="6">Total</td><td>${fmt(total.kubatur, 2)}</td><td></td><td>${fmt(Math.round(total.tonnage1), 0)}</td><td>${fmt(Math.round(total.tonnage13), 0)}</td></tr></tfoot></table></div>
-      <div class="a4-block"><div class="a4-block-title">4. Mengenberechnung</div><div class="a4-formula">${mengenFormeln()}</div></div>
-      </div>${footer()}</article>`);
-    seite++;
 
     ergebnisse.forEach((r, i) => {
       const p = r.position;
@@ -251,8 +214,8 @@
         </div>${footer()}</article>`);
       seite++;
       // Seite B: Biegung GZG mit M-χ-Diagrammen (für jeden Querschnitt)
-      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Biegung GZG – Zustand II mit M-χ-Beziehung als Vergleich · SIA 262:2025')}
-        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG – Zustand II mit M-χ-Beziehung als Vergleich</div><div class="a4-formula">${biegungGzgFormeln(r)}</div><div class="a4-mchi" data-mchi="${i}"></div></div>
+      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Biegung GZG – Zustand II · M-χ-Diagramm · SIA 262:2025')}
+        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG – Zustand II</div><div class="a4-formula">${biegungGzgFormeln(r)}</div><div class="a4-mchi" data-mchi="${i}"></div></div>
         </div>${footer()}</article>`);
       seite++;
       // Seite C: Querkraft

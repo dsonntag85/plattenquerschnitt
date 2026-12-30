@@ -90,7 +90,7 @@
     };
   }
 
-  // --- Biegung GZG: Zustand II als Hauptwert, M-χ als Vergleich ---
+  // --- Biegung GZG: Zustand II als Hauptwert; M-χ-Analyse für Diagramm/Referenz ---
   function biegungGzg(p, g, bw, st) {
     var ax = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, false, ES);
     var ay = MChi.analyseGzg(p.h, g.cvU, p.ds, p.s, bw.fcd, bw.fctm, st.fyk, g.wNom, true, ES);

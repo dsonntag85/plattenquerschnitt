@@ -24,7 +24,7 @@ Berechnung pro Richtung (gesamter Querschnitt, 2 Lagen: unten + oben) · **durch
 
 Grundlage: **SIA 262:2025** (Biegung, einfach bewehrter Querschnitt). Fundstelle wird ergänzt.
 
-## Biegung GZG / Zustand II und M-χ-Vergleich
+## Biegung GZG / Zustand II und M-χ-Diagramm
 
 ### Zustand II (Hauptwert)
 
@@ -35,13 +35,13 @@ Grundlage: **SIA 262:2025** (Biegung, einfach bewehrter Querschnitt). Fundstelle
 - m_Rd,GZG = σ_s,adm·A_s·z/10⁶ [kNm/m]
 - χ = (σ_s,adm/E_s)/(d−x), Ausgabe ×1000 [1/m]
 
-### M-χ-Vergleich
+### M-χ-Diagramm
 
-- Die bisherige M-χ-Rechnung bleibt als Vergleich und als optionales, ein-/ausblendbares Diagramm erhalten.
+- Die M-χ-Kurve bleibt als optionales, ein-/ausblendbares Diagramm erhalten. Der M-χ-GZG-Wert wird in Tabelle und Bericht nicht angezeigt; das Diagramm zeigt GZG und GZT.
 - M-χ-Modul: Zustand I/Rissmoment, Schnittgrössenintegration (120 Lamellen), Bruchzustand (ULS), punktweise Kurve mit Fliesspunkt, Tension Stiffening nach **Zilch & Zehetmaier**
 - Langzeit (Kriechen/Schwinden), falls später aktiv: **SIA 262 Ziff. 3.1.2.5.3** (Endkriechzahl, Tabelle 4 & Figur 2) und **Ziff. 3.1.2.5.7** (Endschwindmass) — wie in `docs/m-k-beziehung.md` spezifiziert
 
-Grundlage des Zustand-II-Hauptwerts: die vom Benutzer gelieferte Herleitung; M-χ-Vergleich: **SIA 262:2025 / Zilch & Zehetmaier**.
+Grundlage des Zustand-II-Hauptwerts: die vom Benutzer gelieferte Herleitung; M-χ-Diagramm: **SIA 262:2025 / Zilch & Zehetmaier**.
 
 ## Querkraftwiderstand GZT
 
