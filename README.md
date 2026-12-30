@@ -14,7 +14,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
 - **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZT-Designkurve mit `f_cd`/`f_sd`, GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven, der GZT-Referenzlinie ohne Text und einem informativen GZG-Punkt, dessen `χ_GZG` nur an der x-Achse ohne numerischen M-Wert beschriftet ist; Legende „M-χ (mit Zugversteifung)“ und „M-χ (nackter Zustand II)“; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven, der GZT-Referenzlinie ohne Text und ohne GZT-Kennwerte unter dem Diagramm sowie einem informativen GZG-Punkt, dessen `χ_GZG` nur an der x-Achse ohne numerischen M-Wert beschriftet ist; Legende „M-χ (mit Tension stiffening)“ und „M-χ (nur Zustand II)“; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
