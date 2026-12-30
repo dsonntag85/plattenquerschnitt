@@ -131,6 +131,12 @@
 
   // --- Statikbericht (MathJax mit String.raw) ---
 
+  function formelZweizeilig(symbolisch, werte) {
+    return '<div class="a4-formel-zweizeilig"><div class="a4-formel-symbolisch">' +
+      String.raw`\(${symbolisch}\)` + '</div><div class="a4-formel-werte">' +
+      String.raw`\(${werte}\)` + '</div></div>';
+  }
+
   function mindestFormeln(r) {
     const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl, g = r.global;
     const tRiss = Math.min(p.h, 500) / 1000;
@@ -140,11 +146,23 @@
       String.raw`\(k_{t,Fliess} = \dfrac{1}{1+0.5\cdot t} = \dfrac{1}{1+0.5\cdot${num(tFliess, 4)}} = ${num(mb.ktFliess, 3)}\)`,
       String.raw`\(f_{ct,eff,Riss} = k_{t,Riss}\cdot f_{ctm} = ${num(mb.ktRiss, 3)}\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffRiss, 2)}\ \text{MPa}\)`,
       String.raw`\(f_{ct,eff,Fliess} = k_{t,Fliess}\cdot f_{ctm} = ${num(mb.ktFliess, 3)}\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffFliess, 2)}\ \text{MPa}\)`,
-      String.raw`\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(${st.fyk}\,;\,\sqrt{9\cdot205'000\cdot${num(bw.fctm, 1)}\cdot${num(g.wNom, 2)}/${p.ds}}\right) = ${num(mb.sigmaSAds, 1)}\ \text{MPa}\)`,
+      formelZweizeilig(
+        String.raw`\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right)`,
+        String.raw`\min\left(${st.fyk}\,;\,\sqrt{9\cdot205'000\cdot${num(bw.fctm, 1)}\cdot${num(g.wNom, 2)}/${p.ds}}\right) = ${num(mb.sigmaSAds, 1)}\ \text{MPa}`
+      ),
       String.raw`\(h_{eff} = \min(h\,;\,500) = ${num(mb.heff, 0)}\ \text{mm}\)`,
-      String.raw`\(a_{s,Riss} = \left(\dfrac{f_{ct,eff,Riss}}{\sigma_{s,adm}}\right)\cdot h_{eff}\cdot10 / 2 = \left(\dfrac{${num(mb.fctEffRiss, 2)}}{${num(mb.sigmaSAds, 1)}}\right)\cdot${num(mb.heff, 0)}\cdot10 / 2 = ${num(mb.asRiss, 2)}\ \text{cm}^2/\text{m}\)`,
-      String.raw`\(a_{s,Fliess} = \left(\dfrac{f_{ct,eff,Fliess}}{f_{yk}}\right)\cdot h\cdot10 / 2 = \left(\dfrac{${num(mb.fctEffFliess, 2)}}{${st.fyk}}\right)\cdot${p.h}\cdot10 / 2 = ${num(mb.asFliess, 2)}\ \text{cm}^2/\text{m}\)`,
-      String.raw`\(a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess}) = \max\left(${num(mb.asRiss, 2)}\,;\,${num(mb.asFliess, 2)}\right) = ${num(mb.asErf, 2)}\ \text{cm}^2/\text{m}\)`
+      formelZweizeilig(
+        String.raw`a_{s,Riss} = \left(\dfrac{f_{ct,eff,Riss}}{\sigma_{s,adm}}\right)\cdot h_{eff}\cdot10 / 2`,
+        String.raw`\left(\dfrac{${num(mb.fctEffRiss, 2)}}{${num(mb.sigmaSAds, 1)}}\right)\cdot${num(mb.heff, 0)}\cdot10 / 2 = ${num(mb.asRiss, 2)}\ \text{cm}^2/\text{m}`
+      ),
+      formelZweizeilig(
+        String.raw`a_{s,Fliess} = \left(\dfrac{f_{ct,eff,Fliess}}{f_{yk}}\right)\cdot h\cdot10 / 2`,
+        String.raw`\left(\dfrac{${num(mb.fctEffFliess, 2)}}{${st.fyk}}\right)\cdot${p.h}\cdot10 / 2 = ${num(mb.asFliess, 2)}\ \text{cm}^2/\text{m}`
+      ),
+      formelZweizeilig(
+        String.raw`a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess})`,
+        String.raw`\max\left(${num(mb.asRiss, 2)}\,;\,${num(mb.asFliess, 2)}\right) = ${num(mb.asErf, 2)}\ \text{cm}^2/\text{m}`
+      )
     ].join('<br>');
   }
 
@@ -154,10 +172,19 @@
     return [
       String.raw`\(d_x = h - c_{v,u} - 0.5\cdot\Phi = ${p.h}-${glob.cvU}-${0.5 * p.ds} = ${num(g.dx, 0)}\ \text{mm}\)`,
       String.raw`\(d_y = h - c_{v,u} - 1.5\cdot\Phi = ${p.h}-${glob.cvU}-${1.5 * p.ds} = ${num(g.dy, 0)}\ \text{mm}\)`,
-      String.raw`\(z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot100\cdot f_{yd}}{1000\cdot f_{cd}} = ${num(g.dx, 0)} - 0.5\cdot\dfrac{${as100}\cdot${st.fsd}}{1000\cdot${num(bw.fcd, 1)}} = ${num(g.zx, 1)}\ \text{mm}\)`,
+      formelZweizeilig(
+        String.raw`z_x = d_x - 0.5\cdot\dfrac{a_{s,vorh}\cdot100\cdot f_{yd}}{1000\cdot f_{cd}}`,
+        String.raw`${num(g.dx, 0)} - 0.5\cdot\dfrac{${as100}\cdot${st.fsd}}{1000\cdot${num(bw.fcd, 1)}} = ${num(g.zx, 1)}\ \text{mm}`
+      ),
       String.raw`\(z_y = d_y - 0.5\cdot\dfrac{a_{s,vorh}\cdot100\cdot f_{yd}}{1000\cdot f_{cd}} = ${num(g.zy, 1)}\ \text{mm}\)`,
-      String.raw`\(m_{Rd,x} = \dfrac{a_{s,vorh}\cdot100\cdot f_{yd}\cdot z_x}{10^6} = \dfrac{${as100}\cdot${st.fsd}\cdot${num(g.zx, 1)}}{10^6} = ${num(g.mRdX, 1)}\ \text{kNm/m}\)`,
-      String.raw`\(m_{Rd,y} = \dfrac{a_{s,vorh}\cdot100\cdot f_{yd}\cdot z_y}{10^6} = \dfrac{${as100}\cdot${st.fsd}\cdot${num(g.zy, 1)}}{10^6} = ${num(g.mRdY, 1)}\ \text{kNm/m}\)`
+      formelZweizeilig(
+        String.raw`m_{Rd,x} = \dfrac{a_{s,vorh}\cdot100\cdot f_{yd}\cdot z_x}{10^6}`,
+        String.raw`\dfrac{${as100}\cdot${st.fsd}\cdot${num(g.zx, 1)}}{10^6} = ${num(g.mRdX, 1)}\ \text{kNm/m}`
+      ),
+      formelZweizeilig(
+        String.raw`m_{Rd,y} = \dfrac{a_{s,vorh}\cdot100\cdot f_{yd}\cdot z_y}{10^6}`,
+        String.raw`\dfrac{${as100}\cdot${st.fsd}\cdot${num(g.zy, 1)}}{10^6} = ${num(g.mRdY, 1)}\ \text{kNm/m}`
+      )
     ].join('<br>');
   }
 
@@ -169,8 +196,14 @@
     function richtung(name, d, res) {
       return 'Richtung ' + name + ': ' +
         String.raw`\(d_{${name}} = ${num(d, 0)}\ \text{mm}\,;\ E_{cm} = ${num(res.Ecm, 0)}\ \text{MPa}\,;\ \alpha_e = ${num(res.AlphaE, 3)}\,;\ \rho_{${name}} = ${num(res.Rho, 6)}\)` + '<br>' +
-        String.raw`\(x_{${name}} = d\left(\sqrt{(\alpha_e\rho)^2 + 2\alpha_e\rho} - \alpha_e\rho\right) = ${num(res.X, 1)}\ \text{mm}\,;\ z_{${name}} = d - x/3 = ${num(res.Z, 1)}\ \text{mm}\)` + '<br>' +
-        String.raw`\(m_{Rd,GZG,${name}} = \dfrac{\sigma_{s,adm}\cdot A_s\cdot z_{${name}}}{10^6} = \dfrac{${sigma}\cdot${as100}\cdot${num(res.Z, 1)}}{10^6} = ${num(res.M, 1)}\ \text{kNm/m}\)`;
+        formelZweizeilig(
+          String.raw`x_{${name}} = d\left(\sqrt{(\alpha_e\rho)^2 + 2\alpha_e\rho} - \alpha_e\rho\right)`,
+          String.raw`x_{${name}} = ${num(res.X, 1)}\ \text{mm}\,;\ z_{${name}} = d - x/3 = ${num(res.Z, 1)}\ \text{mm}`
+        ) + '<br>' +
+        formelZweizeilig(
+          String.raw`m_{Rd,GZG,${name}} = \dfrac{\sigma_{s,adm}\cdot A_s\cdot z_{${name}}}{10^6}`,
+          String.raw`\dfrac{${sigma}\cdot${as100}\cdot${num(res.Z, 1)}}{10^6} = ${num(res.M, 1)}\ \text{kNm/m}`
+        );
     }
     return [
       String.raw`\(\text{Zustand II: elastischer Beton, dreieckige Druckzone; }\sigma_{s,adm} = ${sigma}\ \text{MPa}\)`,
@@ -186,14 +219,29 @@
     const bw = r.beton, st = r.stahl, q = r.querkraft, glob = r.global;
     return [
       String.raw`\(d = d_y = ${num(q.d, 0)}\ \text{mm}\,;\ z = 0.9\cdot d = ${num(q.z, 1)}\ \text{mm}\)`,
-      String.raw`\(k_g = \max\left(1.2\,;\,\dfrac{48}{16+D_{max}\cdot(60/f_{ck})^2}\right) = \max\left(1.2\,;\,\dfrac{48}{16+${glob.dMax}\cdot(60/${bw.fck})^2}\right) = ${num(q.kg, 1)}\)`,
-      String.raw`\(k_d = \dfrac{1}{1+(f_{yd}/E_s)\cdot d\cdot k_g} = \dfrac{1}{1+(${st.fsd}/205'000)\cdot${num(q.d, 0)}\cdot${num(q.kg, 1)}} = ${num(q.kd, 3)}\)`,
+      formelZweizeilig(
+        String.raw`k_g = \max\left(1.2\,;\,\dfrac{48}{16+D_{max}\cdot(60/f_{ck})^2}\right)`,
+        String.raw`\max\left(1.2\,;\,\dfrac{48}{16+${glob.dMax}\cdot(60/${bw.fck})^2}\right) = ${num(q.kg, 1)}`
+      ),
+      formelZweizeilig(
+        String.raw`k_d = \dfrac{1}{1+(f_{yd}/E_s)\cdot d\cdot k_g}`,
+        String.raw`\dfrac{1}{1+(${st.fsd}/205'000)\cdot${num(q.d, 0)}\cdot${num(q.kg, 1)}} = ${num(q.kd, 3)}`
+      ),
       String.raw`\(v_{Rd,Platte} = k_d\cdot\tau_{cd}\cdot d = ${num(q.kd, 3)}\cdot1.0\cdot${num(q.d, 0)} = ${num(q.vRdPlatte, 1)}\ \text{kN/m}\)`,
-      String.raw`\(\varepsilon_1 = \varepsilon_x + (\varepsilon_x + 0.002)\cdot\cot^2\alpha = ${num(q.eps1, 6)}\,;\ \alpha = ${glob.alpha}°\)`,
+      formelZweizeilig(
+        String.raw`\varepsilon_1 = \varepsilon_x + (\varepsilon_x + 0.002)\cdot\cot^2\alpha`,
+        String.raw`\varepsilon_1 = ${num(q.eps1, 6)}\,;\ \alpha = ${glob.alpha}°`
+      ),
       String.raw`\(k_c = \dfrac{1}{1.2+55\cdot\varepsilon_1} = ${num(q.kc, 3)}\)`,
-      String.raw`\(v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha = ${num(q.kc, 3)}\cdot${num(bw.fcd, 1)}\cdot${num(q.z, 1)}\cdot\sin${glob.alpha}°\cdot\cos${glob.alpha}° = ${num(q.vRdc, 1)}\ \text{kN/m}\)`,
+      formelZweizeilig(
+        String.raw`v_{Rd,c} = k_c\cdot f_{cd}\cdot z\cdot\sin\alpha\cdot\cos\alpha`,
+        String.raw`${num(q.kc, 3)}\cdot${num(bw.fcd, 1)}\cdot${num(q.z, 1)}\cdot\sin${glob.alpha}°\cdot\cos${glob.alpha}° = ${num(q.vRdc, 1)}\ \text{kN/m}`
+      ),
       String.raw`\(\tfrac{1}{3}v_{Rd,c} = ${num(q.thirdVRdc, 1)}\ \text{kN/m}\)`,
-      String.raw`\(a_{sw} = \left(\pi\cdot\dfrac{\phi_w^2}{4}\right)\cdot\left(\dfrac{1000}{s_w}\right)^2 = ${num(q.asw, 2)}\ \text{cm}^2/\text{m}^2\)`,
+      formelZweizeilig(
+        String.raw`a_{sw} = \left(\pi\cdot\dfrac{\phi_w^2}{4}\right)\cdot\left(\dfrac{1000}{s_w}\right)^2`,
+        String.raw`= ${num(q.asw, 2)}\ \text{cm}^2/\text{m}^2`
+      ),
       String.raw`\(v_{Rd,s} = \dfrac{a_{sw}\cdot100\cdot z\cdot f_{yd}\cdot\cot\alpha}{10^6} = ${num(q.vRds, 1)}\ \text{kN/m}\)`
     ].join('<br>');
   }

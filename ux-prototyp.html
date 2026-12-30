@@ -111,10 +111,13 @@
   .a4-block { border: 1px solid #cbd5e1; border-radius: 5px; padding: 12px 14px; margin-bottom: 14px; }
   .a4-block-title { font-size: 11pt; font-weight: 700; line-height: 1.5; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 9px; }
   .a4-block .kv-row { font-size: 10pt; line-height: 1.5; }
-  .a4-formula { font-size: 10pt; color: var(--text); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 12px 14px; margin-top: 12px; line-height: 2.2; overflow-x: auto; overflow-wrap: normal; white-space: nowrap; }
-  .a4-formula mjx-container { display: inline-block; margin: 0.35em 0; max-width: none; white-space: nowrap; }
-  .a4-formula mjx-container svg { max-width: none; height: auto; }
-  .a4-formula mjx-container[jax="SVG"] { overflow-x: auto; overflow-y: hidden; }
+  .a4-formula { font-size: 10pt; color: var(--text); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 5px; padding: 12px 14px; margin-top: 12px; line-height: 1.8; overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+  .a4-formula mjx-container { display: block; margin: 0.2em 0; max-width: 100%; white-space: normal; }
+  .a4-formula mjx-container svg { display: block; max-width: 100%; height: auto; }
+  .a4-formula mjx-container[jax="SVG"] { overflow: visible; }
+  .a4-formel-zweizeilig { display: block; margin: 0.3em 0; break-inside: avoid; page-break-inside: avoid; }
+  .a4-formel-symbolisch, .a4-formel-werte { display: block; max-width: 100%; }
+  .a4-formel-werte { margin-top: 0.15em; }
   .a4-footer { display: flex; justify-content: space-between; font-size: 9.5pt; line-height: 1.5; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 10px; }
 
   .mchi-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
