@@ -108,7 +108,7 @@ function appMchiUpdate(projekt) {
   document.getElementById('mchiDiagram').innerHTML = MChiDiagram.svg(a, {
     s: p.s, titel: p.name + ' · Richtung ' + mchiRichtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')', gzt: gzt, gztText: false, gzgPunkt: gzgPunkt
   });
-  document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s, { gzt: gzt });
+  document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s);
 }
 
 function appMchiPosChange(wert) {

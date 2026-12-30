@@ -118,11 +118,11 @@ includes(el('mchiDiagram').innerHTML, 'class="gzg-punkt"', 'Informativer GZG-Pun
 includes(el('mchiDiagram').innerHTML, 'χ<tspan', 'GZG Krümmung mit chi-Symbol');
 ok((el('mchiDiagram').innerHTML.match(/<circle/g) || []).length === 1, 'Diagramm nur informativer GZG-Punkt');
 ok(!el('mchiDiagram').innerHTML.includes('M ='), 'M-χ Diagramm ohne numerischen GZG-Moment');
-includes(el('mchiDiagram').innerHTML, 'M-χ (mit Zugversteifung)', 'M-χ Legende mit Zugversteifung');
-includes(el('mchiDiagram').innerHTML, 'M-χ (nackter Zustand II)', 'M-χ Legende nackter Zustand II');
-includes(el('mchiKennwerte').innerHTML, 'kNm', 'M-χ Kennwerte gerendert');
+includes(el('mchiDiagram').innerHTML, 'M-χ (mit Tension stiffening)', 'M-χ Legende mit Tension stiffening');
+includes(el('mchiDiagram').innerHTML, 'M-χ (nur Zustand II)', 'M-χ Legende nur Zustand II');
+ok(!el('mchiKennwerte').innerHTML.includes('kNm'), 'M-χ Kennwerte ohne Momentwerte');
 ok(!el('mchiKennwerte').innerHTML.includes('GZG'), 'M-χ Kennwerte ohne GZG-Widerstand');
-includes(el('mchiKennwerte').innerHTML, 'm<sub>Rd,GZT</sub>', 'M-χ Kennwerte GZT');
+ok(!el('mchiKennwerte').innerHTML.includes('m<sub>Rd,GZT</sub>'), 'M-χ Kennwerte ohne GZT-Text');
 app.appMchiPosChange('0');
 includes(el('mchiDiagram').innerHTML, 'Decke EG', 'M-χ Diagramm für gewählte Position');
 app.appMchiRichtung('y');

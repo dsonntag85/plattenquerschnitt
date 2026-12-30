@@ -73,8 +73,8 @@ const designSvg = MChiDiagram.svg(design, { s: 150, titel: 'GZT Design', gzt: 36
 ok(!designSvg.includes('Rd,GZG'), 'GZT Diagramm ohne GZG-Wert');
 ok(!designSvg.includes('Rd,GZT'), 'GZT Diagramm ohne GZT-Text');
 ok(designSvg.includes('stroke="#d97706"'), 'GZT Diagramm mit Referenzlinie');
-ok(designSvg.includes('M-χ (mit Zugversteifung)'), 'Diagramm Legende mit Zugversteifung');
-ok(designSvg.includes('M-χ (nackter Zustand II)'), 'Diagramm Legende nackter Zustand II');
+ok(designSvg.includes('M-χ (mit Tension stiffening)'), 'Diagramm Legende mit Tension stiffening');
+ok(designSvg.includes('M-χ (nur Zustand II)'), 'Diagramm Legende nur Zustand II');
 const designKenn = MChiDiagram.kennwerte(design, 150, { gzt: 36 });
 ok(!designKenn.includes('GZG') && !designKenn.includes('σ'), 'GZT Kennwerte ohne GZG-Werte');
 ok(designKenn.includes('m<sub>Rd,GZT</sub>'), 'GZT Kennwerte mit GZT');

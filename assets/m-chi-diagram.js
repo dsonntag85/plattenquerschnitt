@@ -1,7 +1,7 @@
 /*
  * SVG-Diagramm der M-χ-Kurve für den UX-Prototyp und den Statikbericht (PDF).
  * Dependency-frei; erwartet ein Analyse-Objekt aus assets/m-chi.js (analyseGzg oder analyseGzt).
- * Zeigt: gemittelte Kurve mit Zugversteifung, nackte Zustand-II-Kurve (gestrichelt),
+ * Zeigt: gemittelte Kurve mit Tension stiffening, nur Zustand II (gestrichelt),
  * zusätzlich GZT-Referenzlinie ohne Text und optional einen informativen GZG-Punkt,
  * dessen Krümmung χ_GZG nur an der x-Achse ohne M-Zahl beschriftet ist.
  */
@@ -109,9 +109,9 @@
     var legendX = RAND_LINKS + plotW - 210;
     var legendY = RAND_OBEN + plotH - 54;
     out.push('<line x1="' + f(legendX) + '" y1="' + f(legendY) + '" x2="' + f(legendX + 24) + '" y2="' + f(legendY) + '" stroke="#1f77b4" stroke-width="2.5"/>');
-    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 4) + '" font-size="12">M-χ (mit Zugversteifung)</text>');
+    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 4) + '" font-size="12">M-χ (mit Tension stiffening)</text>');
     out.push('<line x1="' + f(legendX) + '" y1="' + f(legendY + 18) + '" x2="' + f(legendX + 24) + '" y2="' + f(legendY + 18) + '" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>');
-    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 22) + '" font-size="12">M-χ (nackter Zustand II)</text>');
+    out.push('<text x="' + f(legendX + 30) + '" y="' + f(legendY + 22) + '" font-size="12">M-χ (nur Zustand II)</text>');
 
     function widerstandLinie(m, label, farbe, rechts) {
       var y = Y(m);
