@@ -75,6 +75,17 @@ const designKenn = MChiDiagram.kennwerte(design, 150, { gzt: 36 });
 ok(!designKenn.includes('GZG') && !designKenn.includes('σ'), 'GZT Kennwerte ohne GZG-Werte');
 ok(designKenn.includes('m<sub>Rd,GZT</sub>'), 'GZT Kennwerte mit GZT');
 
+const punkte = design.ergebnis.Punkte;
+const p0 = punkte[10], p1 = punkte[11];
+const chiMitte = (p0.ChiProMeter + p1.ChiProMeter) / 2;
+near((p0.M + p1.M) / 2, MChiDiagram.momentBeiChi(punkte, chiMitte), 'GZG Punkt: Moment durch Interpolation');
+ok(MChiDiagram.momentBeiChi(punkte, -1) === null, 'GZG Punkt ausserhalb der Kurve wird ignoriert');
+const punktSvg = MChiDiagram.svg(design, { s: 150, titel: 'GZG Punkt', gzt: 36, gzgPunkt: { ChiProMeter: chiMitte } });
+ok(punktSvg.includes('class="gzg-punkt"'), 'Diagramm mit informativem GZG-Punkt');
+ok(punktSvg.includes('χ<tspan'), 'GZG Krümmung mit chi-Symbol');
+ok(punktSvg.includes('M ='), 'GZG Moment im Diagramm');
+ok(!punktSvg.includes('Rd,GZG'), 'GZG-Punkt ohne GZG-Widerstandslinie');
+
 // Referenz aus der hochgeladenen Skizze: As = 804 mm², b = 1000 mm, d = 197 mm, Ecm = 31000 MPa.
 const iiDs = Math.sqrt(804 * 4 / Math.PI);
 const iiFcm = Math.pow(31000 / 10000, 3);

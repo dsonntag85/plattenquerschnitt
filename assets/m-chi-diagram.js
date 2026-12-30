@@ -2,7 +2,7 @@
  * SVG-Diagramm der M-χ-Kurve für den UX-Prototyp und den Statikbericht (PDF).
  * Dependency-frei; erwartet ein Analyse-Objekt aus assets/m-chi.js (analyseGzg oder analyseGzt).
  * Zeigt: gemittelte Kurve mit Tension Stiffening, nackte χ_II-Kurve (gestrichelt),
- * Zusätzlich eine klar beschriftete GZT-Referenzlinie; GZG-Werte werden nur bei ausdrücklicher GZG-Analyse gezeigt.
+ * Zusätzlich GZT-Referenzlinie und optional einen informativen GZG-Punkt mit χ_GZG und interpoliertem Moment.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -20,7 +20,23 @@
   // SVG-Tiefstellung: Basis + tspan mit relativer Basislinienverschiebung
   function svgSub(basis, tief) { return basis + '<tspan dy="3" font-size="9">' + tief + '</tspan>'; }
 
-  // analyse: Resultat von MChi.analyseGzg; opt: {breite, hoehe, titel, s, gzt [kNm/m]}
+  function momentBeiChi(punkte, chi) {
+    if (!punkte || !punkte.length || !isFinite(chi)) return null;
+    if (chi < punkte[0].ChiProMeter || chi > punkte[punkte.length - 1].ChiProMeter) return null;
+    for (var i = 1; i < punkte.length; i++) {
+      var p1 = punkte[i];
+      if (chi <= p1.ChiProMeter) {
+        var p0 = punkte[i - 1];
+        var dz = p1.ChiProMeter - p0.ChiProMeter;
+        if (Math.abs(dz) < 1e-12) return p1.M;
+        var t = (chi - p0.ChiProMeter) / dz;
+        return p0.M + t * (p1.M - p0.M);
+      }
+    }
+    return punkte[punkte.length - 1].M;
+  }
+
+  // analyse: Resultat von MChi.analyseGzg; opt: {breite, hoehe, titel, s, gzt [kNm/m], gzgPunkt}
   function svg(a, opt) {
     opt = opt || {};
     var breite = opt.breite || 640;
@@ -34,6 +50,8 @@
     var gemaessigt = erg.Punkte;
     var gzg = a.gzgZustandIi || a.gzg || null;
     var gzt = typeof opt.gzt === 'number' && isFinite(opt.gzt) ? opt.gzt / mFaktor : null;
+    var gzgPunkt = opt.gzgPunkt || null;
+    var mGzgPunkt = gzgPunkt ? momentBeiChi(gemaessigt, gzgPunkt.ChiProMeter) : null;
 
     var plotW = breite - RAND_LINKS - RAND_RECHTS;
     var plotH = hoehe - RAND_OBEN - RAND_UNTEN;
@@ -41,7 +59,8 @@
     var maxChi = Math.max.apply(null,
       nackt.map(function (p) { return p.ChiProMeter; })
         .concat(gemaessigt.map(function (p) { return p.ChiProMeter; }))
-        .concat([erg.ChiU]).concat(gzg ? [gzg.ChiProMeter] : []));
+        .concat([erg.ChiU]).concat(gzg ? [gzg.ChiProMeter] : [])
+        .concat(gzgPunkt && mGzgPunkt !== null ? [gzgPunkt.ChiProMeter] : []));
     if (!(maxChi > 0)) maxChi = 1;
     maxChi *= 1.05;
 
@@ -49,6 +68,7 @@
       nackt.map(function (p) { return p.M; })
         .concat(gemaessigt.map(function (p) { return p.M; }))
         .concat([erg.MRd, erg.Mcr]).concat(gzg ? [gzg.M] : [])
+        .concat(gzgPunkt && mGzgPunkt !== null ? [mGzgPunkt] : [])
         .concat(gzt === null ? [] : [gzt]));
     var maxM = maxMRoh * mFaktor * 1.05;
     if (!(maxM > 0)) maxM = 1;
@@ -101,6 +121,22 @@
     if (gzg) widerstandLinie(gzg.M, svgSub('m', 'Rd,GZG') + ' = ' + f1(gzg.M * mFaktor) + ' kNm/m', '#7c3aed', false);
     if (gzt !== null) widerstandLinie(gzt, svgSub('m', 'Rd,GZT') + ' = ' + f1(opt.gzt) + ' kNm/m', '#d97706', true);
 
+    if (gzgPunkt && mGzgPunkt !== null) {
+      var px = X(gzgPunkt.ChiProMeter);
+      var py = Y(mGzgPunkt);
+      var labelLinks = px > RAND_LINKS + plotW - 240;
+      var labelX = labelLinks ? px - 8 : px + 8;
+      var labelY = py < RAND_OBEN + 24 ? py + 18 : py - 10;
+      var anchor = labelLinks ? 'end' : 'start';
+      out.push('<g class="gzg-punkt">');
+      out.push('<line x1="' + f(px) + '" y1="' + f(RAND_OBEN + plotH) + '" x2="' + f(px) + '" y2="' + f(py) + '" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3 3"/>');
+      out.push('<line x1="' + f(RAND_LINKS) + '" y1="' + f(py) + '" x2="' + f(px) + '" y2="' + f(py) + '" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3 3"/>');
+      out.push('<circle cx="' + f(px) + '" cy="' + f(py) + '" r="5" fill="#7c3aed"/>');
+      out.push('<text x="' + f(labelX) + '" y="' + f(labelY) + '" font-size="11" fill="#7c3aed" text-anchor="' + anchor + '">' +
+        svgSub('χ', 'GZG') + ' = ' + f(gzgPunkt.ChiProMeter) + ' 1/m; M = ' + f1(mGzgPunkt * mFaktor) + ' kNm/m</text>');
+      out.push('</g>');
+    }
+
     out.push('</svg>');
     return out.join('\n');
   }
@@ -126,5 +162,5 @@
     }).join('');
   }
 
-  return { svg: svg, kennwerte: kennwerte };
+  return { svg: svg, kennwerte: kennwerte, momentBeiChi: momentBeiChi };
 });
