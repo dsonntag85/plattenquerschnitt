@@ -329,7 +329,14 @@
     return r;
   }
 
-  // --- Vollständige GZG-Analyse für Diagramm und Bericht (Rohwerte für b = s) ---
+  function analyseKurve(b, h, lagen, m) {
+    var k = kurve(b, h, lagen, m);
+    var zI = zustandI(b, h, lagen, m);
+    var erg = mitTensionStiffening(k, zI, m, lagen, h);
+    return { kurveNackt: k, ergebnis: erg };
+  }
+
+  // --- Vollständige charakteristische GZG-Analyse (Rohwerte für b = s) ---
   function analyseGzg(h, cv, ds, s, fcd, fctm, fyk, wNom, zweiteLage, es) {
     if (es === undefined) es = 205000;
     var sigmaSAds = sigmaSAdm(fyk, es, fctm, wNom, ds);
@@ -337,12 +344,20 @@
     var lagen = [{ Anzahl: 1, Ds: ds, Abstand: h - d, Oben: false }];
     var matDesign = { Fcd: fcd, Fct: fctm, Fsd: fyk / 1.15, Es: es, Phi: 0, EpsCs: 0, Duktilitaet: 'B' };
     var matGzg = { Fcd: fcd, Fct: fctm, Fsd: fyk, Es: es, Phi: 0, EpsCs: 0, Duktilitaet: 'A' };
-    var k = kurve(s, h, lagen, matGzg);
-    var zI = zustandI(s, h, lagen, matGzg);
-    var erg = mitTensionStiffening(k, zI, matGzg, lagen, h);
+    var analyse = analyseKurve(s, h, lagen, matGzg);
     var gzg = momentBeiStahlspannung(s, h, lagen, matDesign, sigmaSAds, fyk);
     var gzgII = gzgZustandIi(s, h, lagen, matGzg, sigmaSAds);
-    return { sigmaSAds: sigmaSAds, d: d, asVorh: asVorh(ds, s), kurveNackt: k, ergebnis: erg, gzg: gzg, gzgZustandIi: gzgII };
+    return Object.assign({ sigmaSAds: sigmaSAds, d: d, asVorh: asVorh(ds, s) }, analyse, { gzg: gzg, gzgZustandIi: gzgII });
+  }
+
+  function analyseGzt(h, cv, ds, s, fcd, fctm, fsd, zweiteLage, es) {
+    if (es === undefined) es = 205000;
+    if (!(fsd > 0)) throw new Error('Design-Stahlfestigkeit muss positiv sein.');
+    var d = zweiteLage ? dy(h, cv, ds) : dx(h, cv, ds);
+    var lagen = [{ Anzahl: 1, Ds: ds, Abstand: h - d, Oben: false }];
+    var matDesign = { Fcd: fcd, Fct: fctm, Fsd: fsd, Es: es, Phi: 0, EpsCs: 0, Duktilitaet: 'B' };
+    var analyse = analyseKurve(s, h, lagen, matDesign);
+    return Object.assign({ d: d, asVorh: asVorh(ds, s) }, analyse);
   }
 
   return {
@@ -361,6 +376,7 @@
     mrdGzg: mrdGzg,
     gzgZustandIi: gzgZustandIi,
     mrdGzgZustandIi: mrdGzgZustandIi,
-    analyseGzg: analyseGzg
+    analyseGzg: analyseGzg,
+    analyseGzt: analyseGzt
   };
 });

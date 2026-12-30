@@ -13,8 +13,8 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 ## Status
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
-- **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven sowie zwei beschrifteten Widerstandslinien für GZG und GZT, ohne Markerpunkte; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
+- **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZT-Designkurve mit `f_cd`/`f_sd`, GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit den Kurven sowie der GZT-Referenzlinie, ohne Markerpunkte und ohne GZG-Wert; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -29,12 +29,12 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Mengentabelle: CSV-Export mit Semikolon, UTF-8-BOM und Totalzeile für Excel; Download über den Button „Mengentabelle exportieren“.
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (104 Prüfungen), `node tests/render.test.js` (46), `node tests/prototype.test.js` (87 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (46), `node tests/m-chi.test.js` (959), `node tests/prototype.test.js` (89 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 
-- **Führende Browser-Implementierung: JavaScript** (`assets/m-chi.js`). Begründung: statisches Hosting (GitHub Pages), offline-fähig und gegen die C#-Engine validiert (944/944 Referenzprüfungen).
-- **C#-Engine** (`src/Sia262.Engine`) bleibt als referenzierte, getestete Implementation (153 Tests, CI) und kann später als WebAssembly (Blazor) angebunden werden, falls ein optimierter Backend-Lauf gewünscht ist. Der NuGet-Restore für Blazor/WASM war in der Entwicklungs-Sandbox nicht möglich.
+- **Führende Browser-Implementierung: JavaScript** (`assets/m-chi.js`). Begründung: statisches Hosting (GitHub Pages), offline-fähig und gegen die C#-Engine validiert (959/959 Referenzprüfungen).
+- **C#-Engine** (`src/Sia262.Engine`) bleibt als referenzierte, getestete Implementation (154 Tests, CI) und kann später als WebAssembly (Blazor) angebunden werden, falls ein optimierter Backend-Lauf gewünscht ist. Der NuGet-Restore für Blazor/WASM war in der Entwicklungs-Sandbox nicht möglich.
 - **Offline:** MathJax ist lokal gebündelt (`assets/mathjax/tex-mml-svg.js`, SVG-Output ohne externe Font-Dateien).
 - **CI:** `.github/workflows/js.yml` führt die JS-Tests bei Push und Pull Request aus.
 

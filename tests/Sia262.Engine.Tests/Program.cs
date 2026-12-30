@@ -274,6 +274,12 @@ Test("MChi GZG M_y,d_y < M_y,d_x", () => { if (!(gzgY.M < gzg435.M)) throw new E
 
 Test("MChi GZG m_Rd bei sigma=435 = 34.23 kNm/m", () => Near(34.23, gzg435.M * 1000 / 150, 0.05));
 Test("MChi Bruch M_Rd = 35.91 kNm/m (ohne Verfestigung)", () => Near(35.91, bruchX.MRd * 1000 / 150, 0.05));
+Test("MChi GZT Designwerte kohärent mit Biegung GZT", () =>
+{
+    double asVorhDesign = Mindestbewehrung.AsVorh(10, 150);
+    double gztDesign = Biegung.MRd(asVorhDesign, 435, Biegung.Zx(165, asVorhDesign, 435, 16.5));
+    Near(gztDesign, bruchX.MRd * 1000.0 / 150.0, 0.2);
+});
 Test("MChi GZG sigma_s,adm P1=489.7 nicht erreichbar", () =>
 {
     var g = MChi.MomentBeiStahlspannung(150, 200, lagenX, matKurz, 489.7);
