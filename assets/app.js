@@ -69,56 +69,54 @@ function fillReportDiagrams(ergebnisse) {
   });
 }
 
-// M-χ-Beziehung: auf-/zuklappbares Panel pro Querschnitt in der Ergebnisübersicht
-var mchiRichtungState = {};
+// M-χ-Beziehung: ein optionales Panel mit Positions- und Richtungs-Dropdown
+var mchiPosIndex = 0;
+var mchiRichtung = 'x';
+var mchiPanelOpen = false;
 
 function appRenderMchi(projekt) {
-  var container = document.getElementById('mchiPanels');
-  if (!container) return;
-  container.innerHTML = Render.mchiPanels(projekt.ergebnisse, mchiRichtungState);
-  projekt.ergebnisse.forEach(function (r, i) {
-    var graphik = document.getElementById('mchiGraphik-' + i);
-    if (graphik) {
-      graphik.innerHTML =
-        Querschnitt.achsenIsometrie({ name: r.position.name, mX: r.gzt.mRdX, mY: r.gzt.mRdY }) +
-        Querschnitt.lagenBild({
-          h: r.position.h, cvU: r.global.cvU, ds: r.position.ds, s: r.position.s,
-          phiW: r.position.phiW, sw: r.position.sw,
-          dx: r.gzt.dx, dy: r.gzt.dy, sigmaS: r.gzg.sigmaSAds
-        });
-    }
-    appMchiDiagram(i);
-  });
+  var sel = document.getElementById('mchiPos');
+  if (!sel) return;
+  if (mchiPosIndex >= projekt.ergebnisse.length) mchiPosIndex = Math.max(0, projekt.ergebnisse.length - 1);
+  sel.innerHTML = projekt.ergebnisse.map(function (r, i) {
+    return '<option value="' + i + '"' + (i === mchiPosIndex ? ' selected' : '') + '>' + Render.esc(r.position.name) + '</option>';
+  }).join('');
+  if (mchiPanelOpen) appMchiUpdate(projekt);
 }
 
-function appMchiRichtung(i, wert) {
-  mchiRichtungState[i] = wert;
-  appMchiDiagram(i);
-}
-
-function appMchiDiagram(i) {
-  var p = state.positionen[i];
-  if (!p || !state.projekt) return;
-  var r = state.projekt.ergebnisse[i];
+function appMchiUpdate(projekt) {
+  var r = projekt.ergebnisse[mchiPosIndex];
   if (!r) return;
-  var richtung = mchiRichtungState[i] || 'x';
-  var a = richtung === 'y' ? r.gzg.analyseY : r.gzg.analyseX;
-  document.getElementById('mchiDiagram-' + i).innerHTML = MChiDiagram.svg(a, {
-    s: p.s, titel: p.name + ' · Richtung ' + richtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')'
+  var p = r.position;
+  var a = mchiRichtung === 'y' ? r.gzg.analyseY : r.gzg.analyseX;
+  document.getElementById('mchiDiagram').innerHTML = MChiDiagram.svg(a, {
+    s: p.s, titel: p.name + ' · Richtung ' + mchiRichtung + ' (h = ' + p.h + ' mm, Φ' + p.ds + ', s = ' + p.s + ')'
   });
-  document.getElementById('mchiKennwerte-' + i).innerHTML = MChiDiagram.kennwerte(a, p.s);
+  document.getElementById('mchiKennwerte').innerHTML = MChiDiagram.kennwerte(a, p.s);
 }
 
-function toggleMchi(i) {
-  var body = document.getElementById('mchiBody-' + i);
-  var chevron = document.getElementById('mchiChevron-' + i);
-  var offen = body.style.display !== 'none';
-  body.style.display = offen ? 'none' : '';
-  if (chevron) chevron.textContent = offen ? '▶' : '▼';
+function appMchiPosChange(wert) {
+  mchiPosIndex = parseInt(wert, 10) || 0;
+  if (state.projekt) appMchiUpdate(state.projekt);
+}
+
+function appMchiRichtung(wert) {
+  mchiRichtung = wert;
+  if (state.projekt) appMchiUpdate(state.projekt);
+}
+
+function toggleMchiPanel() {
+  mchiPanelOpen = !mchiPanelOpen;
+  document.getElementById('mchiBody').style.display = mchiPanelOpen ? '' : 'none';
+  document.getElementById('mchiChevron').textContent = mchiPanelOpen ? '▼' : '▶';
+  if (mchiPanelOpen && state.projekt) appMchiUpdate(state.projekt);
 }
 
 function appRenderResults(projekt) {
-  document.getElementById('herleitungRows').innerHTML = Render.herleitung(projekt.ergebnisse);
+  // Herleitung nur für das zuletzt geklickte Bauteil ( falls Panel offen )
+  if (herleitungIndex !== null && projekt.ergebnisse[herleitungIndex]) {
+    document.getElementById('herleitungRows').innerHTML = Render.herleitung([projekt.ergebnisse[herleitungIndex]], herleitungIndex);
+  }
   document.getElementById('gztRows').innerHTML = Render.gztRows(projekt.ergebnisse);
   document.getElementById('gzgRows').innerHTML = Render.gzgRows(projekt.ergebnisse);
   document.getElementById('qkRows').innerHTML = Render.qkRows(projekt.ergebnisse);
@@ -149,7 +147,6 @@ function appRender() {
   var projekt = Calc.berechneProjekt(state.positionen, state.global);
   state.projekt = projekt;
   document.getElementById('positionRows').innerHTML = Render.editorRows(projekt.ergebnisse);
-  document.getElementById('herleitungRows').innerHTML = Render.herleitung(projekt.ergebnisse);
   appRenderResults(projekt);
 }
 
@@ -168,8 +165,7 @@ var FELDREGELN = {
   s: function (v) { return v > 0; },
   phiW: function (v) { return Calc.STABDUESCHMESSER.includes(v); },
   sw: function (v) { return v > 0; },
-  flaeche: function (v) { return v >= 0; },
-  ks: function (v) { return v > 0 && v <= 1; }
+  flaeche: function (v) { return v >= 0; }
 };
 
 function appUpdate(i, field, value) {
@@ -186,33 +182,31 @@ function appUpdate(i, field, value) {
   appRenderLight();
 }
 
-function appToggleKs(i, cb) {
-  var p = state.positionen[i];
-  p.ksAktiv = cb.checked;
-  var faktor = cb.closest('td').querySelector('.zug-faktor');
-  faktor.disabled = !cb.checked;
-  if (cb.checked && !faktor.value) faktor.value = '1.0';
-  p.ks = parseFloat(faktor.value) || 1.0;
-  appRenderLight();
-}
-
 function appDeleteRow(i) {
   state.positionen.splice(i, 1);
   appRender();
 }
 
 function appAddRow() {
-  state.positionen.push({ name: 'Neue Position', h: 200, beton: 'C25/30', ds: 10, s: 150, ksAktiv: false, ks: 1.0, flaeche: 0, phiW: 10, sw: 200 });
+  state.positionen.push({ name: 'Neue Position', h: 200, beton: 'C25/30', ds: 10, s: 150, flaeche: 0, phiW: 10, sw: 200 });
   appRender();
 }
 
+// Herleitung immer nur für das geklickte Bauteil (nicht für alle Positionen)
+var herleitungIndex = null;
+
 function appHerleitung(i) {
+  var r = state.projekt && state.projekt.ergebnisse[i];
+  if (!r) return;
+  herleitungIndex = i;
+  document.getElementById('herleitungRows').innerHTML = Render.herleitung([r], i);
   document.getElementById('herleitungPanel').style.display = '';
   var el = document.getElementById('herleitung-' + i);
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth' });
 }
 
 function appHideHerleitung() {
+  herleitungIndex = null;
   document.getElementById('herleitungPanel').style.display = 'none';
 }
 
@@ -304,8 +298,6 @@ function validiereZahlFeld(el) {
     msg = 'Bitte eine gültige Zahl eingeben.';
   } else if (el.id === 'globAlpha') {
     if (v <= 0 || v > 90) msg = 'Druckfeldneigung α muss zwischen 0 und 90° liegen.';
-  } else if (el.classList.contains('zug-faktor')) {
-    if (v <= 0 || v > 1) msg = 'Reduktionsfaktor kₛ muss zwischen 0 und 1 liegen.'; // Browser-Validierung: kein HTML, daher Unicode-Tiefstellung
   } else if (el.classList.contains('inp-flaeche')) {
     if (v < 0) msg = 'Fläche darf nicht negativ sein.';
   } else if (el.id === 'globCvO' || el.id === 'globCvU') {

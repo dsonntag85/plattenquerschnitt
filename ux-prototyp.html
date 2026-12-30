@@ -117,9 +117,7 @@
   .mchi-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
   .mchi-controls label { font-size: 12px; color: var(--muted); font-weight: 600; }
   .mchi-controls select { height: 32px; }
-  #mchiPanels .mchi-diagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
-  .mchi-graphik { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-start; }
-  .mchi-graphik > svg { max-width: 360px; height: auto; display: block; }
+  #mchiPanel .mchi-diagram svg { width: 100%; max-width: 720px; height: auto; display: block; }
   .mchi-kennwerte { font-size: 12.5px; margin-top: 10px; line-height: 1.8; }
   .a4-mchi { display: flex; gap: 8px; margin-top: 8px; }
   .a4-mchi > div { flex: 1 1 0; min-width: 0; }
@@ -188,7 +186,7 @@
       </div>
       <div class="param-group" style="min-width:260px;">
         <label for="projectName">Projekt-/Bauteilname</label>
-        <input type="text" id="projectName" placeholder="z. B. Decke EG – Projekt XY" style="width:100%;" />
+        <input type="text" id="projectName" placeholder="4XXX - Projektname - Bauteil" style="width:100%;" />
       </div>
     </div>
     <div class="panel-body">
@@ -197,7 +195,7 @@
         <div class="param-grid">
           <div class="param-group"><label>Betondeckung oben c<sub>v,o</sub> [mm]</label><input type="number" id="globCvO" value="30" /></div>
           <div class="param-group"><label>Betondeckung unten c<sub>v,u</sub> [mm]</label><input type="number" id="globCvU" value="30" /></div>
-          <div class="param-group"><label>Anforderung Rissbreite</label><select id="globWNom"><option value="0.7">Normale Anforderungen (0.70 mm)</option><option value="0.5" selected>Erhöhte Anforderungen (0.50 mm)</option><option value="0.2">Hohe Anforderungen (0.20 mm)</option></select></div>
+          <div class="param-group"><label>Anforderung Rissbreite</label><select id="globWNom"><option value="0.7" selected>Normale Anforderungen (0.70 mm)</option><option value="0.5">Erhöhte Anforderungen (0.50 mm)</option><option value="0.2">Hohe Anforderungen (0.20 mm)</option></select></div>
           <div class="param-group"><label>Betonstahl</label><span>B500B</span></div>
         </div>
       </div>
@@ -208,7 +206,7 @@
     <div class="panel-header">
       <div>
         <h2>Positionen / Querschnitte</h2>
-        <div class="meta">a<sub>s,erf</sub> = erforderliche Mindestbewehrung · a<sub>s,vorh</sub> = vorhandene Bewehrung aus Φ und Teilung – Φ und Teilung interaktiv anpassen · Klick auf a<sub>s,erf</sub> öffnet die vollständige Herleitung</div>
+        <div class="meta">a<sub>s,erf</sub> = erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentrischer Zwang)</div>
       </div>
       <button class="btn btn-primary btn-sm" id="btnAddRow" type="button">+ Position hinzufügen</button>
     </div>
@@ -218,7 +216,7 @@
           <tr>
             <th class="left">Pos. / Bauteil</th><th>h [mm]</th><th>Beton</th><th>Φ [mm]</th><th>Teilung s [mm]</th>
             <th>a<sub>s,vorh</sub><br>[cm²/m]</th><th>a<sub>s,erf</sub><br>[cm²/m]</th><th class="center">Ausnutzung</th>
-            <th class="center">Zugfestigkeit reduzieren (k<sub>s</sub>)</th><th class="center">Aktion</th>
+            <th class="center">Aktion</th>
           </tr>
         </thead>
         <tbody id="positionRows"></tbody>
@@ -278,7 +276,25 @@
     </div>
   </div>
 
-  <div id="mchiPanels"></div>
+  <div class="panel" id="mchiPanel">
+    <div class="panel-header" onclick="toggleMchiPanel()" style="cursor:pointer;">
+      <div><h2>M-χ-Diagramm</h2><div class="meta">Optional ein-/ausblenden · Position und Richtung per Dropdown wählen</div></div>
+      <span class="collapse-toggle" id="mchiChevron">▶</span>
+    </div>
+    <div class="panel-body" id="mchiBody" style="display:none;">
+      <div class="mchi-controls">
+        <label for="mchiPos">Position</label>
+        <select id="mchiPos" onchange="appMchiPosChange(this.value)"></select>
+        <label for="mchiRichtung">Richtung</label>
+        <select id="mchiRichtung" onchange="appMchiRichtung(this.value)">
+          <option value="x">x (1. Lage)</option>
+          <option value="y">y (2. Lage)</option>
+        </select>
+      </div>
+      <div class="mchi-diagram" id="mchiDiagram"></div>
+      <div class="mchi-kennwerte" id="mchiKennwerte"></div>
+    </div>
+  </div>
 
   <div class="panel">
     <div class="panel-header"><div><h2>3. Querkraftwiderstand GZT</h2><div class="meta">Globale Parameter α und D<sub>max</sub> sowie lokale Parameter φ<sub>w</sub> und s<sub>w</sub> pro Position · Hover über die Resultate zeigt die Herleitung</div></div></div>
@@ -351,7 +367,6 @@
 <script src="assets/m-chi-diagram.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/render.js"></script>
-<script src="assets/querschnitt.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

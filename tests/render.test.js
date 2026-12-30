@@ -23,7 +23,10 @@ ok(editor.indexOf("appUpdate(0,'h'") < editor.indexOf("appUpdate(0,'beton'"), 'E
 const her = Render.herleitung(erg);
 includes(her, 'id="herleitung-0"', 'Herleitung P1');
 includes(her, 'id="herleitung-1"', 'Herleitung P2');
-includes(her, '489.7', 'Herleitung sigmaSAds');
+includes(her, '500.0 MPa', 'Herleitung sigmaSAds');
+const herP2 = Render.herleitung([erg[1]], 1);
+includes(herP2, 'id="herleitung-1"', 'Herleitung mit Startindex');
+ok(!herP2.includes('id="herleitung-0"'), 'Herleitung nur eine Position');
 
 const gzt = Render.gztRows(erg);
 includes(gzt, '36.0', 'GZT mRdX P1');
@@ -31,10 +34,10 @@ includes(gzt, '33.7', 'GZT mRdY P1');
 includes(gzt, '83.9', 'GZT mRdX P2');
 
 const gzg = Render.gzgRows(erg);
-includes(gzg, '38.5', 'GZG x P1');
-includes(gzg, '36.0', 'GZG y P1');
-includes(gzg, '86.7', 'GZG x P2');
-includes(gzg, '82.6', 'GZG y P2');
+includes(gzg, '39.3', 'GZG x P1');
+includes(gzg, '36.8', 'GZG y P1');
+includes(gzg, '91.7', 'GZG x P2');
+includes(gzg, '87.4', 'GZG y P2');
 includes(gzg, 'm<sub>Rd,GZG,x</sub>', 'GZG Hover x');
 
 const qk = Render.qkRows(erg);
@@ -48,24 +51,6 @@ includes(mengen, '10,00', 'Mengen Kubatur P1');
 includes(mengen, '82,3', 'Mengen Gehalt P1');
 includes(mengen, "appUpdate(0,'flaeche'", 'Mengen Input Fläche');
 
-const panels = Render.mchiPanels(erg, {});
-includes(panels, 'id="mchiBody-0"', 'M-χ-Panel P1');
-includes(panels, 'id="mchiBody-1"', 'M-χ-Panel P2');
-includes(panels, 'toggleMchi(1)', 'M-χ Toggle P2');
-
-const Querschnitt = require('../assets/querschnitt.js');
-const lb = Querschnitt.lagenBild({ h: 200, cvU: 30, ds: 10, s: 150, phiW: 10, sw: 200, dx: 165, dy: 155, sigmaS: 489.7 });
-includes(lb, '<svg', 'Lagenbild SVG');
-includes(lb, 'h = 200 mm', 'Lagenbild Mass h');
-includes(lb, '489,7', 'Lagenbild sigma_s');
-includes(lb, 'Φ10/s150', 'Lagenbild Bewehrung');
-includes(lb, 'Bügel Φ10/s200', 'Lagenbild Bügel');
-const ax = Querschnitt.achsenIsometrie({ name: 'Decke EG', mX: 36.0, mY: 33.7 });
-includes(ax, '<svg', 'Isometrie SVG');
-includes(ax, '36,0', 'Isometrie m_x');
-includes(ax, '33,7', 'Isometrie m_y');
-includes(ax, '>x</text>', 'Isometrie x-Richtung');
-includes(ax, '>y</text>', 'Isometrie y-Richtung');
 
 const bericht = Render.bericht('Test', erg, proj.total, proj.global);
 ok((bericht.match(/<article/g) || []).length === 7, 'Bericht 7 Seiten');

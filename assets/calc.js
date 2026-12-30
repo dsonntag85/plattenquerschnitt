@@ -26,7 +26,7 @@
   };
 
   var GLOBAL_DEFAULT = {
-    cvO: 30, cvU: 30, wNom: 0.5, stahl: 'B500B', alpha: 45, dMax: 32
+    cvO: 30, cvU: 30, wNom: 0.7, stahl: 'B500B', alpha: 45, dMax: 32
   };
 
   function round(v, digits) {
@@ -50,22 +50,27 @@
     return STAHL[name] || STAHL.B500B;
   }
 
-  // --- Mindestbewehrung (GZG) ---
+  // --- Mindestbewehrung für zentrischen Zug (GZG, Rissbreitenbegrenzung) ---
+  // SIA 262:2025 4.4.1.3: f_ct,eff = k_t·f_ctm; k_t = 1/(1+0.5·t), t in m.
+  // 4.4.2.3.7: zentrischer Zug max. 500 mm wirksame Zugzone, gilt auch für k_t.
+  // Gl. (102): σ_s,adm = √(9·E_s·f_ctm·w_nom/Ø_s) ≤ f_yk.
+  // a_s,Riss / a_s,Fliess sind Gleichgewichts-Herleitungen (die Norm definiert sie nicht explizit).
   function mindestbewehrung(p, g, bw, st) {
-    var ks = p.ksAktiv ? p.ks : 1.0;
     var asVorh = MChi.asVorh(p.ds, p.s);
-    var fctEff = bw.fctm * ks;
     var sigmaSAds = MChi.sigmaSAdm(st.fyk, ES, bw.fctm, g.wNom, p.ds);
-    var ktRand = 1 / (1 + 0.5 * Math.min(p.h, 500) / 1000);
-    var heff = Math.min(p.h / 2, 250);
-    var asRiss = (ktRand * fctEff / sigmaSAds) * heff * 10;
-    var ktVoll = 1 / (1 + 0.5 * p.h / 1000);
-    var asFliess = (ktVoll * fctEff / st.fyk) * (p.h / 2) * 10;
+    var ktRiss = 1 / (1 + 0.5 * Math.min(p.h, 500) / 1000); // t = min(h;500 mm)
+    var ktFliess = 1 / (1 + 0.5 * p.h / 1000);              // t = h (Gesamtquerschnitt)
+    var fctEffRiss = ktRiss * bw.fctm;
+    var fctEffFliess = ktFliess * bw.fctm;
+    var heff = Math.min(p.h, 500);                          // wirksame Zugzone zentrischer Zug
+    var asRiss = (fctEffRiss / sigmaSAds) * heff * 10;
+    var asFliess = (fctEffFliess / st.fyk) * p.h * 10;
     var asErf = Math.max(asRiss, asFliess);
     return {
-      ks: ks, asVorh: asVorh, fctEff: fctEff, sigmaSAds: sigmaSAds,
-      ktRand: ktRand, heff: heff, asRiss: asRiss,
-      ktVoll: ktVoll, asFliess: asFliess, asErf: asErf,
+      asVorh: asVorh, sigmaSAds: sigmaSAds,
+      ktRiss: ktRiss, ktFliess: ktFliess,
+      fctEffRiss: fctEffRiss, fctEffFliess: fctEffFliess,
+      heff: heff, asRiss: asRiss, asFliess: asFliess, asErf: asErf,
       ausnutzung: asVorh > 0 ? asErf / asVorh : NaN
     };
   }
@@ -162,8 +167,8 @@
   // --- Projekt-Datenmodell für JSON-Speicherung (nur Eingaben) ---
   function defaultPositionen() {
     return [
-      { name: 'Decke EG', h: 200, beton: 'C25/30', ds: 10, s: 150, ksAktiv: false, ks: 1.0, flaeche: 50, phiW: 10, sw: 200 },
-      { name: 'Fundamente', h: 300, beton: 'C30/37', ds: 12, s: 150, ksAktiv: true, ks: 0.8, flaeche: 20, phiW: 10, sw: 200 }
+      { name: 'Decke EG', h: 200, beton: 'C25/30', ds: 10, s: 150, flaeche: 50, phiW: 10, sw: 200 },
+      { name: 'Fundamente', h: 300, beton: 'C30/37', ds: 12, s: 150, flaeche: 20, phiW: 10, sw: 200 }
     ];
   }
 
@@ -179,9 +184,6 @@
     if (typeof p.phiW !== 'number' || !STABDUESCHMESSER.includes(p.phiW)) fehler.push(praefix + 'Bügeldurchmesser muss eines der schweizer Standardmasse sein (' + STABDUESCHMESSER.join(', ') + ' mm).');
     if (typeof p.sw !== 'number' || !isFinite(p.sw) || p.sw <= 0) fehler.push(praefix + 'Bügelteilung muss grösser als 0 sein.');
     if (typeof p.flaeche !== 'number' || !isFinite(p.flaeche) || p.flaeche < 0) fehler.push(praefix + 'Fläche muss 0 oder grösser sein.');
-    if (p.ksAktiv && (typeof p.ks !== 'number' || !isFinite(p.ks) || p.ks <= 0 || p.ks > 1)) {
-      fehler.push(praefix + 'Reduktionsfaktor kₛ muss zwischen 0 und 1 liegen.');
-    }
     return fehler;
   }
 
@@ -233,7 +235,6 @@
       if (!p || typeof p !== 'object') throw new Error('Ungültige Position in Projektdatei.');
       return {
         name: String(p.name || ''), h: p.h, beton: p.beton, ds: p.ds, s: p.s,
-        ksAktiv: !!p.ksAktiv, ks: typeof p.ks === 'number' ? p.ks : 1.0,
         flaeche: typeof p.flaeche === 'number' ? p.flaeche : 0,
         phiW: typeof p.phiW === 'number' ? p.phiW : 10,
         sw: typeof p.sw === 'number' ? p.sw : 200

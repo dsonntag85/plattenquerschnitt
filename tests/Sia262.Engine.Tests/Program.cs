@@ -16,34 +16,42 @@ void Near(double expected, double actual, double tol = 0.01)
 // --- Mindestbewehrung: Beispiel P1 (h = 200, C25/30, B500B, Φ = 10, s = 150, w_nom = 0.5) ---
 double asVorh = Mindestbewehrung.AsVorh(10, 150);
 Test("AsVorh P1 = 5.24 cm²/m", () => Near(5.24, asVorh));
-double fctEff = Mindestbewehrung.FctEff(2.6, 1.0);
-Test("FctEff P1 = 2.60 MPa", () => Near(2.60, fctEff));
+double ktRiss = Mindestbewehrung.KtRiss(200);
+Test("Kt,Riss P1 = 0.909", () => Near(0.909, ktRiss, 0.001));
+double ktFliess = Mindestbewehrung.KtFliess(200);
+Test("Kt,Fliess P1 = 0.909", () => Near(0.909, ktFliess, 0.001));
+double fctEffRiss = Mindestbewehrung.FctEff(2.6, ktRiss);
+Test("Fct,eff,Riss P1 = 2.36 MPa", () => Near(2.36, fctEffRiss, 0.01));
+double fctEffFliess = Mindestbewehrung.FctEff(2.6, ktFliess);
+Test("Fct,eff,Fliess P1 = 2.36 MPa", () => Near(2.36, fctEffFliess, 0.01));
 double sigma = Mindestbewehrung.SigmaSAdm(500, 205000, 2.6, 0.5, 10);
 Test("SigmaSAdm P1 = 489.7 MPa", () => Near(489.7, sigma, 0.1));
-double ktRand = Mindestbewehrung.KtRand(200);
-Test("KtRand P1 = 0.909", () => Near(0.909, ktRand, 0.001));
-double heff = Mindestbewehrung.HeffSeite(200);
-Test("HeffSeite P1 = 100 mm", () => Near(100, heff));
-double asRiss = Mindestbewehrung.AsRiss(ktRand, fctEff, sigma, heff);
-Test("AsRiss P1 = 4.83 cm²/m", () => Near(4.83, asRiss));
-double ktVoll = Mindestbewehrung.KtVoll(200);
-double asFliess = Mindestbewehrung.AsFliess(ktVoll, fctEff, 500, 200);
-Test("AsFliess P1 = 4.73 cm²/m", () => Near(4.73, asFliess));
+double heff = Mindestbewehrung.HeffZentrisch(200);
+Test("Heff P1 = 200 mm", () => Near(200, heff));
+double asRiss = Mindestbewehrung.AsRiss(fctEffRiss, sigma, heff);
+Test("AsRiss P1 = 9.65 cm²/m", () => Near(9.65, asRiss, 0.01));
+double asFliess = Mindestbewehrung.AsFliess(fctEffFliess, 500, 200);
+Test("AsFliess P1 = 9.45 cm²/m", () => Near(9.45, asFliess, 0.01));
 double asErf = Mindestbewehrung.AsErf(asRiss, asFliess);
-Test("AsErf P1 = 4.83 cm²/m", () => Near(4.83, asErf));
-Test("Ausnutzung P1 = 92 %", () => Near(0.92, Mindestbewehrung.Ausnutzung(asErf, asVorh)));
+Test("AsErf P1 = 9.65 cm²/m", () => Near(9.65, asErf, 0.01));
+Test("Ausnutzung P1 = 184 %", () => Near(1.84, Mindestbewehrung.Ausnutzung(asErf, asVorh), 0.01));
 
-// --- Mindestbewehrung: Beispiel P2 (h = 300, C30/37, Reduktionsfaktor 0.8, Φ = 12, s = 150) ---
-double fctEff2 = Mindestbewehrung.FctEff(2.9, 1.0, 0.8);
-Test("FctEff P2 = 2.32 MPa", () => Near(2.32, fctEff2));
+// --- Mindestbewehrung: Beispiel P2 (h = 300, C30/37, Φ = 12, s = 150) ---
+double ktRiss2 = Mindestbewehrung.KtRiss(300);
+double ktFliess2 = Mindestbewehrung.KtFliess(300);
+double fctEffRiss2 = Mindestbewehrung.FctEff(2.9, ktRiss2);
+Test("Fct,eff,Riss P2 = 2.52 MPa", () => Near(2.52, fctEffRiss2, 0.01));
+double fctEffFliess2 = Mindestbewehrung.FctEff(2.9, ktFliess2);
+Test("Fct,eff,Fliess P2 = 2.52 MPa", () => Near(2.52, fctEffFliess2, 0.01));
 double sigma2 = Mindestbewehrung.SigmaSAdm(500, 205000, 2.9, 0.5, 12);
 Test("SigmaSAdm P2 = 472.2 MPa", () => Near(472.2, sigma2, 0.1));
 double asVorh2 = Mindestbewehrung.AsVorh(12, 150);
 Test("AsVorh P2 = 7.54 cm²/m", () => Near(7.54, asVorh2));
-double asRiss2 = Mindestbewehrung.AsRiss(Mindestbewehrung.KtRand(300), fctEff2, sigma2, Mindestbewehrung.HeffSeite(300));
-Test("AsRiss P2 = 6.41 cm²/m", () => Near(6.41, asRiss2));
-double asFliess2 = Mindestbewehrung.AsFliess(Mindestbewehrung.KtVoll(300), fctEff2, 500, 300);
-Test("AsFliess P2 = 6.05 cm²/m", () => Near(6.05, asFliess2));
+double heff2 = Mindestbewehrung.HeffZentrisch(300);
+double asRiss2 = Mindestbewehrung.AsRiss(fctEffRiss2, sigma2, heff2);
+Test("AsRiss P2 = 16.02 cm²/m", () => Near(16.02, asRiss2, 0.01));
+double asFliess2 = Mindestbewehrung.AsFliess(fctEffFliess2, 500, 300);
+Test("AsFliess P2 = 15.13 cm²/m", () => Near(15.13, asFliess2, 0.01));
 
 // --- Biegung GZT: P1 ---
 double dx = Biegung.Dx(200, 30, 10);

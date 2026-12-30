@@ -43,30 +43,37 @@
         <td class="cell-vorh" data-hover="a<sub>s,vorh</sub> = (π·Φ²/4)·(1000/s) = ${num(mb.asVorh, 2)} cm²/m">${fmt(mb.asVorh, 2)}</td>
         <td class="cell-erf"><span class="erf-value erf-open" onclick="appHerleitung(${i})" data-hover="a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = ${num(mb.asErf, 2)} cm²/m">${fmt(mb.asErf, 2)}</span></td>
         <td class="center cell-badge" data-hover="Ausnutzung = a<sub>s,erf</sub> / a<sub>s,vorh</sub> = ${num(mb.asErf, 2)} / ${num(mb.asVorh, 2)} = ${ratio} %"><span class="badge ${level}">${ratio} %</span></td>
-        <td class="center"><input type="checkbox" ${p.ksAktiv ? 'checked' : ''} onchange="appToggleKs(${i},this)" /> <input type="number" class="zug-faktor" value="${p.ks}" step="0.05" ${p.ksAktiv ? '' : 'disabled'} oninput="appUpdate(${i},'ks',this.value)" style="width:70px;" /></td>
         <td class="center"><button class="btn btn-danger btn-sm" type="button" onclick="appDeleteRow(${i})">✕</button></td>
       </tr>`;
     }).join('');
   }
 
-  // --- Editor: Herleitungen pro Position ---
-  function herleitung(ergebnisse) {
+  // --- Editor: Herleitung a_s,erf pro Position (zentrischer Zug) ---
+  function herleitung(ergebnisse, startIndex) {
+    startIndex = startIndex || 0;
     return ergebnisse.map((r, i) => {
-      const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl;
-      return `<div class="herleitung-block" id="herleitung-${i}">
-        <h4>${esc(p.name)} – Eingabewerte</h4>
-        <div class="formel-line">h = ${p.h} mm · Beton ${p.beton} (f<sub>ctm</sub> = ${num(bw.fctm, 1)} MPa, f<sub>cd</sub> = ${num(bw.fcd, 1)} MPa) · Stahl ${r.global.stahl} (f<sub>yk</sub> = ${st.fyk} MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = ${num(r.global.wNom, 2)} mm · Φ = ${p.ds} mm · Reduktionsfaktor k<sub>s</sub> = ${num(mb.ks, 2)}</div>
+      const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl, g = r.global;
+      const tRiss = Math.min(p.h, 500) / 1000;
+      const tFliess = p.h / 1000;
+      return `<div class="herleitung-block" id="herleitung-${startIndex + i}">
+        <h4>${esc(p.name)} – Mindestbewehrung für zentrischen Zug (a_s,erf)</h4>
+        <div class="formel-line">h = ${p.h} mm · Beton ${p.beton} (f<sub>ctm</sub> = ${num(bw.fctm, 1)} MPa) · Stahl ${r.global.stahl} (f<sub>yk</sub> = ${st.fyk} MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = ${num(g.wNom, 2)} mm · Φ = ${p.ds} mm</div>
       </div>
-      <div class="herleitung-block"><h4>Werkstoff- und Geometriewerte</h4>
-        <div class="formel-line">f<sub>ct,eff</sub> = f<sub>ctm</sub> · k<sub>s</sub> = ${num(bw.fctm, 1)} · ${num(mb.ks, 2)} = <span class="result">${num(mb.fctEff, 2)} MPa</span></div>
-        <div class="formel-line">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9 · E<sub>s</sub> · f<sub>ctm</sub> · w<sub>nom</sub> / Φ)) = min(${st.fyk} ; √(9 · 205'000 · ${num(bw.fctm, 1)} · ${num(r.global.wNom, 2)} / ${p.ds})) = <span class="result">${num(mb.sigmaSAds, 1)} MPa</span></div>
-        <div class="formel-line">k<sub>t,Rand</sub> = ${num(mb.ktRand, 3)} · h<sub>eff,Seite</sub> = ${num(mb.heff, 0)} mm</div>
+      <div class="herleitung-block"><h4>1. Abminderungsfaktoren und effektive Zugfestigkeit</h4>
+        <div class="formel-line">k<sub>t,Riss</sub> = 1 / (1 + 0.5 · t) mit t = min(h ; 500) = ${num(tRiss, 4)} m = <span class="result">${num(mb.ktRiss, 3)}</span></div>
+        <div class="formel-line">k<sub>t,Fliess</sub> = 1 / (1 + 0.5 · t) mit t = h = ${num(tFliess, 4)} m = <span class="result">${num(mb.ktFliess, 3)}</span></div>
+        <div class="formel-line">f<sub>ct,eff,Riss</sub> = k<sub>t,Riss</sub> · f<sub>ctm</sub> = ${num(mb.ktRiss, 3)} · ${num(bw.fctm, 1)} = <span class="result">${num(mb.fctEffRiss, 2)} MPa</span></div>
+        <div class="formel-line">f<sub>ct,eff,Fliess</sub> = k<sub>t,Fliess</sub> · f<sub>ctm</sub> = ${num(mb.ktFliess, 3)} · ${num(bw.fctm, 1)} = <span class="result">${num(mb.fctEffFliess, 2)} MPa</span></div>
       </div>
-      <div class="herleitung-block"><h4>Teilnachweise Riss und Fliess</h4>
-        <div class="formel-line">a<sub>s,Riss</sub> = <span class="result">${num(mb.asRiss, 2)} cm²/m</span></div>
-        <div class="formel-line">a<sub>s,Fliess</sub> = <span class="result">${num(mb.asFliess, 2)} cm²/m</span> · k<sub>t,voll</sub> = ${num(mb.ktVoll, 3)}</div>
-        <div class="formel-line">a<sub>s,erf</sub> = <span class="result">${num(mb.asErf, 2)} cm²/m</span> · a<sub>s,vorh</sub> = <span class="result">${num(mb.asVorh, 2)} cm²/m</span></div>
-        <div class="formel-line">Ausnutzung = <span class="result">${Math.round(mb.ausnutzung * 100)} %</span></div>
+      <div class="herleitung-block"><h4>2. Zulässige Stahlspannung und wirksame Zugzone</h4>
+        <div class="formel-line">σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9 · E<sub>s</sub> · f<sub>ctm</sub> · w<sub>nom</sub> / Φ)) = min(${st.fyk} ; √(9 · 205'000 · ${num(bw.fctm, 1)} · ${num(g.wNom, 2)} / ${p.ds})) = <span class="result">${num(mb.sigmaSAds, 1)} MPa</span></div>
+        <div class="formel-line">h<sub>eff</sub> = min(h ; 500) = <span class="result">${num(mb.heff, 0)} mm</span> (zentrischer Zug, max. 500 mm)</div>
+      </div>
+      <div class="herleitung-block"><h4>3. Erforderliche Mindestbewehrung a_s,erf</h4>
+        <div class="formel-line">a<sub>s,Riss</sub> = (f<sub>ct,eff,Riss</sub> / σ<sub>s,adm</sub>) · h<sub>eff</sub> · 10 = (${num(mb.fctEffRiss, 2)} / ${num(mb.sigmaSAds, 1)}) · ${num(mb.heff, 0)} · 10 = <span class="result">${num(mb.asRiss, 2)} cm²/m</span></div>
+        <div class="formel-line">a<sub>s,Fliess</sub> = (f<sub>ct,eff,Fliess</sub> / f<sub>yk</sub>) · h · 10 = (${num(mb.fctEffFliess, 2)} / ${st.fyk}) · ${p.h} · 10 = <span class="result">${num(mb.asFliess, 2)} cm²/m</span></div>
+        <div class="formel-line">a<sub>s,erf</sub> = max(a<sub>s,Riss</sub> ; a<sub>s,Fliess</sub>) = max(${num(mb.asRiss, 2)} ; ${num(mb.asFliess, 2)}) = <span class="result">${num(mb.asErf, 2)} cm²/m</span></div>
+        <div class="formel-line">Hinweis: a_s,Riss und a_s,Fliess sind Gleichgewichts-Herleitungen; SIA 262 definiert sie nicht explizit.</div>
       </div>
     </div>`;
     }).join('');
@@ -109,31 +116,6 @@
   }
 
   // --- Mengen ---
-  // Auf-/zuklappbare M-χ-Panels pro Querschnitt für die Ergebnisübersicht
-  function mchiPanels(ergebnisse, richtungen) {
-    return ergebnisse.map((r, i) => {
-      const p = r.position;
-      const richtung = (richtungen && richtungen[i]) || 'x';
-      return `<div class="panel mchi-panel">
-        <div class="panel-header" onclick="toggleMchi(${i})" style="cursor:pointer;">
-          <div><h2>M-χ-Beziehung – ${esc(p.name)}</h2><div class="meta">Momenten-Krümmungs-Kurve · violetter Punkt = GZG-Arbeitspunkt bei σ<sub>s,adm</sub> · Klick zum Ein-/Ausklappen</div></div>
-          <span class="collapse-toggle" id="mchiChevron-${i}">▼</span>
-        </div>
-        <div class="panel-body" id="mchiBody-${i}">
-          <div class="mchi-graphik" id="mchiGraphik-${i}"></div>
-          <div class="mchi-controls">
-            <label for="mchiRichtung-${i}">Richtung</label>
-            <select id="mchiRichtung-${i}" onchange="appMchiRichtung(${i},this.value)">
-              <option value="x"${richtung === 'x' ? ' selected' : ''}>x (1. Lage)</option>
-              <option value="y"${richtung === 'y' ? ' selected' : ''}>y (2. Lage)</option>
-            </select>
-          </div>
-          <div class="mchi-diagram" id="mchiDiagram-${i}"></div>
-          <div class="mchi-kennwerte" id="mchiKennwerte-${i}"></div>
-        </div>
-      </div>`;
-    }).join('\n');
-  }
   function mengenRows(ergebnisse) {
     return ergebnisse.map((r, i) => {
       const p = r.position, m = r.mengen;
@@ -149,17 +131,18 @@
 
   function mindestFormeln(r) {
     const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl, g = r.global;
+    const tRiss = Math.min(p.h, 500) / 1000;
+    const tFliess = p.h / 1000;
     return [
-      String.raw`\(f_{ct,eff} = f_{ctm}\cdot k_s = ${num(bw.fctm, 1)}\cdot${num(mb.ks, 2)} = ${num(mb.fctEff, 2)}\ \text{MPa}\)`,
-      String.raw`\(\sigma_{s,adm} = \min\left(f_{yk}\,;\,\sqrt{9\cdot E_s\cdot f_{ctm}\cdot w_{nom}/\Phi}\right) = \min\left(${st.fyk}\,;\,\sqrt{9\cdot205'000\cdot${num(bw.fctm, 1)}\cdot${num(g.wNom, 2)}/${p.ds}}\right) = ${num(mb.sigmaSAds, 1)}\ \text{MPa}\)`,
-      String.raw`\(k_{t,Rand} = \dfrac{1}{1+0.5\cdot\min(h,500)/1000} = \dfrac{1}{1+0.5\cdot${p.h}/1000} = ${num(mb.ktRand, 3)}\)`,
-      String.raw`\(h_{eff,Seite} = \min(h/2\,;\,250) = ${num(mb.heff, 0)}\ \text{mm}\)`,
-      String.raw`\(a_{s,Riss} = \left(\dfrac{k_{t,Rand}\cdot f_{ct,eff}}{\sigma_{s,adm}}\right)\cdot h_{eff,Seite}\cdot10 = \left(\dfrac{${num(mb.ktRand, 3)}\cdot${num(mb.fctEff, 2)}}{${num(mb.sigmaSAds, 1)}}\right)\cdot${num(mb.heff, 0)}\cdot10 = ${num(mb.asRiss, 2)}\ \text{cm}^2/\text{m}\)`,
-      String.raw`\(k_{t,voll} = \dfrac{1}{1+0.5\cdot h/1000} = ${num(mb.ktVoll, 3)}\)`,
-      String.raw`\(a_{s,Fliess} = \left(\dfrac{k_{t,voll}\cdot f_{ct,eff}}{f_{yk}}\right)\cdot\dfrac{h}{2}\cdot10 = \left(\dfrac{${num(mb.ktVoll, 3)}\cdot${num(mb.fctEff, 2)}}{${st.fyk}}\right)\cdot${num(p.h / 2, 0)}\cdot10 = ${num(mb.asFliess, 2)}\ \text{cm}^2/\text{m}\)`,
-      String.raw`\(a_{s,erf} = \max(a_{s,Riss}\,;\,a_{s,Fliess}) = \max\left(${num(mb.asRiss, 2)}\,;\,${num(mb.asFliess, 2)}\right) = ${num(mb.asErf, 2)}\ \text{cm}^2/\text{m}\)`,
-      String.raw`\(a_{s,vorh} = \left(\pi\cdot\dfrac{\Phi^2}{4}\right)\cdot\dfrac{1000}{s} = \left(\pi\cdot\dfrac{${p.ds}^2}{4}\right)\cdot\dfrac{1000}{${p.s}} = ${num(mb.asVorh, 2)}\ \text{cm}^2/\text{m}\)`,
-      String.raw`\(\text{Ausnutzung} = \dfrac{a_{s,erf}}{a_{s,vorh}} = \dfrac{${num(mb.asErf, 2)}}{${num(mb.asVorh, 2)}} = ${Math.round(mb.ausnutzung * 100)}\ \%\)`
+      String.raw`\\(k_{t,Riss} = \\dfrac{1}{1+0.5\\cdot t} = \\dfrac{1}{1+0.5\\cdot${num(tRiss, 4)}} = ${num(mb.ktRiss, 3)}\\)`,
+      String.raw`\\(k_{t,Fliess} = \\dfrac{1}{1+0.5\\cdot t} = \\dfrac{1}{1+0.5\\cdot${num(tFliess, 4)}} = ${num(mb.ktFliess, 3)}\\)`,
+      String.raw`\\(f_{ct,eff,Riss} = k_{t,Riss}\\cdot f_{ctm} = ${num(mb.ktRiss, 3)}\\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffRiss, 2)}\\ \\text{MPa}\\)`,
+      String.raw`\\(f_{ct,eff,Fliess} = k_{t,Fliess}\\cdot f_{ctm} = ${num(mb.ktFliess, 3)}\\cdot${num(bw.fctm, 1)} = ${num(mb.fctEffFliess, 2)}\\ \\text{MPa}\\)`,
+      String.raw`\\(\\sigma_{s,adm} = \\min\\left(f_{yk}\\,;\\,\\sqrt{9\\cdot E_s\\cdot f_{ctm}\\cdot w_{nom}/\\Phi}\\right) = \\min\\left(${st.fyk}\\,;\\,\\sqrt{9\\cdot205'000\\cdot${num(bw.fctm, 1)}\\cdot${num(g.wNom, 2)}/${p.ds}}\\right) = ${num(mb.sigmaSAds, 1)}\\ \\text{MPa}\\)`,
+      String.raw`\\(h_{eff} = \\min(h\\,;\\,500) = ${num(mb.heff, 0)}\\ \\text{mm}\\)`,
+      String.raw`\\(a_{s,Riss} = \\left(\\dfrac{f_{ct,eff,Riss}}{\\sigma_{s,adm}}\\right)\\cdot h_{eff}\\cdot10 = \\left(\\dfrac{${num(mb.fctEffRiss, 2)}}{${num(mb.sigmaSAds, 1)}}\\right)\\cdot${num(mb.heff, 0)}\\cdot10 = ${num(mb.asRiss, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
+      String.raw`\\(a_{s,Fliess} = \\left(\\dfrac{f_{ct,eff,Fliess}}{f_{yk}}\\right)\\cdot h\\cdot10 = \\left(\\dfrac{${num(mb.fctEffFliess, 2)}}{${st.fyk}}\\right)\\cdot${p.h}\\cdot10 = ${num(mb.asFliess, 2)}\\ \\text{cm}^2/\\text{m}\\)`,
+      String.raw`\\(a_{s,erf} = \\max(a_{s,Riss}\\,;\\,a_{s,Fliess}) = \\max\\left(${num(mb.asRiss, 2)}\\,;\\,${num(mb.asFliess, 2)}\\right) = ${num(mb.asErf, 2)}\\ \\text{cm}^2/\\text{m}\\)`
     ].join('<br>');
   }
 
@@ -274,7 +257,7 @@
   return {
     fmt, num, esc,
     editorRows, herleitung,
-    gztRows, gzgRows, qkRows, mengenRows, mchiPanels,
+    gztRows, gzgRows, qkRows, mengenRows,
     bericht
   };
 });
