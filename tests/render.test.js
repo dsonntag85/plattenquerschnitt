@@ -68,6 +68,12 @@ ok(!bericht.includes('M_{cr}'), 'Bericht ohne M-χ-Kontrollwerte');
 ok(!/Mengentabelle|Mengenberechnung|Projektübersicht/.test(bericht), 'Bericht ohne Mengenzusammenfassung');
 ok(!bericht.includes('Schritt für Schritt') && !bericht.includes('Schritt-für-Schritt'), 'Bericht ohne Schritt-für-Schritt-Text');
 includes(bericht, 'Decke EG', 'Bericht Positionsergebnisse');
+ok((bericht.match(/class="a4-formel-zweizeilig"/g) || []).length > 0, 'Bericht lange Formeln zweizeilig');
+includes(bericht, 'a4-formel-symbolisch">\\(\\sigma_{s,adm}', 'Lange Formel mit symbolischer Zeile');
+includes(bericht, 'a4-formel-werte', 'Lange Formel mit Zahlenzeile');
+ok(!bericht.includes('a4-formel-symbolisch">\\(h_{eff}'), 'Kurze Formel h_eff bleibt einzeilig');
+ok(!bericht.includes('a4-formel-symbolisch">\\(d_x ='), 'Kurze Formel d_x bleibt einzeilig');
+ok(!bericht.includes('a4-formel-symbolisch">\\(k_c ='), 'Kurze Formel k_c bleibt einzeilig');
 
 const einzel = Calc.berechneProjekt([Calc.defaultPositionen()[0]], {});
 const berichtEinzel = Render.bericht('', einzel.ergebnisse, einzel.total, einzel.global);

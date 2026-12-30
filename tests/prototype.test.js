@@ -150,11 +150,14 @@ includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile (De
 ok(!html.includes('Katalog mit beliebig vielen Positionen'), 'HTML ohne Katalog-Text auf Landing');
 ok(!html.includes('Plattenbemessung'), 'HTML ohne alten Titel Plattenbemessung');
 ok(html.includes('onclick="exportMengentabelle()"') && !html.includes('protoAlert()'), 'HTML Mengentabelle Export verdrahtet');
-includes(html, 'overflow-wrap: normal; white-space: nowrap;', 'Bericht keine ungewollten Zeilenumbrüche');
+const formulaCss = html.match(/\.a4-formula \{[^}]+\}/);
+ok(formulaCss && !formulaCss[0].includes('overflow-x') && !formulaCss[0].includes('nowrap'), 'Bericht ohne horizontales Scrolling und No-wrap');
+includes(html, 'overflow-wrap: anywhere;', 'Bericht erlaubt Zeilenumbrüche');
+includes(html, '.a4-formel-zweizeilig', 'Bericht zweizeilige lange Formeln');
 includes(html, '.a4-mchi { display: flex; flex-direction: column;', 'Bericht Diagramme volle Breite');
 includes(appCode, 'breite: 960, hoehe: 420', 'Bericht Diagramme vergrössert');
 ok(!html.includes('Schritt für Schritt') && !html.includes('Schritt-für-Schritt'), 'HTML ohne Schritt-für-Schritt-Text');
-includes(html, '.a4-formula mjx-container { display: inline-block; margin: 0.35em 0;', 'Bericht grössere Formelabstände');
+includes(html, '.a4-formula mjx-container { display: block; margin: 0.2em 0; max-width: 100%;', 'Bericht Formeln auf Containerbreite begrenzt');
 includes(html, 'font-size: 10pt; color: var(--text);', 'Bericht grössere Formelschrift');
 includes(html, '<script id="MathJax-script" src="assets/mathjax/tex-mml-svg.js"></script>', 'MathJax synchron geladen');
 

@@ -29,7 +29,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - Mengentabelle: CSV-Export mit Semikolon, UTF-8-BOM und Totalzeile für Excel; Download über den Button „Mengentabelle exportieren“.
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (46), `node tests/m-chi.test.js` (959), `node tests/prototype.test.js` (89 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (105 Prüfungen), `node tests/render.test.js` (52), `node tests/m-chi.test.js` (959), `node tests/prototype.test.js` (91 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 
@@ -40,7 +40,7 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 
 ## Statikbericht und Normgrundlagen
 
-- Der Bericht enthält vollständige Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II) und Querkraft; die Mengenzusammenfassung ist nicht Bestandteil des Statikberichts.
+- Der Bericht enthält vollständige Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II) und Querkraft; lange Formeln werden in Formel- und Zahlenzeile aufgeteilt, kurze Formeln bleiben einzeilig und ohne horizontales Scrollen. Die Mengenzusammenfassung ist nicht Bestandteil des Statikberichts.
 - Seitenstruktur: pro Position 3 berechnungsbezogene Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft) → insgesamt 3·N Seiten.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
 
