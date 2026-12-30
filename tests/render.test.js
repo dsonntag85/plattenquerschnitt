@@ -24,6 +24,9 @@ const her = Render.herleitung(erg);
 includes(her, 'id="herleitung-0"', 'Herleitung P1');
 includes(her, 'id="herleitung-1"', 'Herleitung P2');
 includes(her, '500.0 MPa', 'Herleitung sigmaSAds');
+const herP2 = Render.herleitung([erg[1]], 1);
+includes(herP2, 'id="herleitung-1"', 'Herleitung mit Startindex');
+ok(!herP2.includes('id="herleitung-0"'), 'Herleitung nur eine Position');
 
 const gzt = Render.gztRows(erg);
 includes(gzt, '36.0', 'GZT mRdX P1');

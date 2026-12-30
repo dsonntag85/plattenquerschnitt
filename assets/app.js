@@ -118,7 +118,10 @@ function toggleMchi(i) {
 }
 
 function appRenderResults(projekt) {
-  document.getElementById('herleitungRows').innerHTML = Render.herleitung(projekt.ergebnisse);
+  // Herleitung nur für das zuletzt geklickte Bauteil ( falls Panel offen )
+  if (herleitungIndex !== null && projekt.ergebnisse[herleitungIndex]) {
+    document.getElementById('herleitungRows').innerHTML = Render.herleitung([projekt.ergebnisse[herleitungIndex]], herleitungIndex);
+  }
   document.getElementById('gztRows').innerHTML = Render.gztRows(projekt.ergebnisse);
   document.getElementById('gzgRows').innerHTML = Render.gzgRows(projekt.ergebnisse);
   document.getElementById('qkRows').innerHTML = Render.qkRows(projekt.ergebnisse);
@@ -149,7 +152,6 @@ function appRender() {
   var projekt = Calc.berechneProjekt(state.positionen, state.global);
   state.projekt = projekt;
   document.getElementById('positionRows').innerHTML = Render.editorRows(projekt.ergebnisse);
-  document.getElementById('herleitungRows').innerHTML = Render.herleitung(projekt.ergebnisse);
   appRenderResults(projekt);
 }
 
@@ -195,13 +197,21 @@ function appAddRow() {
   appRender();
 }
 
+// Herleitung immer nur für das geklickte Bauteil (nicht für alle Positionen)
+var herleitungIndex = null;
+
 function appHerleitung(i) {
+  var r = state.projekt && state.projekt.ergebnisse[i];
+  if (!r) return;
+  herleitungIndex = i;
+  document.getElementById('herleitungRows').innerHTML = Render.herleitung([r], i);
   document.getElementById('herleitungPanel').style.display = '';
   var el = document.getElementById('herleitung-' + i);
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth' });
 }
 
 function appHideHerleitung() {
+  herleitungIndex = null;
   document.getElementById('herleitungPanel').style.display = 'none';
 }
 

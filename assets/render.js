@@ -49,10 +49,11 @@
   }
 
   // --- Editor: Herleitungen pro Position ---
-  function herleitung(ergebnisse) {
+  function herleitung(ergebnisse, startIndex) {
+    startIndex = startIndex || 0;
     return ergebnisse.map((r, i) => {
       const p = r.position, mb = r.mindest, bw = r.beton, st = r.stahl;
-      return `<div class="herleitung-block" id="herleitung-${i}">
+      return `<div class="herleitung-block" id="herleitung-${startIndex + i}">
         <h4>${esc(p.name)} – Eingabewerte</h4>
         <div class="formel-line">h = ${p.h} mm · Beton ${p.beton} (f<sub>ctm</sub> = ${num(bw.fctm, 1)} MPa, f<sub>cd</sub> = ${num(bw.fcd, 1)} MPa) · Stahl ${r.global.stahl} (f<sub>yk</sub> = ${st.fyk} MPa, E<sub>s</sub> = 205'000 MPa) · w<sub>nom</sub> = ${num(r.global.wNom, 2)} mm · Φ = ${p.ds} mm</div>
       </div>

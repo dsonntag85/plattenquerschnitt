@@ -47,7 +47,7 @@ global.MChiDiagram = require(path.join(root, 'assets/m-chi-diagram.js'));
 global.Querschnitt = require(path.join(root, 'assets/querschnitt.js'));
 
 const appCode = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
-vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, toggleMchi, appMchiRichtung, state };', { filename: 'app.js' });
+vm.runInThisContext(appCode + '\n;globalThis.__app = { appUpdate, appDeleteRow, appRender, goEditor, toggleMchi, appMchiRichtung, appHerleitung, appHideHerleitung, state };', { filename: 'app.js' });
 
 ok(typeof loadCb === 'function', 'load-Handler registriert');
 loadCb();
@@ -73,6 +73,7 @@ ok((el('mchiGraphik-0').innerHTML.match(/<svg/g) || []).length === 2, 'Isometrie
 includes(el('mchiGraphik-1').innerHTML, '<svg', 'Querschnitts-Grafiken P2 gerendert');
 includes(el('reportPages').innerHTML, 'data-mchi="0"', 'Bericht mit M-χ-Diagramm P1');
 includes(el('reportPages').innerHTML, 'data-mchi="1"', 'Bericht mit M-χ-Diagramm P2');
+ok(el('herleitungRows').innerHTML === '', 'Herleitung initial leer');
 
 // --- Einheitlicher Katalog: "Neue Berechnung" behält alle Positionen ---
 app.goEditor('neu');
@@ -85,6 +86,14 @@ function includes(haystack, needle, label) { ok(haystack.includes(needle), label
 app.appUpdate(0, 'ds', 12);
 ok(app.state.positionen[0].ds === 12, 'Live-Update ds = 12');
 includes(el('gztRows').innerHTML, 'Decke EG', 'Ergebnisse nach Update');
+
+// --- Herleitung nur für das geklickte Bauteil ---
+app.appHerleitung(1);
+includes(el('herleitungRows').innerHTML, 'id="herleitung-1"', 'Herleitung nur geklicktes Bauteil');
+ok(!el('herleitungRows').innerHTML.includes('id="herleitung-0"'), 'Herleitung ohne andere Bauteile');
+ok(el('herleitungPanel').style.display === '', 'Herleitungs-Panel sichtbar');
+app.appHideHerleitung();
+ok(el('herleitungPanel').style.display === 'none', 'Herleitungs-Panel schliessbar');
 
 // --- Positionslöschung und Bericht-Neugenerierung ---
 app.appDeleteRow(1);
