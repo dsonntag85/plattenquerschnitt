@@ -89,15 +89,18 @@
     }).join('');
   }
 
-  // --- Ergebnisse: Biegung GZG (M-χ) ---
+  // --- Ergebnisse: Biegung GZG (Zustand II mit M-χ-Vergleich) ---
   function gzgRows(ergebnisse) {
     return ergebnisse.map(r => {
       const p = r.position, g = r.gzg;
-      const zelle = (richtung, res) => `<td class="highlight"><span data-hover="m<sub>Rd,GZG,${richtung}</sub> aus der M-χ-Kurve: ε<sub>s</sub> = χ·(d−x) = ${num(res.EpsS, 6)}; χ = ${num(res.ChiProMeter, 4)} 1/m, Nulllinie x = ${num(res.X, 1)} mm, z = M/T = ${num(res.Z, 1)} mm; m<sub>Rd,GZG,${richtung}</sub> = ${num(res.M, 1)} kNm/m">${num(res.M, 1)}</span></td>`;
+      const zelle = (richtung, res, alt) => {
+        const hover = `Zustand II: α<sub>e</sub> = ${num(res.AlphaE, 2)}, ρ = ${num(res.Rho, 6)}, x = ${num(res.X, 1)} mm, z = d−x/3 = ${num(res.Z, 1)} mm; m<sub>Rd,GZG,${richtung}</sub> = σ<sub>s,adm</sub>·A<sub>s</sub>·z/10⁶ = ${num(res.M, 1)} kNm/m<br>M-χ-Vergleich: ${num(alt.M, 1)} kNm/m`;
+        return `<td class="highlight"><span data-hover="${hover}">${num(res.M, 1)}</span><br><small>M-χ: ${num(alt.M, 1)}</small></td>`;
+      };
       return `<tr><td class="left">${esc(p.name)}</td><td>${p.h}</td><td class="center">${p.beton}</td><td class="center">${p.ds} / ${p.s}</td>
         <td>${num(r.global.wNom, 2)}</td>
         <td><span data-hover="σ<sub>s,adm</sub> = min(f<sub>yk</sub> ; √(9·E<sub>s</sub>·f<sub>ctm</sub>·w<sub>nom</sub>/Φ)) = ${num(g.sigmaSAds, 1)} MPa">${num(g.sigmaSAds, 1)}</span></td>
-        ${zelle('x', g.x)}${zelle('y', g.y)}</tr>`;
+        ${zelle('x', g.x, g.xMChi)}${zelle('y', g.y, g.yMChi)}</tr>`;
     }).join('');
   }
 
@@ -160,9 +163,10 @@
   }
 
   function biegungGzgFormeln(r) {
-    const p = r.position, mb = r.mindest, st = r.stahl;
+    const p = r.position, mb = r.mindest;
     const ax = r.gzg.analyseX, ay = r.gzg.analyseY;
     const ex = r.gzg.x, ey = r.gzg.y;
+    const xAlt = r.gzg.xMChi, yAlt = r.gzg.yMChi;
     const f = 1000 / p.s;
     const as100 = num(mb.asVorh * 100, 1);
     const sigma = num(r.gzg.sigmaSAds, 1);
@@ -170,14 +174,20 @@
       const e = a.ergebnis;
       return String.raw`\(M_{cr} = ${num(e.Mcr * f, 1)}\ \text{kNm/m}\,;\ M_y = ${numOrDash(e.My * f, 1)}\ \text{kNm/m}\,;\ M_{Rd} = ${num(e.MRd * f, 1)}\ \text{kNm/m}\)`;
     }
+    function richtung(name, d, res, alt, analyse) {
+      return 'Richtung ' + name + ': ' +
+        String.raw`\(d_{${name}} = ${num(d, 0)}\ \text{mm}\,;\ E_{cm} = ${num(res.Ecm, 0)}\ \text{MPa}\,;\ \alpha_e = ${num(res.AlphaE, 3)}\,;\ \rho_{${name}} = ${num(res.Rho, 6)}\)` + '<br>' +
+        String.raw`\(x_{${name}} = d\left(\sqrt{(\alpha_e\rho)^2 + 2\alpha_e\rho} - \alpha_e\rho\right) = ${num(res.X, 1)}\ \text{mm}\,;\ z_{${name}} = d - x/3 = ${num(res.Z, 1)}\ \text{mm}\)` + '<br>' +
+        String.raw`\(m_{Rd,GZG,${name}} = \dfrac{\sigma_{s,adm}\cdot A_s\cdot z_{${name}}}{10^6} = \dfrac{${sigma}\cdot${as100}\cdot${num(res.Z, 1)}}{10^6} = ${num(res.M, 1)}\ \text{kNm/m}\)` + '<br>' +
+        'M-χ-Vergleich: ' + num(alt.M, 1) + ' kNm/m<br>' + kontroll(analyse);
+    }
     return [
-      String.raw`\(\sigma_{s,adm} = ${sigma}\ \text{MPa}\,;\ \text{Stahl im GZG mit } f_{sk} = f_{yk} = ${st.fyk}\ \text{MPa}\ (\gamma_s = 1{,}0)\)`,
-      String.raw`\(\varepsilon_s = \dfrac{\sigma_{s,adm}}{E_s} = \dfrac{${sigma}}{205'000} = ${num(ex.EpsS, 6)}\) (elastisch bis f<sub>sk</sub>)`,
-      String.raw`\(\varepsilon(z) = \chi\cdot(z-x)\,;\ \varepsilon_s = \chi\cdot(d-x)\,;\ x\) aus \(N_{int} = 0\)`,
-      'Richtung x: ' + String.raw`\(d_x = ${num(r.gzt.dx, 0)}\ \text{mm}\,;\ \chi = ${num(ex.ChiProMeter, 4)}\ \text{1/m}\,;\ x = ${num(ex.X, 1)}\ \text{mm}\,;\ z = M/T = ${num(ex.Z, 1)}\ \text{mm}\)` + '<br>' +
-        String.raw`\(m_{Rd,GZG,x} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z}{10^6} = \dfrac{${sigma}\cdot${as100}\cdot${num(ex.Z, 1)}}{10^6} = ${num(ex.M, 1)}\ \text{kNm/m}\)` + '<br>' + kontroll(ax),
-      'Richtung y: ' + String.raw`\(d_y = ${num(r.gzt.dy, 0)}\ \text{mm}\,;\ \chi = ${num(ey.ChiProMeter, 4)}\ \text{1/m}\,;\ x = ${num(ey.X, 1)}\ \text{mm}\,;\ z = M/T = ${num(ey.Z, 1)}\ \text{mm}\)` + '<br>' +
-        String.raw`\(m_{Rd,GZG,y} = \dfrac{\sigma_{s,adm}\cdot a_{s,vorh}\cdot z}{10^6} = \dfrac{${sigma}\cdot${as100}\cdot${num(ey.Z, 1)}}{10^6} = ${num(ey.M, 1)}\ \text{kNm/m}\)` + '<br>' + kontroll(ay)
+      String.raw`\(\text{Zustand II: elastischer Beton, dreieckige Druckzone; }\sigma_{s,adm} = ${sigma}\ \text{MPa}\)`,
+      String.raw`\(A_s = a_{s,vorh}\cdot100 = ${as100}\ \text{mm}^2/\text{m}\)`,
+      String.raw`\(N=0:\ \tfrac12 b x\sigma_c=\sigma_{s,adm}A_s\ \Rightarrow\ x^2=2\alpha_e\rho(d-x)\)`,
+      String.raw`\(\varepsilon_s = \dfrac{\sigma_{s,adm}}{E_s} = \dfrac{${sigma}}{205'000} = ${num(ex.EpsS, 6)}\)`,
+      richtung('x', r.gzt.dx, ex, xAlt, ax),
+      richtung('y', r.gzt.dy, ey, yAlt, ay)
     ].join('<br>');
   }
 
@@ -241,8 +251,8 @@
         </div>${footer()}</article>`);
       seite++;
       // Seite B: Biegung GZG mit M-χ-Diagrammen (für jeden Querschnitt)
-      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Biegung GZG – M-χ-Beziehung · SIA 262:2025')}
-        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG – M-χ-Beziehung</div><div class="a4-formula">${biegungGzgFormeln(r)}</div><div class="a4-mchi" data-mchi="${i}"></div></div>
+      seiten.push(`<article class="a4-page"><div>${header('Statikbericht – ' + p.name, 'Biegung GZG – Zustand II mit M-χ-Beziehung als Vergleich · SIA 262:2025')}
+        <div class="a4-block"><div class="a4-block-title">3. Biegung GZG – Zustand II mit M-χ-Beziehung als Vergleich</div><div class="a4-formula">${biegungGzgFormeln(r)}</div><div class="a4-mchi" data-mchi="${i}"></div></div>
         </div>${footer()}</article>`);
       seite++;
       // Seite C: Querkraft

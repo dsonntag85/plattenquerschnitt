@@ -13,8 +13,8 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 ## Status
 
 - **UX-Prototyp:** `ux-prototyp.html` — live unter https://dsonntag85.github.io/plattenquerschnitt/ux-prototyp.html
-- **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand, M-χ-Kurve mit Tension Stiffening und m_Rd,GZG bei σ_s,adm (Stahl bis f_sk, γ_s = 1.0)
-- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd und GZG-Arbeitspunkt; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
+- **M-χ-Modul (JavaScript):** `assets/m-chi.js` — Port der C#-Engine (SIA 262 / Zilch & Zehetmaier, N_Ed = 0): Zustand I, Schnittgrössenintegration, Bruchzustand und M-χ-Kurve mit Tension Stiffening; GZG-Hauptwert nach elastischem Zustand II mit dreieckiger Druckzone, M-χ-Wert als Vergleich
+- **M-χ-Diagramm:** `assets/m-chi-diagram.js` — SVG mit M_cr, M_y, M_Rd sowie Zustand-II- und M-χ-GZG-Arbeitspunkt; auf Seite 2 als **ein optionales Panel mit Positions- und Richtungs-Dropdown**, im Statikbericht/PDF für jeden Querschnitt eingebettet
 - **Tests (Node):**
   - `node tests/m-chi.test.js` — JS-Port gegen C#-Referenzwerte (`tests/m-chi-reference.json`)
   - `node tests/prototype.test.js` — Prototyp-Skripte mit DOM-Stub, Diagramm- und Bericht-Einbettung
@@ -28,18 +28,18 @@ Web-Tool zur Bemessung von Betonplatten nach **SIA 262:2025** (Mindestbewehrung 
 - `assets/app.js`: State, Events und JSON-Import/Export lokal im Browser (Speichern/Laden als Datei).
 - Editor: neue Spalte h [mm] pro Position; a_s,erf und Ausnutzung werden live berechnet.
 - Korrekturen gegenüber den Demo-Werten: P2-Querkraft rechnet jetzt mit C30/37 (v_Rd,c = 1589.6 statt 1311.5 kN/m) und der Bewehrungsgehalt wird aus 4 Lagen bestimmt (P2: 78.9 statt 98.7 kg/m³; Tonnagen und Totals passen sich an).
-- Tests: `node tests/calc.test.js` (75 Prüfungen), `node tests/render.test.js` (31), `node tests/prototype.test.js` (28 Integration mit DOM-Stub).
+- Tests: `node tests/calc.test.js` (99 Prüfungen), `node tests/render.test.js` (44), `node tests/prototype.test.js` (73 Integration mit DOM-Stub).
 
 ## Rechen-Engine: Entscheidung
 
 - **Führende Browser-Implementierung: JavaScript** (`assets/m-chi.js`). Begründung: statisches Hosting (GitHub Pages), offline-fähig und gegen die C#-Engine validiert (944/944 Referenzprüfungen).
-- **C#-Engine** (`src/Sia262.Engine`) bleibt als referenzierte, getestete Implementation (142 Tests, CI) und kann später als WebAssembly (Blazor) angebunden werden, falls ein optimierter Backend-Lauf gewünscht ist. Der NuGet-Restore für Blazor/WASM war in der Entwicklungs-Sandbox nicht möglich.
+- **C#-Engine** (`src/Sia262.Engine`) bleibt als referenzierte, getestete Implementation (153 Tests, CI) und kann später als WebAssembly (Blazor) angebunden werden, falls ein optimierter Backend-Lauf gewünscht ist. Der NuGet-Restore für Blazor/WASM war in der Entwicklungs-Sandbox nicht möglich.
 - **Offline:** MathJax ist lokal gebündelt (`assets/mathjax/tex-mml-svg.js`, SVG-Output ohne externe Font-Dateien).
 - **CI:** `.github/workflows/js.yml` führt die JS-Tests bei Push und Pull Request aus.
 
 ## Statikbericht und Normgrundlagen
 
-- Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (M-χ) und Querkraft sowie die Mengenberechnung.
+- Der Bericht enthält vollständige Schritt-für-Schritt-Herleitungen (Zeichen = Zahlenwerte = Resultat) für Mindestbewehrung, Biegung GZT, Biegung GZG (Zustand II mit M-χ-Vergleich) und Querkraft sowie die Mengenberechnung.
 - Seitenstruktur: 1 Übersichtsseite + pro Position 3 Seiten (Mindestbewehrung/GZT, GZG mit M-χ-Diagramm, Querkraft) → insgesamt 1 + 3·N Seiten.
 - Normbasis je Berechnung: `docs/normgrundlagen.md`; bekannte SIA-262-Referenzen (u. a. Ziff. 3.1.2.5.3 und 3.1.2.5.7 für Langzeit) sind dort vermerkt, offene Fundstellen sind markiert.
 

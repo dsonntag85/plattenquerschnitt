@@ -24,15 +24,24 @@ Berechnung pro Richtung (gesamter Querschnitt, 2 Lagen: unten + oben) · **durch
 
 Grundlage: **SIA 262:2025** (Biegung, einfach bewehrter Querschnitt). Fundstelle wird ergänzt.
 
-## Biegung GZG / M-χ-Beziehung
+## Biegung GZG / Zustand II und M-χ-Vergleich
 
-- Lineare Dehnungsverteilung: ε(z) = χ·(z−x); ε_s = χ·(d−x); x aus N_int = 0
-- σ_s,adm aus dem Rissbreitennachweis; Stahl im GZG mit f_sk = f_yk (γ_s = 1.0), elastisch bis f_sk
-- m_Rd,GZG = Moment aus der M-χ-Kurve bei Erreichen von σ_s,adm; innerer Hebelarm z = M/T
+### Zustand II (Hauptwert)
+
+- Annahme: gerissener Querschnitt, **elastischer Beton** und **dreieckige Druckzone**; Stahl mit σ_s,adm aus dem Rissbreitennachweis
+- α_e = E_s/E_cm; ρ = A_s/(b·d); bei Ausgabe pro Meter b = 1000 mm und A_s in mm²/m
+- Aus N = 0 folgt x² = 2·α_e·ρ·(d−x); die positive Lösung ist x = d·(√((α_e·ρ)² + 2·α_e·ρ) − α_e·ρ)
+- z = d − x/3 (Schwerpunkt der dreieckigen Druckzone)
+- m_Rd,GZG = σ_s,adm·A_s·z/10⁶ [kNm/m]
+- χ = (σ_s,adm/E_s)/(d−x), Ausgabe ×1000 [1/m]
+
+### M-χ-Vergleich
+
+- Die bisherige M-χ-Rechnung bleibt als Vergleich und als optionales, ein-/ausblendbares Diagramm erhalten.
 - M-χ-Modul: Zustand I/Rissmoment, Schnittgrössenintegration (120 Lamellen), Bruchzustand (ULS), punktweise Kurve mit Fliesspunkt, Tension Stiffening nach **Zilch & Zehetmaier**
 - Langzeit (Kriechen/Schwinden), falls später aktiv: **SIA 262 Ziff. 3.1.2.5.3** (Endkriechzahl, Tabelle 4 & Figur 2) und **Ziff. 3.1.2.5.7** (Endschwindmass) — wie in `docs/m-k-beziehung.md` spezifiziert
 
-Grundlage: **SIA 262:2025 / Zilch & Zehetmaier**.
+Grundlage des Zustand-II-Hauptwerts: die vom Benutzer gelieferte Herleitung; M-χ-Vergleich: **SIA 262:2025 / Zilch & Zehetmaier**.
 
 ## Querkraftwiderstand GZT
 

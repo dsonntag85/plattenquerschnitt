@@ -61,7 +61,8 @@ const app = globalThis.__app;
 includes(el('positionRows').innerHTML, 'Decke EG', 'Editor gerendert');
 includes(el('positionRows').innerHTML, 'appUpdate(0,', 'Editor Events');
 includes(el('gztRows').innerHTML, '36.0', 'GZT gerendert');
-includes(el('gzgRows').innerHTML, '39.3', 'GZG gerendert');
+includes(el('gzgRows').innerHTML, '40.6', 'GZG Zustand II gerendert');
+includes(el('gzgRows').innerHTML, 'M-χ: 39.3', 'GZG M-χ Vergleich gerendert');
 includes(el('qkRows').innerHTML, '111.1', 'Querkraft gerendert');
 includes(el('mengeRows').innerHTML, '10,00', 'Mengen gerendert');
 includes(el('totalVol').textContent, '16,00', 'Total Kubatur');
@@ -136,6 +137,7 @@ includes(html, 'erforderliche Mindestbewehrung zur Rissbreitenbegrenzung (zentri
 ok(!html.includes('Φ und Teilung interaktiv anpassen'), 'HTML alter Meta-Text entfernt');
 ok(!html.includes('querschnitt.js') && !html.includes('mchiGraphik'), 'HTML ohne Querschnitts-Grafiken');
 includes(html, '<h1>Plattenberechnung nach SIA 262:2025</h1>', 'HTML Titel Plattenberechnung');
+includes(html, 'Zustand II: elastischer Beton, dreieckige Druckzone', 'HTML GZG Zustand II Meta');
 includes(html, 'Berechnung mehrerer Querschnitte für plattenartige Bauteile (Decken, Wände, Bodenplatte)', 'HTML Card-Text Neue Berechnung');
 ok(!html.includes('Katalog mit beliebig vielen Positionen'), 'HTML ohne Katalog-Text auf Landing');
 ok(!html.includes('Plattenbemessung'), 'HTML ohne alten Titel Plattenbemessung');

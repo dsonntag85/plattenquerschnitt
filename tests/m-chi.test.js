@@ -57,8 +57,20 @@ for (const r of ref) {
   ['>cr</tspan>', '>y</tspan>', '>Rd</tspan>', 'Rd,GZG</tspan>', 'stroke-dasharray', 'M [kNm/m]', 'χ [1/m]'].forEach(function (l) {
     ok(svg.includes(l), tag + ' SVG enthaelt ' + l);
   });
-  ok(svg.split('<circle').length - 1 === 4, tag + ' SVG 4 Marker');
+  ok(svg.split('<circle').length - 1 === 5, tag + ' SVG 5 Marker');
   ok(MChiDiagram.kennwerte(a, r.s).includes('m<sub>Rd,GZG</sub>'), tag + ' Kennwerte');
 }
+// Referenz aus der hochgeladenen Skizze: As = 804 mm², b = 1000 mm, d = 197 mm, Ecm = 31000 MPa.
+const iiDs = Math.sqrt(804 * 4 / Math.PI);
+const iiFcm = Math.pow(31000 / 10000, 3);
+const ii = MChi.gzgZustandIi(1000, 250, [
+  { Anzahl: 1, Ds: iiDs, Abstand: 53, Oben: false }
+], { Fcd: (iiFcm - 8) / 1.5, Fct: 2.6, Fsd: 435, Es: 205000, Phi: 0, EpsCs: 0, Duktilitaet: 'A' }, 435);
+near(6.61, ii.AlphaE, 'Zustand II Skizze alpha_e', 0.001);
+near(0.00408, ii.Rho, 'Zustand II Skizze rho', 0.0001);
+near(40.8, ii.X, 'Zustand II Skizze x', 0.001);
+near(183.4, ii.Z, 'Zustand II Skizze z', 0.001);
+near(64.147, ii.M, 'Zustand II Skizze Moment', 0.0001);
+
 console.log(`${count - failed}/${count} Pruefungen bestanden`);
 process.exit(failed ? 1 : 0);

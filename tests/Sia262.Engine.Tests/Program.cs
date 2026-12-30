@@ -314,6 +314,20 @@ Test("MrdGzg P2 x = 86.68 kNm/m", () => Near(86.68, mrdGzgX2.M, 0.05));
 Test("MrdGzg P2 y = 82.58 kNm/m", () => Near(82.58, mrdGzgY2.M, 0.05));
 Test("MrdGzg P2 x: sigma_s,adm = 472.2", () => Near(472.2, mrdGzgX2.SigmaS, 0.1));
 
+// --- Biegung GZG: elastischer Zustand II mit dreieckiger Druckzone ---
+var mrdIiX = Biegung.MrdGzgZustandIi(200, 30, 10, 150, 16.5, 2.6, 500, 0.5, false);
+Test("MrdGzgZustandIi P1 x: sigma_s,adm = 489.7", () => Near(489.7, mrdIiX.SigmaS, 0.1));
+Test("MrdGzgZustandIi P1 x: alpha_e = 6.407", () => Near(6.407, mrdIiX.AlphaE, 0.001));
+Test("MrdGzgZustandIi P1 x: x = 30.09 mm", () => Near(30.087, mrdIiX.X, 0.01));
+Test("MrdGzgZustandIi P1 x: z = 154.97 mm", () => Near(154.971, mrdIiX.Z, 0.01));
+Test("MrdGzgZustandIi P1 x = 39.74 kNm/m", () => Near(39.739, mrdIiX.M, 0.05));
+var mrdIiY = Biegung.MrdGzgZustandIi(200, 30, 10, 150, 16.5, 2.6, 500, 0.5, true);
+Test("MrdGzgZustandIi P1 y = 37.26 kNm/m", () => Near(37.262, mrdIiY.M, 0.05));
+var mrdIiX2 = Biegung.MrdGzgZustandIi(300, 30, 12, 150, 20.0, 2.9, 500, 0.5, false);
+Test("MrdGzgZustandIi P2 x = 88.66 kNm/m", () => Near(88.658, mrdIiX2.M, 0.05));
+var mrdIiY2 = Biegung.MrdGzgZustandIi(300, 30, 12, 150, 20.0, 2.9, 500, 0.5, true);
+Test("MrdGzgZustandIi P2 y = 84.52 kNm/m", () => Near(84.520, mrdIiY2.M, 0.05));
+
 // --- M-chi SVG-Visualisierung ---
 var svg = MChiSvg.KurveAlsSvg(ergebnis, kurve);
 Test("MChi SVG ist svg", () => { if (!svg.Contains("<svg") || !svg.Contains("</svg>")) throw new Exception("kein svg"); });

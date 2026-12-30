@@ -34,10 +34,12 @@ includes(gzt, '33.7', 'GZT mRdY P1');
 includes(gzt, '83.9', 'GZT mRdX P2');
 
 const gzg = Render.gzgRows(erg);
-includes(gzg, '39.3', 'GZG x P1');
-includes(gzg, '36.8', 'GZG y P1');
-includes(gzg, '91.7', 'GZG x P2');
-includes(gzg, '87.4', 'GZG y P2');
+includes(gzg, '40.6', 'GZG x P1 Zustand II');
+includes(gzg, '38.0', 'GZG y P1 Zustand II');
+includes(gzg, '93.9', 'GZG x P2 Zustand II');
+includes(gzg, '89.5', 'GZG y P2 Zustand II');
+includes(gzg, 'M-χ: 39.3', 'GZG M-χ Vergleich x P1');
+includes(gzg, 'M-χ: 91.7', 'GZG M-χ Vergleich x P2');
 includes(gzg, 'm<sub>Rd,GZG,x</sub>', 'GZG Hover x');
 
 const qk = Render.qkRows(erg);
@@ -60,6 +62,7 @@ includes(bericht, 'data-mchi="0"', 'Bericht Diagramm P1');
 includes(bericht, 'data-mchi="1"', 'Bericht Diagramm P2');
 includes(bericht, '\\(', 'Bericht MathJax');
 includes(bericht, 'M-χ-Beziehung', 'Bericht GZG Titel');
+includes(bericht, 'Zustand II', 'Bericht neue GZG-Herleitung');
 includes(bericht, 'a_{s,Riss}', 'Bericht detaillierte Herleitung');
 includes(bericht, 'M_{cr}', 'Bericht Kontrollwerte M_cr');
 includes(bericht, 'Test', 'Bericht Projektname');
